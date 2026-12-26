@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W12 基礎知識：遙控器、遊戲迴圈、網頁連板子</title>
+<meta name="description" content="創客入門 W12 互動基礎知識頁：遙控器怎麼用看不見的光送號碼、兩種常見的排法、為什麼偶爾要再按一次、記鍵、板子上每個零件、遊戲迴圈與可以改的數字、每秒畫面數、接到球的判斷、三種輸入誰說了算、序列埠一行一筆 JSON、指令來回、網頁怎麼讀、Web Serial、一次只能一個程式用、用 AI 改程式、檔案百科、卡住了怎麼判斷、期末四條路；名詞表與想一想十二題。">
+<style>
+:root{
+  --bg:#F6F4EE; --surface:#FFFFFF; --surface-2:#F0F4F3; --ink:#18282D; --ink-soft:#3E5257; --mist:#5A6E72;
+  --line:#D5DEDD; --teal:#1F6F5F; --teal-tint:#E0EFEA; --gold:#C8893A; --gold-deep:#7A4F10; --gold-tint:#FAEFDC;
+  --dark:#173A33; --red:#B0443A; --red-tint:#F7E2DE;
+  --ir:#C0462E; --ir-tint:#FBE6DF; --usb:#2F6DB3; --usb-tint:#E3EDF9;
+  --code-bg:#F2F5F4; --code-ink:#1B3433;
+  --zh:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Heiti TC",system-ui,sans-serif;
+  --mono:Consolas,"Cascadia Mono","SF Mono",Menlo,"DejaVu Sans Mono","Liberation Mono","Noto Sans Mono CJK TC",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F181A; --surface:#162124; --surface-2:#1C2B2E; --ink:#E3ECE9; --ink-soft:#BACBC7; --mist:#94A9A5;
+    --line:#2C3D40; --teal:#6CC9AE; --teal-tint:#173A33; --gold:#E0A65C; --gold-deep:#F2C98A; --gold-tint:#3A2C17;
+    --dark:#0B2420; --red:#F0907E; --red-tint:#3D2019;
+    --ir:#F2896F; --ir-tint:#3D2119; --usb:#8DBAF0; --usb-tint:#16273F;
+    --code-bg:#0E1517; --code-ink:#D5E6E5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F181A; --surface:#162124; --surface-2:#1C2B2E; --ink:#E3ECE9; --ink-soft:#BACBC7; --mist:#94A9A5;
+  --line:#2C3D40; --teal:#6CC9AE; --teal-tint:#173A33; --gold:#E0A65C; --gold-deep:#F2C98A; --gold-tint:#3A2C17;
+  --dark:#0B2420; --red:#F0907E; --red-tint:#3D2019;
+  --ir:#F2896F; --ir-tint:#3D2119; --usb:#8DBAF0; --usb-tint:#16273F;
+  --code-bg:#0E1517; --code-ink:#D5E6E5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--zh);font-size:16.5px;line-height:1.8}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--teal);text-underline-offset:3px}
+code,pre,kbd{font-family:var(--mono);font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{font-size:.92em;background:var(--code-bg);color:var(--code-ink);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}
+code.ws{white-space:pre-wrap}
+pre{margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--code-bg);color:var(--code-ink);font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+pre.code{border-left:4px solid var(--teal);position:relative}
+pre.code::before{content:"程式原文 · " attr(data-file);display:block;font-family:var(--zh);font-size:12.5px;font-weight:800;color:var(--mist);margin-bottom:4px}
+pre.card-text{border-left:4px solid var(--gold)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.hero{background:var(--dark);color:#E6F2F2;padding:28px 0 22px}
+.hero .kicker{font-weight:800;font-size:13px;letter-spacing:.14em;color:#E8B85A}
+.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:6px 0 10px;font-weight:900}
+.hero p{margin:6px 0;color:#BFD6D5}
+.hero code{background:rgba(230,242,242,.12);color:#F3D08A}
+.hero a{color:#9FE3CF}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:14px;color:#BFD6D5}
+.tag{display:inline-block;padding:0 7px;margin:0 2px;border-radius:7px;background:var(--teal-tint);color:var(--teal);font-size:12.5px;font-weight:800;line-height:1.7;white-space:nowrap;vertical-align:1px;font-family:var(--zh)}
+.hero .tag{background:rgba(92,200,198,.18);color:#8FE0C9}
+.gen{display:inline-block;padding:0 7px;border-radius:7px;background:var(--gold-tint);color:var(--gold-deep);font-size:12.5px;font-weight:800;line-height:1.7;white-space:nowrap}
+.tbd{display:inline-block;padding:0 7px;border-radius:7px;background:var(--red-tint);color:var(--red);font-size:12.5px;font-weight:800;line-height:1.7;white-space:nowrap}
+.fake{display:inline-block;padding:0 7px;border-radius:7px;border:1px dashed var(--ir);color:var(--ir);font-size:12.5px;font-weight:800;line-height:1.7}
+.hero .gen{background:rgba(232,184,90,.18);color:#F3D08A}
+.hero .tbd{background:rgba(240,144,126,.2);color:#F7B4A6}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 20px;margin:20px 0}
+nav.toc h2{font-size:18px;margin:0 0 6px}
+nav.toc h3{font-size:14.5px;margin:8px 0 2px;color:var(--mist)}
+nav.toc ol{margin:0;padding-left:0;list-style:none;columns:2 260px}
+nav.toc li{margin:2px 0;break-inside:avoid}
+nav.toc .n{display:inline-block;width:30px;font-weight:900;color:var(--gold-deep)}
+.toc-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:5px 12px;font-size:14.5px;line-height:1.4;flex:0 0 auto;max-width:100%}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F181A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0F181A}}
+.btn[aria-pressed="true"]{background:var(--gold-tint);border-color:var(--gold);color:var(--gold-deep);font-weight:800}
+.btn.ir[aria-pressed="true"]{background:var(--ir-tint);border-color:var(--ir);color:var(--ir)}
+.btn.usb[aria-pressed="true"]{background:var(--usb-tint);border-color:var(--usb);color:var(--usb)}
+section.sec{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin:20px 0;scroll-margin-top:16px}
+section.sec h2{font-size:clamp(21px,3.4vw,26px);line-height:1.4;margin:0 0 6px}
+section.sec h2 .n{color:var(--gold-deep);margin-right:8px}
+.part-head{margin:28px 0 -6px;font-size:14px;font-weight:900;letter-spacing:.12em;color:var(--gold-deep)}
+h3{font-size:18px;margin:18px 0 4px}
+.lead{margin:2px 0 10px;color:var(--ink-soft)}
+.small{font-size:14.5px;color:var(--mist)}
+.note{padding:10px 14px;border-left:4px solid var(--gold);background:var(--gold-tint);border-radius:0 10px 10px 0;margin:10px 0}
+.warn{padding:10px 14px;border-left:4px solid var(--red);background:var(--red-tint);border-radius:0 10px 10px 0;margin:10px 0}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px 16px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.panel h4{margin:0 0 4px;font-size:16.5px}
+.panel p{margin:4px 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ctrl label{font-size:15px;flex:0 0 auto}
+.ctrl select{flex:0 1 auto;max-width:100%;padding:5px 9px;border:2px solid var(--teal);border-radius:10px;background:var(--surface)}
+.num{width:76px;padding:4px 8px;border:2px solid var(--teal);border-radius:10px;background:var(--surface);font-family:var(--mono)}
+.txt{flex:1 1 220px;min-width:0;padding:5px 10px;border:2px solid var(--teal);border-radius:10px;background:var(--surface);font-family:var(--mono)}
+textarea.txt{width:100%;min-height:150px;font-size:14px;line-height:1.6;resize:vertical}
+input[type="range"]{width:100%;accent-color:var(--teal)}
+.rng{display:grid;grid-template-columns:minmax(0,auto) 1fr auto;gap:4px 10px;align-items:center;margin:6px 0}
+.rng label{font-size:15px;overflow-wrap:anywhere}
+.rng output{font-family:var(--mono);min-width:44px;text-align:right}
+details.deep{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--surface)}
+details.deep > summary{cursor:pointer;font-weight:800;padding:8px 14px}
+details.deep > summary::before{content:"深入一層：";color:var(--usb)}
+details.deep > .in{padding:2px 16px 14px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+.cmpt td:first-child,.gloss td:first-child{font-weight:800;white-space:nowrap}
+svg.fig{display:block;width:100%;height:auto;margin:8px 0;font-family:var(--zh)}
+svg.fig text{fill:var(--ink)}
+svg.fig .mono{font-family:var(--mono)}
+svg.fig .soft{fill:var(--mist)}
+svg.fig .box{fill:var(--surface);stroke:var(--line);stroke-width:2}
+svg.fig .box.bd{fill:var(--teal-tint);stroke:var(--teal)}
+svg.fig .box.ir{fill:var(--ir-tint);stroke:var(--ir)}
+svg.fig .box.usb{fill:var(--usb-tint);stroke:var(--usb)}
+svg.fig .box.gold{fill:var(--gold-tint);stroke:var(--gold)}
+svg.fig .box.black{fill:#05090A;stroke:var(--ink-soft)}
+svg.fig text.on-black{fill:#9EE7FF}
+svg.fig .wire{stroke:var(--mist);stroke-width:3;fill:none}
+svg.fig .wire.ir{stroke:var(--ir);stroke-dasharray:9 7}
+svg.fig .wire.usb{stroke:var(--usb);stroke-width:5}
+svg.fig .wire.hot{stroke-width:7}
+svg.fig .wire.off{opacity:.15}
+svg.fig .dim{opacity:.25}
+svg.fig [role="button"]{cursor:pointer}
+svg.fig [role="button"]:focus{outline:none}
+svg.fig [role="button"]:focus .box,svg.fig .sel .box{stroke:var(--gold);stroke-width:4}
+svg.fig .flash{fill:var(--ir)}
+svg.fig .gapbox{fill:none;stroke:var(--ir);stroke-width:1.5;stroke-dasharray:4 3}
+svg.fig .wave{fill:none;stroke:var(--teal);stroke-width:3}
+svg.fig .axis{stroke:var(--mist);stroke-width:1.5}
+svg.fig .cursor{stroke:var(--gold);stroke-width:3}
+svg.fig .busy{fill:var(--usb);opacity:.55}
+svg.fig .busy.hit{fill:var(--red);opacity:.7}
+svg.fig .drag{cursor:grab;touch-action:none}
+svg.fig .sel-row{fill:var(--gold-tint)}
+svg.oled{background:#000;border-radius:8px;max-width:440px;display:block;width:100%;height:auto;margin:8px 0;touch-action:none}
+svg.oled text{fill:#9EE7FF}
+.hidden{display:none!important}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+.grid2 > *{min-width:0}
+.big{font-size:22px;font-weight:900}
+.mono{font-family:var(--mono)}
+.yes{color:var(--teal);font-weight:900}
+.no{color:var(--red);font-weight:900}
+/* 遙控器前端 */
+.front{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--mist)}
+.front i{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--ir);background:var(--surface-2)}
+.front i.lit{background:var(--ir);box-shadow:0 0 0 4px var(--ir-tint)}
+/* 長短格子 */
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.cell{width:58px;min-height:58px;border:2px solid var(--ir);border-radius:10px;background:var(--surface);padding:4px 2px;line-height:1.3;font-size:14px}
+.cell b{display:block;font-size:20px;font-family:var(--mono)}
+.cell[aria-pressed="true"]{background:var(--ir-tint);font-weight:800}
+.out{font-family:var(--mono);font-size:18px;overflow-wrap:anywhere}
+/* 按住 */
+.holdbtn{min-width:220px;min-height:64px;border:3px solid var(--ir);border-radius:16px;background:var(--surface);font-size:17px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;max-width:100%}
+.holdbtn.down{background:var(--ir-tint)}
+.holdbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:320px}
+.holdbar i{display:block;height:100%;width:0;background:var(--gold)}
+/* 遙控器 */
+.remote{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:start;padding:14px;border:3px solid var(--ink-soft);border-radius:26px;background:var(--surface-2);width:max-content;max-width:100%}
+.remote .k{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-weight:800}
+.remote .k:active{background:var(--ir-tint)}
+.remote .gap{visibility:hidden}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;padding:0;list-style:none}
+.order li{border:2px solid var(--line);border-radius:10px;padding:2px 10px;font-size:14.5px}
+.order li.now{border-color:var(--gold);background:var(--gold-tint);font-weight:800}
+.order li.done{border-color:var(--teal);background:var(--teal-tint)}
+.rgbdot{display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
+/* 遊戲迴圈 */
+.cyc{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0}
+.cyc .st{flex:1 1 130px;border:2px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--surface-2);min-width:0;font-size:15px}
+.cyc .st b{display:block;font-size:16px}
+.cyc .st.on{border-color:var(--gold);background:var(--gold-tint)}
+.cyc .ar{align-self:center;font-weight:900;color:var(--mist)}
+.hold2{touch-action:none;user-select:none;-webkit-user-select:none}
+.hold2.down{background:var(--ir-tint);border-color:var(--ir)}
+svg.oled:focus{outline:3px solid var(--gold);outline-offset:3px}
+.consts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px}
+.consts .rng label{font-family:var(--mono);font-size:14px}
+.expr{font-family:var(--mono);font-size:15px;padding:6px 10px;border-radius:8px;background:var(--code-bg);margin:4px 0;overflow-wrap:anywhere}
+.expr.t{border-left:5px solid var(--teal)}
+.expr.f{border-left:5px solid var(--red)}
+/* 序列埠 */
+.term{background:var(--dark);color:#D5E6E5;border-radius:10px;padding:10px 12px;font-family:var(--mono);font-size:13.5px;min-height:110px;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term.short{min-height:60px;max-height:150px}
+.term .skip{color:#93ADAC;font-style:italic}
+.term .ok{color:#8FE0C9}
+.term .me{color:#F3D08A}
+.term .bd{color:#BFD6FF}
+.jsonline{font-family:var(--mono);font-size:16px;padding:10px 12px;border-radius:10px;background:var(--code-bg);color:var(--code-ink);border-left:5px solid var(--usb);overflow-wrap:anywhere}
+.chk{display:flex;flex-wrap:wrap;gap:10px 18px;margin:6px 0}
+.chk label{display:flex;gap:6px;align-items:center}
+.chk input{width:20px;height:20px;accent-color:var(--teal);flex:0 0 auto}
+.chkcol{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.chkcol label{display:flex;gap:8px;align-items:flex-start}
+.chkcol input{width:20px;height:20px;margin-top:4px;accent-color:var(--teal);flex:0 0 auto}
+.cmds{display:flex;flex-wrap:wrap;gap:6px}
+.cmds .btn{font-family:var(--mono)}
+.leds{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+.leds span{display:inline-flex;flex-direction:column;align-items:center;font-size:13px;color:var(--mist)}
+.leds i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid var(--mist);background:var(--surface-2)}
+.leds i.r{background:#d33;border-color:#d33}
+.leds i.y{background:#e8b400;border-color:#e8b400}
+.leds i.g{background:#2e9e4f;border-color:#2e9e4f}
+.leds i.beep{box-shadow:0 0 0 6px var(--gold-tint);border-color:var(--gold)}
+.parsed{list-style:none;padding:0;margin:8px 0}
+.parsed li{font-family:var(--mono);font-size:14px;padding:5px 10px;border-radius:8px;margin:4px 0;overflow-wrap:anywhere;border-left:5px solid var(--line);background:var(--surface-2)}
+.parsed li.ok{border-left-color:var(--teal)}
+.parsed li.skip{border-left-color:var(--mist);color:var(--mist)}
+.parsed li span{font-family:var(--zh);display:block;font-size:13.5px}
+/* 選連接埠 */
+.dialog{border:2px solid var(--ink-soft);border-radius:14px;background:var(--surface);padding:12px 16px;margin:10px 0;max-width:460px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.dialog h4{margin:0 0 6px}
+.portlist{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.portlist .btn{text-align:left}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+.steps4 .btn{text-align:left;padding:8px 12px}
+.steps4 .btn b{display:block}
+/* 連接埠 */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.role{border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface-2);text-align:left;min-width:0}
+.role b{display:block;font-size:16.5px}
+.role[aria-pressed="true"]{border-color:var(--usb);background:var(--usb-tint)}
+.role.fail{border-color:var(--red);background:var(--red-tint)}
+.portbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800}
+.portbar i{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--teal)}
+.portbar i.busy{background:var(--usb)}
+/* 零件卡 */
+.part{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 16px;margin:14px 0}
+.part > h3{margin:0 0 2px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.part > h3 .pin{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--mist)}
+.bigval{font-family:var(--mono);font-size:30px;font-weight:900;line-height:1.2}
+.readlog{font-family:var(--mono);font-size:15px;letter-spacing:2px;overflow-wrap:anywhere;min-height:1.6em}
+.swatch{display:inline-block;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
+.lamp{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--mist);vertical-align:middle;margin-right:4px}
+.lamp.on{box-shadow:0 0 0 5px var(--gold-tint)}
+/* AI */
+.cmp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cmp2 > *{min-width:0}
+mark.hl{background:var(--gold-tint);color:inherit;border-bottom:2px solid var(--gold);border-radius:3px;cursor:pointer;padding:0 1px}
+mark.hl.sel,mark.hl:focus{background:var(--gold);color:#111;outline:none}
+.checks{list-style:none;padding:0;margin:6px 0}
+.checks li{padding:2px 0}
+.checks li::before{content:"□ ";font-family:var(--mono)}
+.checks li.ok::before{content:"■ ";color:var(--teal)}
+/* 檔案百科 */
+#fileTable td:first-child{white-space:nowrap}
+#fileTable button.fx{border:0;background:none;padding:0;font-family:var(--mono);font-weight:800;color:var(--teal);text-align:left;text-decoration:underline;text-underline-offset:3px}
+#fileTable tr.detail td{background:var(--surface-2)}
+/* 排查 */
+.tree .q{font-weight:900;font-size:17px;margin:4px 0}
+.tree .opts{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.tree .opts .btn{text-align:left;padding:8px 12px}
+.tree .path{font-size:14px;color:var(--mist);margin:0}
+.tree .act{padding:10px 14px;border-left:5px solid var(--teal);background:var(--teal-tint);border-radius:0 10px 10px 0;margin:8px 0}
+details.qq{border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin:10px 0;background:var(--surface)}
+details.qq > summary{cursor:pointer;font-weight:800}
+details.qq .ans{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--teal-tint)}
+footer.sec{color:var(--mist);font-size:14px}
+footer.sec h2{font-size:18px;color:var(--ink)}
+footer.sec li{margin:4px 0;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .tw::before{content:"← 表格可以左右滑 →";display:block;font-size:13px;color:var(--gold-deep);font-weight:800;text-align:center;padding:3px 0;border-bottom:1px dashed var(--line)}
+  .cmpt td:first-child,.gloss td:first-child{white-space:normal}
+  .tw.nohint::before{content:none}
+}
+#fieldTable td:first-child{white-space:nowrap}
+@media (max-width:560px){
+  section.sec,footer.sec{padding:16px 13px}
+  body{font-size:15.5px}
+  .panel,.part{padding:10px 12px}
+  pre{font-size:12.5px}
+  .cell{width:calc(25% - 5px)}
+  .remote{grid-template-columns:repeat(3,58px)}
+  .holdbtn{min-width:0;width:100%}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media print{nav.toc .toc-tools{display:none}details.deep > .in,details.qq .ans{display:block}}
+</style>
+<style>.tag,.tbd,.gen,.legend,.hero .wrap>p+p,#refs{display:none!important}a[href='index.html']{pointer-events:none;color:inherit;text-decoration:none}</style></head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">創客入門 · W12（2026-11-24）· 互動基礎知識頁</div>
+    <h1>遙控器變遊戲手把：看不見的光、遊戲迴圈、網頁接上板子</h1>
+    <p>今天三課：第 13 課 <code>d13_ir_remote.py</code> 遙控器學習機、第 14 課 <code>d14_oled_game.py</code> OLED 接球遊戲、第 15 課 <code>d15_web_serial.py</code>＋<code>web/game.html</code> 網頁遊戲 <span class="tag">§〇 C·第 13 課</span><span class="tag">§〇 C·第 14 課</span><span class="tag">§〇 C·第 15 課</span>。這頁講「為什麼會動」，每一節都有可以按、可以拖的東西；做法步驟在<a href="index.html">本週學生頁</a>；怎麼拿到新課（<code>git pull</code>，上週拿 ZIP 的走替代做法），現場為準 <span class="tag">§〇 F5</span>。</p>
+    <p><b>先說清楚：</b>這三課 11/23 晚已經在老師的板子上跑過 <span class="tag">§〇 G·第 13 課</span><span class="tag">§〇 G·第 14 課</span><span class="tag">§〇 G·第 15 課</span>，<span class="tag">§〇 F1</span>；但那次用的是 老師家裡的遙控器，<b>套件附的遙控器還沒按過</b> <span class="tbd">未實板・現場為準</span> <span class="tag">§〇 F2</span>。頁面上的模擬是為了讓你看懂想法；板子上真正顯示的字、號碼、速度，以上課當天你的板子為準。</p>
+    <div class="legend" aria-label="標籤的意思">
+      <span>標籤的意思：</span>
+      <span><span class="tag">§〇 A</span>板子（11/16 實板）</span>
+      <span><span class="tag">§〇 B</span>遙控器</span>
+      <span><span class="tag">§〇 C</span>三課</span>
+      <span><span class="tag">§〇 D</span>第 15 課的格式</span>
+      <span><span class="tag">§〇 G</span>11/23 晚實板結果</span>
+      <span><span class="tbd">未實板・現場為準</span>還沒驗過</span>
+      <span><span class="gen">一般常識</span>不是本課實測</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<nav class="toc" aria-label="目錄">
+  <h2>目錄</h2>
+  <h3>一、遙控器與紅外線</h3>
+  <ol>
+    <li><a href="#s0"><span class="n">0</span>今天的全圖</a></li>
+    <li><a href="#s1"><span class="n">1</span>遙控器在閃看不見的光</a></li>
+    <li><a href="#s2"><span class="n">2</span>閃爍怎麼變成號碼</a></li>
+    <li><a href="#s3"><span class="n">3</span>兩種常見的排法：先量再認</a></li>
+    <li><a href="#s4"><span class="n">4</span>按住不放</a></li>
+    <li><a href="#s5"><span class="n">5</span>為什麼偶爾要再按一次</a></li>
+    <li><a href="#s6"><span class="n">6</span>記鍵：先讓板子學</a></li>
+  </ol>
+  <h3>二、板子上的零件</h3>
+  <ol>
+    <li><a href="#s7"><span class="n">7</span>零件百科（七張卡）</a></li>
+  </ol>
+  <h3>三、遊戲怎麼做出來</h3>
+  <ol>
+    <li><a href="#s8"><span class="n">8</span>遊戲迴圈與可以改的數字</a></li>
+    <li><a href="#s9"><span class="n">9</span>每秒畫面數</a></li>
+    <li><a href="#s10"><span class="n">10</span>球有沒有接到</a></li>
+    <li><a href="#s11"><span class="n">11</span>三種輸入誰說了算</a></li>
+  </ol>
+  <h3>四、板子跟電腦講話</h3>
+  <ol>
+    <li><a href="#s12"><span class="n">12</span>序列埠：一行一筆 JSON</a></li>
+    <li><a href="#s13"><span class="n">13</span>指令來回</a></li>
+    <li><a href="#s14"><span class="n">14</span>網頁怎麼讀</a></li>
+    <li><a href="#s15"><span class="n">15</span>Web Serial 四個步驟</a></li>
+    <li><a href="#s16"><span class="n">16</span>連接埠一次只能一個程式用</a></li>
+  </ol>
+  <h3>五、用 AI 改、檔案、卡住了</h3>
+  <ol>
+    <li><a href="#s17"><span class="n">17</span>用 AI 改程式這件事</a></li>
+    <li><a href="#s18"><span class="n">18</span>檔案百科</a></li>
+    <li><a href="#s19"><span class="n">19</span>卡住了怎麼判斷</a></li>
+  </ol>
+  <h3>六、收尾</h3>
+  <ol>
+    <li><a href="#s20"><span class="n">20</span>期末作品走哪條路</a></li>
+    <li><a href="#s21"><span class="n">21</span>名詞</a></li>
+    <li><a href="#s22"><span class="n">22</span>想一想（十二題）</a></li>
+    <li><a href="#refs"><span class="n">※</span>出處</a></li>
+  </ol>
+  <div class="toc-tools">
+    <button type="button" class="btn" id="openAll">「深入一層」全部展開</button>
+    <button type="button" class="btn" id="closeAll">全部收合</button>
+    <button type="button" class="btn" id="themeBtn">切換深色／淺色</button>
+  </div>
+</nav>
+
+<div class="part-head">一、遙控器與紅外線</div>
+<!-- ============================== §0 ============================== -->
+<section class="sec" id="s0">
+  <h2><span class="n">0</span>今天的全圖</h2>
+  <p class="lead">遙控器把號碼「閃」給板子，板子把遊戲畫在 OLED；第 15 課再拉一條 USB 線，讓電腦上的網頁跟板子來回講話。按「第 13／14／15 課」看每一課用到哪幾條線；點圖上任何一格（或用 Tab 鍵移過去按 Enter），看它是什麼。</p>
+  <div class="ctrl" role="group" aria-label="三課" data-ix="map-lesson">
+    <button type="button" class="btn" data-lesson="13" aria-pressed="false">第 13 課：遙控器學習機</button>
+    <button type="button" class="btn" data-lesson="14" aria-pressed="false">第 14 課：OLED 接球</button>
+    <button type="button" class="btn" data-lesson="15" aria-pressed="false">第 15 課：網頁遊戲</button>
+    <button type="button" class="btn" data-lesson="0" aria-pressed="true">全部</button>
+  </div>
+  <svg class="fig" id="mapSvg" viewBox="0 0 960 380" role="group" aria-label="全圖：遙控器、板子、OLED、USB 線、電腦網頁" data-ix="map-node">
+    <path class="wire ir" id="wIR" d="M170 94 H320"/>
+    <path class="wire" id="wOLED" d="M560 90 H700"/>
+    <path class="wire usb" id="wUSB" d="M560 270 H700"/>
+    <text x="245" y="82" text-anchor="middle" font-size="13" font-weight="800">看不見的光</text>
+    <g role="button" tabindex="0" data-node="remote" aria-label="遙控器">
+      <rect class="box ir" x="20" y="30" width="150" height="126" rx="18"/>
+      <text x="95" y="72" text-anchor="middle" font-size="18" font-weight="800">遙控器</text>
+      <text x="95" y="98" text-anchor="middle" font-size="12.5" class="soft">按一個鍵</text>
+      <text x="95" y="120" text-anchor="middle" font-size="12.5" class="soft">閃一串長短不同的光</text>
+    </g>
+    <g role="button" tabindex="0" data-node="board" aria-label="板子 ESP32">
+      <rect class="box bd" x="300" y="20" width="260" height="300" rx="16"/>
+      <text x="430" y="48" text-anchor="middle" font-size="17" font-weight="800">板子 ESP32</text>
+      <rect class="box" x="320" y="200" width="220" height="40" rx="10"/>
+      <text x="430" y="225" text-anchor="middle" font-size="13">燈・彩色燈・蜂鳴器・光感測器</text>
+      <text x="430" y="270" text-anchor="middle" font-size="12.5" class="soft">跑第 13、14、15 課的程式</text>
+      <text x="430" y="294" text-anchor="middle" font-size="12" class="soft mono">MicroPython v1.29.0</text>
+    </g>
+    <g role="button" tabindex="0" data-node="irrx" aria-label="紅外線接收">
+      <rect class="box ir" x="320" y="68" width="220" height="52" rx="10"/>
+      <text x="430" y="92" text-anchor="middle" font-size="15" font-weight="800">紅外線接收</text>
+      <text x="430" y="111" text-anchor="middle" font-size="12" class="mono">GPIO 33・ir_pin</text>
+    </g>
+    <g role="button" tabindex="0" data-node="btns" aria-label="按鈕 A、B">
+      <rect class="box" x="320" y="132" width="105" height="56" rx="10"/>
+      <text x="372" y="156" text-anchor="middle" font-size="14" font-weight="800">按鈕 A／B</text>
+      <text x="372" y="176" text-anchor="middle" font-size="12" class="mono">GPIO 5／36</text>
+    </g>
+    <g role="button" tabindex="0" data-node="knob" aria-label="旋鈕">
+      <rect class="box" x="435" y="132" width="105" height="56" rx="10"/>
+      <text x="487" y="156" text-anchor="middle" font-size="14" font-weight="800">旋鈕</text>
+      <text x="487" y="176" text-anchor="middle" font-size="12" class="mono">GPIO 34</text>
+    </g>
+    <g role="button" tabindex="0" data-node="oled" aria-label="OLED">
+      <rect class="box black" x="700" y="30" width="220" height="120" rx="12"/>
+      <text x="810" y="78" text-anchor="middle" font-size="18" font-weight="800" class="on-black">OLED</text>
+      <text x="810" y="104" text-anchor="middle" font-size="13" class="on-black mono">128×64</text>
+      <text x="810" y="128" text-anchor="middle" font-size="12.5" class="on-black">畫遊戲、顯示號碼</text>
+    </g>
+    <g role="button" tabindex="0" data-node="usb" aria-label="USB 線">
+      <rect class="box usb" x="578" y="240" width="104" height="60" rx="10"/>
+      <text x="630" y="266" text-anchor="middle" font-size="14" font-weight="800">USB 線</text>
+      <text x="630" y="287" text-anchor="middle" font-size="12">序列埠</text>
+    </g>
+    <g role="button" tabindex="0" data-node="web" aria-label="電腦網頁">
+      <rect class="box usb" x="700" y="210" width="220" height="120" rx="12"/>
+      <text x="810" y="250" text-anchor="middle" font-size="17" font-weight="800">電腦網頁</text>
+      <text x="810" y="274" text-anchor="middle" font-size="12.5" class="mono">web/game.html</text>
+      <text x="810" y="298" text-anchor="middle" font-size="12.5" class="soft">電腦版 Chrome／Edge</text>
+    </g>
+    <text x="630" y="346" text-anchor="middle" font-size="12.5">板子 → 電腦：有變化時最快每 50 毫秒一行</text>
+    <text x="630" y="368" text-anchor="middle" font-size="12.5">電腦 → 板子：一行一個文字指令</text>
+  </svg>
+  <div class="ctrl" role="group" aria-label="點一格（跟圖一樣）">
+    <button type="button" class="btn" data-node="remote">遙控器</button>
+    <button type="button" class="btn" data-node="irrx">紅外線接收</button>
+    <button type="button" class="btn" data-node="btns">按鈕 A／B</button>
+    <button type="button" class="btn" data-node="knob">旋鈕</button>
+    <button type="button" class="btn" data-node="board">板子</button>
+    <button type="button" class="btn" data-node="oled">OLED</button>
+    <button type="button" class="btn" data-node="usb">USB 線</button>
+    <button type="button" class="btn" data-node="web">電腦網頁</button>
+  </div>
+  <div class="panel" id="mapPanel" aria-live="polite"><h4>先猜</h4><p>三課裡，哪一課的板子要「回話」給別的東西聽？（按「第 15 課」看答案。）</p></div>
+</section>
+
+<!-- ============================== §1 ============================== -->
+<section class="sec" id="s1">
+  <h2><span class="n">1</span>遙控器在閃看不見的光</h2>
+  <p class="lead">遙控器前端有一顆小燈，發的是眼睛看不見的光，叫<b>紅外線</b>（infrared，IR）。按一個鍵，它就很快地閃一串：每次亮一下，中間暗的時間有長有短。<b>不同的鍵，長短的排法不一樣</b>——這就是遙控器「說」出是哪一個鍵的方法。點下面的示範鍵看看。</p>
+  <div class="ctrl" role="group" aria-label="示範鍵" data-ix="flash-demo">
+    <button type="button" class="btn ir" data-demo="left" aria-pressed="true">示範：左鍵</button>
+    <button type="button" class="btn ir" data-demo="right" aria-pressed="false">示範：右鍵</button>
+    <button type="button" class="btn ir" data-demo="up" aria-pressed="false">示範：上鍵</button>
+    <button type="button" class="btn ir" data-demo="ok" aria-pressed="false">示範：確定鍵</button>
+    <span class="front" aria-hidden="true"><i id="frontDot"></i>遙控器前端</span>
+  </div>
+  <svg class="fig" id="flashSvg" viewBox="0 0 900 200" role="img" aria-label="閃爍條與 ir_pin 讀到的值"><g id="flashG"></g></svg>
+  <div class="panel" id="flashPanel" aria-live="polite"></div>
+  <p class="small">這張圖是<b>示意</b>：段數簡化成 8 段，而且放慢了很多倍；真的一串幾十毫秒就閃完，比眨眼還快 <span class="gen">一般常識</span>。11/23 晚實板量到的真實長短，在 §3 照毫秒畫給你看 <span class="tag">§〇 G·測的遙控器</span>。</p>
+  <div class="note"><b>想親眼看看？</b>打開手機相機，對著遙控器前端按住一個鍵，有時候在螢幕上看得到它在閃 <span class="gen">一般常識</span>。有些手機相機會把這種光濾掉，看不到不代表遙控器壞了，可以換前鏡頭或換一支手機試。</div>
+  <details class="deep"><summary>板子那一頭：接收頭讀到 1 和 0</summary><div class="in">
+    <p>板子上有一顆紅外線接收頭，接在 GPIO 33，程式庫 <code>ezkit</code> 裡叫 <code>ir_pin</code>（<code>Pin(33, Pin.IN)</code>）<span class="tag">§〇 A·紅外線接收</span>。它的規矩跟你直覺相反：<b>沒收到光時讀到 1，收到光時變 0</b>。所以圖下面那條線，遙控器一亮它就往下掉。</p>
+<pre class="code" data-file="esp32/lib/ezkit.py">ir_pin = Pin(33, Pin.IN)</pre>
+    <p>板子只會讀到「一陣 0、一陣 1」，至於哪一段多長，要程式自己去量——下一節就是在講這件事。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §2 ============================== -->
+<section class="sec" id="s2">
+  <h2><span class="n">2</span>板子怎麼把閃爍變成號碼</h2>
+  <p class="lead">三個步驟：①<b>量</b>每一段暗了多久 → ②<b>分</b>暗得長的當 1、暗得短的當 0 → ③<b>排</b>成一串 1 和 0，換成一個號碼。下面每一格是一段，點一下就在「長」和「短」之間切換，號碼會跟著變。</p>
+  <div class="ctrl" role="group" aria-label="帶入示範鍵" data-ix="bits-preset">
+    <span class="small">帶入：</span>
+    <button type="button" class="btn ir" data-preset="left">示範左鍵</button>
+    <button type="button" class="btn ir" data-preset="right">示範右鍵</button>
+    <button type="button" class="btn ir" data-preset="up">示範上鍵</button>
+    <button type="button" class="btn ir" data-preset="ok">示範確定鍵</button>
+    <button type="button" class="btn" id="noiseBtn" aria-pressed="false">量到的長度有誤差</button>
+  </div>
+  <div class="cells" id="cells" role="group" aria-label="八段，點一下切換長短" data-ix="bits-cells"></div>
+  <svg class="fig" id="bitsSvg" style="max-width:640px" viewBox="0 0 900 130" role="img" aria-label="八段暗的長短與量到的長度"><g id="bitsG"></g></svg>
+  <div class="panel" aria-live="polite">
+    <p>② 分成 1 和 0：<span class="out" id="bitsOut"></span></p>
+    <p>③ 換成號碼：<span class="big mono" id="numOut"></span> <span class="fake">示範用的假號碼，你的遙控器不一樣</span></p>
+    <p class="small" id="matchOut"></p>
+  </div>
+  <div class="note"><b>為什麼第 7 課分不出按了哪個鍵？</b>舊的 <code>d7_ir.py</code> 只數「收到幾次訊號」<span class="tag">§〇 A·舊的第 7 課</span>。在上面的示意裡，每個鍵都一樣閃 8 段——只數次數，左鍵和右鍵就一模一樣。要量<b>長短</b>才分得出來。</div>
+  <p>今天的程式庫 <code>esp32/lib/irkeys.py</code> 做的就是這件事：先用最常見的套件遙控器那一套規則去解；解不出來，再試另一種常見的排法；都不是，就把整串長短的樣子算成一個號碼。<b>不管哪一種，你看到的都是「一個鍵一個號碼」</b> <span class="tag">§〇 B·程式怎麼認鍵</span>。11/23 晚實板：同一個鍵按 5 次，號碼都一樣 <span class="tag">§〇 G·第 13 課</span>。</p>
+  <details class="deep"><summary>1 和 0 怎麼換成號碼；板子上為什麼夾著英文字母</summary><div class="in">
+    <p>這叫二進位：從右邊數來，每一格代表的大小是 1、2、4、8、16、32、64、128（每往左一格就乘 2）。是 1 的格子把它的大小加起來，就是號碼。</p>
+    <p id="placeOut" class="mono"></p>
+    <p>板子上的 OLED 和序列埠不寫這種十進位，而是寫<b>十六進位</b>：數字用完了接著用 A 到 F，所以會夾英文字母 <span class="tag">§〇 B·號碼長相</span>。程式庫裡負責換寫法的是這一段：</p>
+<pre class="code" data-file="esp32/lib/irkeys.py">def code_text(code):
+    """鍵碼 → 好讀的文字（十六進位），例如 00FF45"""
+    if code is None:
+        return "-"
+    return "{:06X}".format(code)</pre>
+    <p><code>{:06X}</code> 的意思是「至少六個字，不夠前面補 0」。最常見的那種遙控器剛好六個字；其他排法程式會在號碼前面多加一個 1，跟最常見那種分開，所以變<b>七個字</b>——11/23 晚實板的例子 <code class="ws">按鍵碼 1EA4525  第 1 次  （其他編碼）</code> 就是七個字 <span class="tag">§〇 G·第 13 課</span>。「誤差」按鈕想說的是：量到的長度不會每次剛好一樣，所以程式只看「比門檻長還是短」，差一點點不影響結果。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §3 ============================== -->
+<section class="sec" id="s3">
+  <h2><span class="n">3</span>兩種常見的排法：所以程式「先量再認」</h2>
+  <p class="lead">§1、§2 的 8 段是教材簡化過的。真的遙控器一串長很多，而且<b>不同牌子，開頭多長、後面有幾段都不一樣</b>。下面照真的毫秒畫：第一列是 11/23 晚在實板上量到的那支遙控器，第二列是程式裡「最常見的一種排法」的規則。點一列看說明，再按「丟給程式認」。</p>
+  <div class="ctrl" role="group" aria-label="選一列" data-ix="frame-row">
+    <button type="button" class="btn ir" data-row="real" aria-pressed="true">11/23 量到的另一種排法</button>
+    <button type="button" class="btn ir" data-row="common" aria-pressed="false">最常見的一種排法</button>
+    <button type="button" class="btn ir" data-row="demo" aria-pressed="false">教材示意（§1、§2）</button>
+    <button type="button" class="btn" id="zoomBtn" aria-pressed="false">放大開頭（只看前 20 毫秒）</button>
+  </div>
+  <svg class="fig" id="frameSvg" viewBox="0 0 620 270" role="img" aria-label="兩種排法照毫秒畫的對照"><g id="frameG"></g></svg>
+  <div class="panel" id="framePanel" aria-live="polite"></div>
+  <div class="ctrl" data-ix="frame-decode">
+    <button type="button" class="btn primary" id="decodeBtn">把這一列丟給程式認</button>
+  </div>
+  <div class="panel" id="decodePanel" aria-live="polite"><p>先選一列，再按上面的按鈕。</p></div>
+  <p class="small">第一列的開頭、每段亮暗的長度是 11/23 晚量到的數字 <span class="tag">§〇 G·測的遙控器</span>；哪幾段是 1、哪幾段是 0 是示意排法。第二列只畫得出開頭：那是程式裡寫的規則（開頭約 9 毫秒亮＋4.5 毫秒暗，後面 32 段），<b>套件附的遙控器是不是這一種，還沒在實板按過</b> <span class="tbd">未實板・現場為準</span> <span class="tag">§〇 F2</span>，所以後面那 32 段多長不畫。</p>
+  <details class="deep"><summary>「先量再認」在程式裡是什麼樣子</summary><div class="in">
+    <p><code>irkeys.py</code> 收到一串之後，先算出每一段多長，再一條一條規則去試：開頭像不像最常見那種？不像，就看是不是「開頭一段長亮＋長暗、後面每段都短短亮一下、暗分長短」的另一種；都不像，才把整串長短的樣子算成一個號碼 <span class="tag">§〇 B·程式怎麼認鍵</span>。每一條規則都很挑剔，只要有一段長度不像樣，就寧可不認：</p>
+<pre class="code" data-file="esp32/lib/irkeys.py">    檢查得很嚴：只要有一段長度不像樣（多半是程式剛好在忙、時間記晚了），
+    就回報「訊號不完整」，寧可漏一次，也不要給出一個錯的號碼。"""</pre>
+    <p>這也是為什麼程式不寫死任何遙控器的號碼：你手上那支是哪一種，量了才知道；所以第 13 課要先讓板子學（§6）。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §4 ============================== -->
+<section class="sec" id="s4">
+  <h2><span class="n">4</span>按住不放：遙控器一直說「我還按著」</h2>
+  <p class="lead">按一下，遙控器送一次號碼（<b>按鍵碼</b>）。<b>按住不放</b>時，兩種排法的做法不一樣：最常見的那種大約每 0.1 秒送一小段「我還按著」，叫<b>重複碼</b> <span class="tag">§〇 B·按住不放</span>；11/23 晚量到的那支則是約每 0.13 秒<b>整串重送</b>一次 <span class="tag">§〇 G·測的遙控器</span>。程式兩種都認：只要超過約 0.2 秒沒再收到同一個鍵，才當你放開了。先選一種，再按住下面的大按鈕。</p>
+  <div class="ctrl" role="group" aria-label="選遙控器" data-ix="hold-mode">
+    <button type="button" class="btn ir" data-hmode="real" aria-pressed="true">11/23 量到的那支（整串重送）</button>
+    <button type="button" class="btn ir" data-hmode="common" aria-pressed="false">最常見的一種（重複碼）</button>
+  </div>
+  <div class="ctrl" data-ix="hold-press">
+    <button type="button" class="holdbtn" id="holdBtn" aria-describedby="holdHint">按住我（示範左鍵）</button>
+    <span class="small" id="holdHint">滑鼠或手指按住；鍵盤用 Tab 移過來，按住空白鍵。</span>
+  </div>
+  <svg class="fig" id="holdSvg" viewBox="0 0 900 150" role="img" aria-label="按住不放的時間軸"><g id="holdG"></g></svg>
+  <div class="panel" id="holdPanel" aria-live="polite"><p>還沒按。</p></div>
+  <p><b>這對遊戲很重要：</b>第 14 課按住遙控器左鍵，板子要一直往左走；一放開就要停。不管是重複碼還是整串重送，板子都靠「0.2 秒內又收到」知道還按著。11/23 晚實板：按住 3 秒，第 13 課的「第幾次」停在 1、不會一直跳 <span class="tag">§〇 G·第 13 課</span>。</p>
+  <details class="deep"><summary>程式怎麼判斷「還按著」</summary><div class="in">
+<pre class="code" data-file="esp32/lib/irkeys.py">HOLD_MS = 200       # 超過 0.2 秒沒再收到同一個鍵，就當作放開了</pre>
+<pre class="code" data-file="esp32/lib/irkeys.py">            if held and code == self._code:
+                self._seen = t                  # 同一個鍵又送了一次整串：還按著，不算新的一下</pre>
+    <p>白話：收到的號碼跟上一個一樣、而且離上次不到 0.2 秒，就只更新「最後看到它的時間」，不算新的一下。所以整串重送的遙控器，按住時「第幾次」也不會跳。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §5 ============================== -->
+<section class="sec" id="s5">
+  <h2><span class="n">5</span>為什麼偶爾要再按一次</h2>
+  <p class="lead">板子同一時間只能專心做一件事。如果訊號進來的那幾十毫秒，板子剛好在<b>畫 OLED</b> 或<b>印字</b>，每一段的時間就會記晚、記錯，這一串就收壞了。這塊板子的韌體沒有更即時的收訊方式，所以程式的做法是：<b>收壞的不給號碼</b>——寧可你再按一次，也不給一個錯的號碼 <span class="tag">§〇 G·這塊韌體的限制</span>。拖動藍色的「板子正在忙」去撞紅色的訊號看看。</p>
+  <div class="ctrl" role="group" aria-label="板子在忙什麼" data-ix="busy-kind">
+    <button type="button" class="btn usb" data-busy="show" aria-pressed="true">整個畫面一次送（oled.show）</button>
+    <button type="button" class="btn usb" data-busy="print" aria-pressed="false">印一行字（沒先等）</button>
+    <button type="button" class="btn usb" data-busy="irshow" aria-pressed="false">ir.show(oled)：分小塊、先等訊號</button>
+  </div>
+  <svg class="fig" id="busySvg" viewBox="0 0 620 190" role="group" aria-label="時間軸：板子在忙的時段與紅外線訊號" data-ix="busy-drag"><g id="busyG"></g></svg>
+  <div class="rng" data-ix="busy-slider"><label for="busyT">「板子正在忙」從第幾毫秒開始</label><input type="range" id="busyT" min="0" max="180" value="20"><output id="busyTv">20</output></div>
+  <div class="chk"><label><input type="checkbox" id="busyHeld">這時候你是「按住不放」（板子前面已經認到這個鍵）</label></div>
+  <div class="panel" id="busyPanel" aria-live="polite"></div>
+  <p class="small">「整個畫面一次送」要卡住二三十毫秒（程式註解）；電腦模擬用 <code>oled.show()</code> 時，150 次漏掉 115 次 <span class="tag">§〇 D</span>。印字卡住「幾毫秒」也是程式註解的說法；圖上每塊的長度是示意。</p>
+  <details class="deep"><summary>所以有用紅外線的程式要寫 ir.show(oled)</summary><div class="in">
+    <p><code>ir.show(oled)</code> 把整個畫面切成 8 小塊送，<b>每送一塊之前先看有沒有訊號正在進來</b>，有就先等它收完。它卡住的時間短很多，只有「訊號剛好在某一小塊送到一半時開始」才可能撞到。第 14 課畫畫面就是這樣寫：</p>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">    ir.show(oled)                                    # 用 ir.show：送畫面時會避開紅外線訊號</pre>
+    <p>程式收到一串、量起來雜訊太多時，直接放棄：</p>
+<pre class="code" data-file="esp32/lib/irkeys.py">    if glitches &gt; 3:
+        return _BAD, None       # 雜訊太多（多半是程式卡住、時間記錯了）：寧可不認，也不要給錯的號碼</pre>
+    <p>按住不放時收到壞掉的一串，程式多半當成「還是同一個鍵」，所以玩遊戲時你不會覺得卡。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §6 ============================== -->
+<section class="sec" id="s6">
+  <h2><span class="n">6</span>記鍵：為什麼要先讓板子學</h2>
+  <p class="lead">每支遙控器的號碼都不一樣，程式不可能事先知道，所以第 13 課要<b>先讓板子學</b>：<b>長按板子 A 鍵約 1 秒</b>進「記鍵」，依序按「左、右、上、下、確定」五個鍵，板子把號碼存成 <code>ir_keys.json</code> <span class="tag">§〇 B·記鍵</span> <span class="tag">§〇 G·第 13 課</span>。第 14、15 課就讀這個檔。</p>
+  <div class="ctrl" role="group" aria-label="換一支示意遙控器" data-ix="learn-remote">
+    <button type="button" class="btn ir" data-remote="0" aria-pressed="true">示意遙控器甲</button>
+    <button type="button" class="btn ir" data-remote="1" aria-pressed="false">示意遙控器乙</button>
+    <button type="button" class="btn" id="forgetBtn">清掉記好的鍵</button>
+  </div>
+  <div class="ctrl" data-ix="learn-hold">
+    <button type="button" class="holdbtn" id="learnBtn" aria-describedby="learnHint">按住：板子 A 鍵（1 秒進記鍵）</button>
+    <div style="flex:1 1 200px;min-width:0"><div class="holdbar" aria-hidden="true"><i id="learnBar"></i></div><span class="small" id="learnHint">按住 1 秒（鍵盤：按住空白鍵）。記錯了，再長按一次從頭記。</span></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="remote" id="remotePad" role="group" aria-label="示意遙控器" data-ix="learn-pad"></div>
+      <p class="small">示意的遙控器；套件那支長怎樣、有哪些鍵，現場為準 <span class="tag">§〇 F2</span>。</p>
+    </div>
+    <div>
+      <ol class="order" id="learnOrder" aria-label="記鍵順序"><li>左</li><li>右</li><li>上</li><li>下</li><li>確定</li></ol>
+      <div class="panel" id="padPanel" aria-live="polite"><p>先按遙控器上任何一個鍵，看板子讀到的號碼。</p></div>
+      <p><span class="rgbdot" id="rgbDot" aria-hidden="true"></span> <span class="small" id="rgbTxt">彩色燈（記完五個鍵後：左右換顏色、上下調亮度、確定嗶一聲）</span></p>
+    </div>
+  </div>
+  <h3>序列埠會印什麼（模擬，字樣照 11/23 晚實板）</h3>
+  <div class="term short" id="learnTerm" aria-live="off"><div class="skip">（按鍵或記鍵時，這裡會印出跟實板一樣格式的字；號碼是假的。）</div></div>
+  <h3><code>ir_keys.json</code> 大概長什麼樣</h3>
+  <pre id="keysJson" aria-live="polite">（還沒記鍵：板子上沒有這個檔）</pre>
+  <p><span class="fake">示範用的假號碼，你的遙控器不一樣</span> 這只是長相示意。檔案裡存的是一般的十進位數字，OLED 上看到的是同一個號碼的十六進位寫法（§2）。</p>
+  <div class="warn"><b>沒有這個檔會怎樣？</b>第 14、15 課就只能用板子的按鈕和旋鈕，遙控器不會動 <span class="tag">§〇 B·記鍵</span>。換一支遙控器（試試上面「乙」），也要重新記一次。<b>上傳別的課不會刪掉它</b>：11/23 晚上傳第 14 課後，序列埠印 <code>讀到記好的遙控器鍵</code> <span class="tag">§〇 G·第 14 課</span>。</div>
+  <details class="deep"><summary>同一個鍵按兩次會怎樣</summary><div class="in">
+    <p>記鍵時如果按了一個已經記過的鍵，板子不收，OLED 顯示「這鍵已用了」、低低嗶一聲，等你按另一個鍵：</p>
+<pre class="code" data-file="esp32/demos/d13_ir_remote.py">    if code in learned.values():
+        note = "這鍵已用了"
+        beep(220, 200)
+        return</pre>
+    <p>但如果你按的是一個<b>新的</b>鍵、只是順序按錯（例如該按「右」卻按了「上」），板子不知道你按錯，照樣記下來。記錯了就再長按 A 從頭記。</p>
+  </div></details>
+</section>
+
+<div class="part-head">二、板子上的零件</div>
+<!-- ============================== §7 ============================== -->
+<section class="sec" id="s7">
+  <h2><span class="n">7</span>零件百科：今天用到的每一個零件</h2>
+  <p class="lead">七張卡，每張都能玩。名字都已經在 <code>esp32/lib/ezkit.py</code> 設定好，程式寫 <code>from lib.ezkit import *</code> 就能用；<b>不要改腳位</b> <span class="tag">§〇 A·板子／韌體</span>。</p>
+
+  <div class="part" id="pIR">
+    <h3>紅外線接收頭 <span class="pin">GPIO 33・ir_pin</span></h3>
+    <p>收到遙控器的光讀到 0，沒收到讀到 1 <span class="tag">§〇 A·紅外線接收</span>。程式不直接讀它，而是交給 <code>irkeys.py</code> 去量長短（§2）。</p>
+    <div class="ctrl" data-ix="part-ir">
+      <button type="button" class="holdbtn" id="irHold">按住：遙控器對著它按</button>
+      <div><span class="small">現在讀到</span><div class="bigval" id="irVal">1</div></div>
+    </div>
+    <p class="small">最近讀到的值（左舊右新）：</p>
+    <div class="readlog" id="irLog" aria-live="off">1111111111</div>
+    <p class="small">真的訊號一段才零點幾毫秒，這裡放慢很多倍。</p>
+  </div>
+
+  <div class="part" id="pOLED">
+    <h3>OLED 小螢幕 <span class="pin">128×64・oled</span></h3>
+    <p>寬 128 點、高 64 點。<b>座標從左上角 (0, 0) 開始</b>：x 往右變大，y 往<b>下</b>變大，最右下角是 (127, 63)。中文用 <code>draw_text(oled, x, y, 文字)</code>，每字 16×16、一行最多 8 個中文字，而且只認得 <code>zhfont.py</code> 有的字 <span class="tag">§〇 A·OLED</span>。</p>
+    <div class="grid2">
+      <div>
+        <svg class="oled" id="oledSvg" viewBox="0 0 128 64" role="group" aria-label="OLED 座標練習：點一下看座標，拖方塊看 fill_rect 的數字" data-ix="oled-click"><g id="oledG"></g></svg>
+        <div class="ctrl" data-ix="oled-grid"><button type="button" class="btn" id="oledGrid" aria-pressed="false">顯示中文字的格子（16×16）</button></div>
+      </div>
+      <div>
+        <p style="margin:0" id="oledPoint" aria-live="polite">點畫面任何一點，看它的座標。</p>
+        <div class="expr t" id="oledCode" aria-live="polite">oled.fill_rect(20, 20, 26, 10, 1)</div>
+        <div data-ix="oled-rect">
+          <div class="rng"><label for="oX">x（左邊）</label><input type="range" id="oX" min="0" max="127" value="20"><output id="oXv">20</output></div>
+          <div class="rng"><label for="oY">y（上邊）</label><input type="range" id="oY" min="0" max="63" value="20"><output id="oYv">20</output></div>
+          <div class="rng"><label for="oW">w（寬）</label><input type="range" id="oW" min="1" max="128" value="26"><output id="oWv">26</output></div>
+          <div class="rng"><label for="oH">h（高）</label><input type="range" id="oH" min="1" max="64" value="10"><output id="oHv">10</output></div>
+        </div>
+        <p class="small">也可以直接用滑鼠或手指拖畫面上的方塊。最後那個 1 是「點亮」，寫 0 就是「塗黑」。</p>
+      </div>
+    </div>
+    <p>第 14 課的球和板子就是兩個 <code>fill_rect</code>：</p>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">    oled.fill_rect(int(bx), int(by), BALL_SIZE, BALL_SIZE, 1)
+    oled.fill_rect(int(px), PADDLE_Y, PADDLE_W, PADDLE_H, 1)</pre>
+  </div>
+
+  <div class="part" id="pBTN">
+    <h3>按鈕 A／B <span class="pin">GPIO 5／36・btn_a、btn_b</span></h3>
+    <p><b>按下讀到 0、放開讀到 1</b> <span class="tag">§〇 A·按鈕</span>。B 那隻腳沒有內建上拉。第 14 課 <b>B 往左、A 往右</b>（照板子上兩顆的左右位置）<span class="tag">§〇 G·第 14 課</span>。</p>
+<pre class="code" data-file="esp32/lib/ezkit.py">btn_a = Pin(5, Pin.IN, Pin.PULL_UP)   # 按鈕 A 接在 GPIO 5
+btn_b = Pin(36, Pin.IN)                # 按鈕 B 接在 GPIO 36</pre>
+    <p>程式用按鈕有兩種問法：<b>「現在按著嗎？」</b>（每一圈讀到 0 就算，用來移動板子）和<b>「剛剛按下去了嗎？」</b>（只有從 1 變 0 的那一刻算，用來開始、重來）。按住下面的鈕，看兩個數字的差別：</p>
+    <div class="ctrl" data-ix="part-btn">
+      <button type="button" class="holdbtn" id="btnHold">按住：板子 A 鍵</button>
+      <button type="button" class="btn" id="btnReset">數字歸零</button>
+    </div>
+    <div class="grid2" aria-live="polite">
+      <div class="panel"><p>現在讀到 <b class="mono" id="btnVal">1</b></p><p>「按著」的圈數：<b class="mono" id="btnHeldN">0</b></p><p class="small">（模擬每 20 毫秒讀一次，跟第 13 課一樣快）</p></div>
+      <div class="panel"><p>「按下的瞬間」次數：<b class="mono" id="btnEdgeN">0</b></p><p id="btnLong" class="small">按住滿 1 秒，第 13 課就會進記鍵。</p></div>
+    </div>
+    <p class="small">網頁那邊（第 15 課）也是這樣分：A、B 從 0 變 1（按著）的那一刻才算「開始／重來」：</p>
+<pre class="code" data-file="web/game.html">  if (s.key === "ok" &amp;&amp; lastKey !== "ok") pressStart();
+  if (s.a &amp;&amp; !lastA) pressStart();
+  if (s.b &amp;&amp; !lastB) pressStart();</pre>
+  </div>
+
+  <div class="part" id="pKNOB">
+    <h3>旋鈕 <span class="pin">GPIO 34・potentiometer</span></h3>
+    <p><code>read()</code> 得 0–4095 <span class="tag">§〇 A·旋鈕／光</span>。<b>這塊板子往右轉（順時針）讀數變小</b>，所以第 14 課把式子倒過來算，往右轉板子才會往右 <span class="tag">§〇 G·第 14 課</span>。11/23 晚第 15 課收到的一行裡是 <code>"knob":0</code> <span class="tag">§〇 G·第 15 課</span>。</p>
+    <div data-ix="part-knob">
+      <div class="rng"><label for="kTurn">往右拉＝往右轉</label><input type="range" id="kTurn" min="0" max="4095" value="2048"><output id="kTurnV">中間</output></div>
+    </div>
+    <div class="grid2">
+      <div class="panel" aria-live="polite">
+        <p>旋鈕讀數 <code>v</code> ＝ <b class="mono" id="kRead">2047</b></p>
+        <div class="expr" id="kExpr">(4095 - 2047) * (128 - 26) // 4095 = 51</div>
+        <p>板子左邊的 x ＝ <b class="mono" id="kX">51</b>（0 在最左、102 在最右）</p>
+      </div>
+      <svg class="oled" id="kSvg" viewBox="0 0 128 64" role="img" aria-label="旋鈕位置換成板子位置"><g id="kG"></g></svg>
+    </div>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">def knob_to_x(v):
+    """旋鈕 0～4095 → 板子左邊的 x（0～128 減板子寬）"""
+    # 這塊板子的旋鈕往右轉（順時針）讀數變小，所以倒過來算，往右轉板子才會往右
+    return (4095 - v) * (W - PADDLE_W) // 4095</pre>
+    <p class="small">這裡把「轉到哪」跟讀數畫成一直線，是示意；真的讀數兩端不一定剛好 0 和 4095，還會小小亂跳（程式註解）。<code>//</code> 是「除完去掉小數」。</p>
+<pre class="code" data-file="esp32/lib/ezkit.py">potentiometer = ADC(Pin(34))           # 可變電阻（旋鈕）
+potentiometer.atten(ADC.ATTN_11DB)</pre>
+  </div>
+
+  <div class="part" id="pLIGHT">
+    <h3>光感測器 <span class="pin">GPIO 39・light_sensor</span></h3>
+    <p>跟旋鈕一樣，<code>read()</code> 得 0–4095 <span class="tag">§〇 A·旋鈕／光</span>；第 15 課它是每一行裡的 <code>"light"</code>。11/23 晚實板收到的一行裡是 2541 <span class="tag">§〇 G·第 15 課</span>。<b>用手遮住時數字會變大還是變小？</b>這頁不替你猜——改造卡⑧就是要你先自己遮一次看 <span class="tbd">未實板・現場為準</span>。</p>
+    <div data-ix="part-light">
+      <div class="rng"><label for="lVal">現在讀數</label><input type="range" id="lVal" min="0" max="4095" value="2541"><output id="lValV">2541</output></div>
+      <div class="rng"><label for="lThr">門檻</label><input type="range" id="lThr" min="0" max="4095" value="1500"><output id="lThrV">1500</output></div>
+      <div class="ctrl" role="group" aria-label="遮住時讀數">
+        <span class="small">你遮了之後發現：</span>
+        <button type="button" class="btn" data-ldir="down" aria-pressed="true">遮住讀數變小</button>
+        <button type="button" class="btn" data-ldir="up" aria-pressed="false">遮住讀數變大</button>
+      </div>
+    </div>
+    <div class="expr" id="lExpr" aria-live="polite">light &lt; 1500 → 2541 &lt; 1500 → 不成立：不往左</div>
+    <p class="small">所以第四種控制的關鍵是：先看讀數、再決定門檻和方向。</p>
+<pre class="code" data-file="esp32/lib/ezkit.py">light_sensor = ADC(Pin(39))            # 光敏電阻（感測光線強弱）
+light_sensor.atten(ADC.ATTN_11DB)</pre>
+  </div>
+
+  <div class="part" id="pLED">
+    <h3>三顆燈與彩色燈 <span class="pin">led_red／led_yellow／led_blue・np</span></h3>
+    <p>紅、黃、綠三顆燈：程式裡第三顆叫 <code>led_blue</code>，<b>板子上它是綠色</b>；另外有三顆彩色燈 <code>np</code>，每顆用紅、綠、藍三個數字（0–255）調顏色 <span class="tag">§〇 A·聲光</span>。</p>
+    <div class="ctrl" role="group" aria-label="三顆燈" data-ix="part-led">
+      <button type="button" class="btn" data-led="red" aria-pressed="false"><span class="lamp" id="lmRed"></span>led_red</button>
+      <button type="button" class="btn" data-led="yellow" aria-pressed="false"><span class="lamp" id="lmYellow"></span>led_yellow</button>
+      <button type="button" class="btn" data-led="blue" aria-pressed="false"><span class="lamp" id="lmBlue"></span>led_blue（綠）</button>
+    </div>
+    <div class="grid2">
+      <div data-ix="part-rgb">
+        <div class="rng"><label for="pR">紅 r</label><input type="range" id="pR" min="0" max="255" value="0"><output id="pRv">0</output></div>
+        <div class="rng"><label for="pG">綠 g</label><input type="range" id="pG" min="0" max="255" value="255"><output id="pGv">255</output></div>
+        <div class="rng"><label for="pB">藍 b</label><input type="range" id="pB" min="0" max="255" value="255"><output id="pBv">255</output></div>
+        <div class="rng"><label for="pBr">第 13 課的亮度 bright</label><input type="range" id="pBr" min="1" max="5" value="3"><output id="pBrv">3</output></div>
+      </div>
+      <div class="panel" aria-live="polite">
+        <p><span class="swatch" id="pSw"></span> 彩色燈（三顆一起）</p>
+        <div class="expr" id="pExpr">k = 0.4 * 3 / 5 = 0.24 → np_fill(0, 61, 61)</div>
+        <p class="small">第 13 課不會直接用 255：先乘上亮度係數 <code>k</code>，最亮只到四成（全亮很刺眼）。</p>
+      </div>
+    </div>
+<pre class="code" data-file="esp32/demos/d13_ir_remote.py">def update_light():
+    name, (r, g, b) = COLORS[color_i]
+    k = MAX_BRIGHT * bright / 5
+    np_fill(int(r * k), int(g * k), int(b * k))</pre>
+<pre class="code" data-file="esp32/lib/ezkit.py">NUM_PIXELS = 3
+np = neopixel.NeoPixel(Pin(26), NUM_PIXELS)</pre>
+  </div>
+
+  <div class="part" id="pBUZ">
+    <h3>蜂鳴器 <span class="pin">GPIO 14・buzzer</span></h3>
+    <p><code>buzzer.freq(數字)</code> 決定音高（數字越大聲音越高），<code>buzzer.duty(512)</code> 開始響，<b><code>buzzer.duty(0)</code> 才會停</b>——程式結束一定要 <code>duty(0)</code> <span class="tag">§〇 A·聲光</span>。今天三課的程式都不用 <code>sleep</code> 等嗶完，而是記下「什麼時候要關」，主迴圈每圈看時間到了沒。</p>
+    <div class="ctrl" role="group" aria-label="今天程式裡的嗶聲" data-ix="part-buzz">
+      <button type="button" class="btn" data-bz="1568,40">接到球 1568</button>
+      <button type="button" class="btn" data-bz="196,250">漏掉 196</button>
+      <button type="button" class="btn" data-bz="880,150">第 15 課 beep 880</button>
+      <button type="button" class="btn" data-bz="1046,80">第 13 課確定鍵 1046</button>
+    </div>
+    <div class="chk">
+      <label><input type="checkbox" id="bzForget">模擬「忘了 duty(0)」</label>
+      <label><input type="checkbox" id="bzSound">在這台電腦真的放出聲音（小聲）</label>
+    </div>
+    <div class="panel" id="bzPanel" aria-live="polite"><p><span class="lamp" id="bzLamp"></span> 蜂鳴器：安靜</p></div>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">def beep(freq, ms):
+    """開始嗶，時間到了主迴圈會關掉（不用 sleep 卡住遊戲）"""
+    global beep_off_at
+    buzzer.freq(freq)
+    buzzer.duty(512)
+    beep_off_at = time.ticks_add(time.ticks_ms(), ms)</pre>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">def tick_beep():
+    global beep_off_at
+    if beep_off_at is not None and time.ticks_diff(time.ticks_ms(), beep_off_at) &gt;= 0:
+        buzzer.duty(0)
+        beep_off_at = None</pre>
+    <p class="small">按鈕上的數字是程式裡寫的音高與毫秒數；這台電腦放出來的聲音只是模擬，音色跟板子的蜂鳴器不一樣。</p>
+  </div>
+</section>
+
+<div class="part-head">三、遊戲怎麼做出來</div>
+<!-- ============================== §8 ============================== -->
+<section class="sec" id="s8">
+  <h2><span class="n">8</span>遊戲迴圈與程式最上面可以改的數字</h2>
+  <p class="lead">遊戲看起來在「動」，其實是同一件事一秒做二十幾次：<b>讀輸入</b>（誰按了什麼）→ <b>更新位置</b>（板子和球該在哪）→ <b>畫畫面</b> → <b>太快就等一下</b>。一圈一圈重複，就叫<b>遊戲迴圈</b>。這頁的模擬照 <code>d14_oled_game.py</code> 的規則寫，下面的數字也是程式最上面那幾個，拉一拉，遊戲跟著變。</p>
+  <div class="cyc" id="cyc" aria-live="polite">
+    <div class="st" data-st="0"><b>① 讀輸入</b><span id="st0">—</span></div><span class="ar" aria-hidden="true">→</span>
+    <div class="st" data-st="1"><b>② 更新位置</b><span id="st1">—</span></div><span class="ar" aria-hidden="true">→</span>
+    <div class="st" data-st="2"><b>③ 畫畫面</b><span id="st2">—</span></div><span class="ar" aria-hidden="true">→</span>
+    <div class="st" data-st="3"><b>④ 等一下</b><span id="st3">—</span></div><span class="ar" aria-hidden="true">↺</span>
+  </div>
+  <div class="ctrl" data-ix="game-run">
+    <button type="button" class="btn" id="stepBtn">下一步</button>
+    <button type="button" class="btn" id="runBtn" aria-pressed="false">自動跑</button>
+    <button type="button" class="btn" id="resetBtn">重來</button>
+    <span class="small" id="loopCount">跑了 0 圈</span>
+  </div>
+  <div class="grid2">
+    <div>
+      <svg class="oled" id="field" viewBox="0 0 128 64" tabindex="0" role="img" aria-label="接球遊戲畫面模擬；點這裡之後可以用鍵盤左右方向鍵控制" data-ix="game-keys"><g id="fieldG"></g></svg>
+      <p class="small">128×64，跟 OLED 一樣大小 <span class="tag">§〇 A·OLED</span>。點一下畫面，就能用鍵盤 ← → 控制。</p>
+      <div class="term short" id="gameTerm" aria-live="off"><div class="skip">（這裡是序列埠會印的字，字樣照 11/23 晚實板。）</div></div>
+    </div>
+    <div>
+      <p style="margin:0 0 4px"><b>三種輸入可以同時用</b> <span class="tag">§〇 C·第 14 課</span> <span class="tag">§〇 G·第 14 課</span></p>
+      <div class="ctrl" role="group" aria-label="遙控器（按住）" data-ix="game-remote">
+        <span class="small">遙控器：</span>
+        <button type="button" class="btn hold2" data-hold="rl">按住：左鍵</button>
+        <button type="button" class="btn hold2" data-hold="rr">按住：右鍵</button>
+        <button type="button" class="btn hold2" data-hold="rok">確定鍵</button>
+      </div>
+      <div class="ctrl" role="group" aria-label="板子按鈕（按住）" data-ix="game-btn">
+        <span class="small">板子按鈕：</span>
+        <button type="button" class="btn hold2" data-hold="bb">按住：B（左）</button>
+        <button type="button" class="btn hold2" data-hold="ba">按住：A（右）</button>
+      </div>
+      <div class="rng" data-ix="game-knob"><label for="knobG">旋鈕（往右拉＝往右轉）</label><input type="range" id="knobG" min="0" max="4095" value="2048"><output id="knobGv">2047</output></div>
+      <p class="small">旋鈕格子右邊是「讀數」：往右轉讀數變小（§7）。</p>
+    </div>
+  </div>
+  <h3>程式最上面可以改的數字</h3>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py"># ---- 你可以改的數字 ----
+BALL_SPEED = 28           # 球往下掉的速度（每秒幾個點；螢幕高 64 點）
+PADDLE_W = 26             # 底下板子的寬度（點；螢幕寬 128 點）
+PADDLE_SPEED = 90         # 用按鍵移動板子的速度（每秒幾個點）
+LIVES = 3                 # 幾條命（漏掉幾顆就結束）
+BALL_SIZE = 4             # 球的大小（點）
+KNOB_THRESHOLD = 150      # 旋鈕轉超過多少（0～4095 裡的多少）才接管板子位置
+FRAME_MS = 40             # 每一個畫面至少隔幾毫秒（40＝每秒最多 25 個畫面）</pre>
+  <div class="consts" data-ix="game-consts">
+    <div class="rng"><label for="cBALL_SPEED">BALL_SPEED</label><input type="range" id="cBALL_SPEED" data-const="BALL_SPEED" min="5" max="120" value="28"><output id="cBALL_SPEEDv">28</output></div>
+    <div class="rng"><label for="cPADDLE_W">PADDLE_W</label><input type="range" id="cPADDLE_W" data-const="PADDLE_W" min="6" max="100" value="26"><output id="cPADDLE_Wv">26</output></div>
+    <div class="rng"><label for="cPADDLE_SPEED">PADDLE_SPEED</label><input type="range" id="cPADDLE_SPEED" data-const="PADDLE_SPEED" min="10" max="300" value="90"><output id="cPADDLE_SPEEDv">90</output></div>
+    <div class="rng"><label for="cLIVES">LIVES</label><input type="range" id="cLIVES" data-const="LIVES" min="1" max="9" value="3"><output id="cLIVESv">3</output></div>
+    <div class="rng"><label for="cBALL_SIZE">BALL_SIZE</label><input type="range" id="cBALL_SIZE" data-const="BALL_SIZE" min="1" max="12" value="4"><output id="cBALL_SIZEv">4</output></div>
+    <div class="rng"><label for="cKNOB_THRESHOLD">KNOB_THRESHOLD</label><input type="range" id="cKNOB_THRESHOLD" data-const="KNOB_THRESHOLD" min="0" max="1000" value="150"><output id="cKNOB_THRESHOLDv">150</output></div>
+    <div class="rng"><label for="cFRAME_MS">FRAME_MS</label><input type="range" id="cFRAME_MS" data-const="FRAME_MS" min="10" max="150" value="40"><output id="cFRAME_MSv">40</output></div>
+  </div>
+  <div class="ctrl"><button type="button" class="btn" id="constReset">全部改回程式原本的數字</button><span class="small" id="constNote" aria-live="polite">現在跟程式原本的數字一樣。</span></div>
+  <p class="small"><code>LIVES</code> 改了要按「重來」才生效（新的一局才讀它）；其他的拉了馬上生效。在板子上改，要改程式、再上傳一次。</p>
+  <details class="deep"><summary>四個步驟在程式裡的樣子</summary><div class="in">
+    <p>每一圈先算「離上一圈過了幾秒」（<code>dt</code>），後面移動都乘上它，所以畫面快一點慢一點，球速都一樣（§9）：</p>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        now = time.ticks_ms()
+        dt = time.ticks_diff(now, last) / 1000       # 這一圈經過幾秒
+        last = now
+        if dt &gt; 0.2:
+            dt = 0.2                                 # 卡住太久時不要讓球一下子跳太遠</pre>
+    <p>最後一步：如果這一圈做得太快，就等到滿 <code>FRAME_MS</code> 再進下一圈：</p>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        # 4) 太快就等一下，讓每個畫面至少隔 FRAME_MS
+        spent = time.ticks_diff(time.ticks_ms(), now)
+        if spent &lt; FRAME_MS:
+            time.sleep_ms(FRAME_MS - spent)</pre>
+    <p>改造卡⑧想加「光感測器當第四種控制」時，只要動「① 讀輸入」那一段，後面完全不用管輸入從哪裡來。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §9 ============================== -->
+<section class="sec" id="s9">
+  <h2><span class="n">9</span>每秒畫面數：為什麼不是越快越好</h2>
+  <p class="lead">第 14 課每 5 秒在序列埠印一次<b>每秒畫面數</b>；11/23 晚實板印的是 <code class="ws">每秒畫面數： 23</code> <span class="tag">§〇 G·第 14 課</span>。<code>FRAME_MS = 40</code> 表示每個畫面至少隔 40 毫秒，也就是每秒最多 25 個；再加上畫一張要花時間，實際量到 23。拉拉看：</p>
+  <div data-ix="fps-sliders">
+    <div class="rng"><label for="fFrame">FRAME_MS（至少隔幾毫秒）</label><input type="range" id="fFrame" min="10" max="150" value="40"><output id="fFrameV">40</output></div>
+    <div class="rng"><label for="fDraw">畫一張要多久（示意）</label><input type="range" id="fDraw" min="5" max="80" value="25"><output id="fDrawV">25</output></div>
+  </div>
+  <div class="chk" data-ix="fps-dt"><label><input type="checkbox" id="fNoDt">改成「每圈固定往下掉 1 點」（不乘 dt）</label></div>
+  <svg class="fig" id="fpsSvg" viewBox="0 0 620 170" role="img" aria-label="一秒內球每個畫面的位置"><g id="fpsG"></g></svg>
+  <div class="panel" id="fpsPanel" aria-live="polite"></div>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        # 每 5 秒印一次每秒畫面數（看遊戲順不順）
+        frames += 1
+        if time.ticks_diff(now, fps_t) &gt;= 5000:
+            print("每秒畫面數：", frames * 1000 // time.ticks_diff(now, fps_t))</pre>
+  <div class="note"><b>為什麼不是越快越好？</b>①畫一張畫面本身要時間（送整個畫面要二三十毫秒，程式註解），再快也快不過它；②畫得越勤，板子「在忙」的時間越多，遙控器訊號越容易撞上（§5）；③一秒二十幾張，眼睛看起來已經算順 <span class="gen">一般常識</span>。</div>
+  <p class="small">圖上「畫一張要多久」是讓你感覺的示意數字，不是實測。</p>
+</section>
+
+<!-- ============================== §10 ============================== -->
+<section class="sec" id="s10">
+  <h2><span class="n">10</span>球有沒有接到：程式裡的一行判斷</h2>
+  <p class="lead">每一圈球往下掉一點之後，程式問兩個問題：<b>球的底到板子那一行了嗎？</b>到了的話，<b>球的左右有沒有落在板子上？</b>拖畫面上的球和板子（或用下面的拉桿），看兩行判斷式是真是假。</p>
+  <div class="grid2">
+    <div>
+      <svg class="oled" id="catchSvg" viewBox="0 0 128 72" role="group" aria-label="拖球和板子，看判斷式" data-ix="catch-drag"><g id="catchG"></g></svg>
+      <p class="small">下面多畫了 8 點：超過 64 就是掉出螢幕。</p>
+    </div>
+    <div data-ix="catch-sliders">
+      <div class="rng"><label for="cbx">球 bx</label><input type="range" id="cbx" min="0" max="124" value="50"><output id="cbxV">50</output></div>
+      <div class="rng"><label for="cby">球 by</label><input type="range" id="cby" min="10" max="70" value="40"><output id="cbyV">40</output></div>
+      <div class="rng"><label for="cpx">板子 px</label><input type="range" id="cpx" min="0" max="102" value="38"><output id="cpxV">38</output></div>
+      <p class="small">用的是程式原本的 <code>BALL_SIZE = 4</code>、<code>PADDLE_W = 26</code>、板子在 y＝60（<code>PADDLE_Y = H - 4</code>）。</p>
+    </div>
+  </div>
+  <div id="catchExpr" aria-live="polite"></div>
+  <div class="panel" id="catchPanel" aria-live="polite"></div>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        by += BALL_SPEED * dt
+        if by + BALL_SIZE &gt;= PADDLE_Y:
+            if px - BALL_SIZE &lt; bx &lt; px + PADDLE_W:
+                score += 1                           # 接到了
+                beep(1568, 40)
+                print("接到！分數", score)
+                bx, by = new_ball()
+            elif by &gt; H:
+                lives -= 1                           # 漏掉了
+                beep(196, 250)
+                print("漏掉了，剩", lives, "條命")</pre>
+  <details class="deep"><summary>為什麼是「px - BALL_SIZE」？</summary><div class="in">
+    <p><code>bx</code>、<code>px</code> 都是<b>左邊</b>的 x。球有 4 點寬，所以球的左邊就算在板子左邊再往左 3 點，球的右半邊還壓在板子上，照樣算接到；<code>&lt;</code> 是「小於」，Python 可以把兩個比較連在一起寫成 <code>a &lt; b &lt; c</code>，意思是「b 在 a 和 c 中間」。</p>
+    <p>另一個細節：球到了板子那一行、但沒對上，程式<b>不會馬上扣命</b>，要等球掉出螢幕（<code>by &gt; H</code>，H＝64）才算漏。中間這幾點如果板子趕過去，照樣算接到。11/23 晚實板序列埠印的是 <code>接到！分數 N</code>、<code>漏掉了，剩 N 條命</code>、結束時 <code>遊戲結束，分數 N</code> <span class="tag">§〇 G·第 14 課</span>。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §11 ============================== -->
+<section class="sec" id="s11">
+  <h2><span class="n">11</span>三種輸入誰說了算</h2>
+  <p class="lead">遙控器、A／B 按鈕是「往左／往右移一點」；旋鈕是「直接移到旋鈕指的位置」。兩種一起用會互搶，所以第 14 課定了規矩：<b>按鍵一動，旋鈕就讓位</b>；旋鈕要<b>轉超過門檻</b>（<code>KNOB_THRESHOLD = 150</code>）才接管，免得旋鈕讀數小小亂跳就把板子拉走。玩玩看：</p>
+  <div class="grid2">
+    <div data-ix="who-controls">
+      <div class="rng"><label for="wKnob">旋鈕（往右拉＝往右轉）</label><input type="range" id="wKnob" min="0" max="4095" value="2048"><output id="wKnobV">2047</output></div>
+      <div class="ctrl" role="group" aria-label="按鈕（按住）">
+        <button type="button" class="btn hold2" data-whold="b">按住：B（左）</button>
+        <button type="button" class="btn hold2" data-whold="a">按住：A（右）</button>
+      </div>
+      <div class="rng"><label for="wThr">KNOB_THRESHOLD</label><input type="range" id="wThr" min="0" max="1000" value="150"><output id="wThrV">150</output></div>
+      <div class="chk"><label><input type="checkbox" id="wJit">讓旋鈕讀數自己小小亂跳（示意 ±60）</label></div>
+    </div>
+    <div>
+      <svg class="oled" id="whoSvg" viewBox="0 0 128 24" role="img" aria-label="板子位置"><g id="whoG"></g></svg>
+      <div class="panel" id="whoPanel" aria-live="polite"></div>
+    </div>
+  </div>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        k = read_knob()
+        if go_left or go_right:
+            knob_on = False                          # 按鍵一動，旋鈕就讓位
+            knob_ref = k
+            if go_left:
+                px -= PADDLE_SPEED * dt
+            if go_right:
+                px += PADDLE_SPEED * dt
+        elif abs(k - knob_ref) &gt; KNOB_THRESHOLD:
+            knob_on = True                           # 旋鈕真的轉了，才接管
+        if knob_on:
+            px = knob_to_x(k)
+            knob_ref = k</pre>
+  <p class="small"><code>knob_ref</code> 是「上一次用來決定位置的旋鈕讀數」。按鍵在動時，程式一直把它更新成現在的讀數，所以放開按鍵後，旋鈕得從那裡再轉超過門檻才會接管。按鍵這一端的兩行（B 在左、A 在右）：</p>
+<pre class="code" data-file="esp32/demos/d14_oled_game.py">        go_left = key == "left" or btn_b.value() == 0     # 板子上 B 鍵在左邊
+        go_right = key == "right" or btn_a.value() == 0   # A 鍵在右邊</pre>
+</section>
+
+<div class="part-head">四、板子跟電腦講話</div>
+<!-- ============================== §12 ============================== -->
+<section class="sec" id="s12">
+  <h2><span class="n">12</span>板子跟電腦講話：USB 線裡的序列埠</h2>
+  <p class="lead">USB 線除了供電、上傳程式，還能讓板子跟電腦<b>一個字一個字地傳文字</b>，這條路叫<b>序列埠</b>（serial port）。第 15 課約好一個簡單的規矩：<b>一行一筆</b>，每一行都是上週學過的「名字：值」文字格式（JSON）<span class="tag">§〇 D</span>。11/23 晚實板收到的一行長這樣 <span class="tag">§〇 G·第 15 課</span>：</p>
+  <div class="jsonline">{"knob":0,"light":2541,"a":0,"b":0,"key":""}</div>
+  <h3>板子 → 電腦：動動看，這一行會變</h3>
+  <div class="grid2">
+    <div data-ix="json-build">
+      <div class="rng"><label for="sKnob">旋鈕 knob</label><input type="range" id="sKnob" min="0" max="4095" value="2048"><output id="sKnobV">2048</output></div>
+      <div class="rng"><label for="sLight">光 light</label><input type="range" id="sLight" min="0" max="4095" value="900"><output id="sLightV">900</output></div>
+      <div class="chk">
+        <label><input type="checkbox" id="sA">按著 A</label>
+        <label><input type="checkbox" id="sB" checked>按著 B</label>
+      </div>
+      <div class="ctrl"><label for="sKey">遙控器 key</label>
+        <select id="sKey">
+          <option value="">（空字串：沒按，或沒記過鍵）</option>
+          <option value="left" selected>left</option>
+          <option value="right">right</option>
+          <option value="up">up</option>
+          <option value="down">down</option>
+          <option value="ok">ok</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <p class="small" style="margin:0">板子送出的一行（模擬）<span class="tag">§〇 D</span>：</p>
+      <div class="jsonline" id="jsonLine" aria-live="polite">{"knob":2048,"light":900,"a":0,"b":1,"key":"left"}</div>
+      <div class="tw nohint"><table id="fieldTable" style="min-width:0">
+        <thead><tr><th>欄位</th><th>從哪裡來</th></tr></thead>
+        <tbody>
+          <tr><td><code>"knob"</code></td><td>旋鈕 <code>potentiometer</code>（GPIO 34），0–4095 <span class="tag">§〇 A·旋鈕／光</span></td></tr>
+          <tr><td><code>"light"</code></td><td>光感測器 <code>light_sensor</code>（GPIO 39），0–4095 <span class="tag">§〇 A·旋鈕／光</span></td></tr>
+          <tr><td><code>"a"</code>、<code>"b"</code></td><td>1＝按著。注意：腳位上按下讀到的是 0 <span class="tag">§〇 A·按鈕</span>，程式幫你翻成「按著＝1」 <span class="tag">§〇 D</span></td></tr>
+          <tr><td><code>"key"</code></td><td>遙控器現在按著、而且記過的鍵名：<code>left</code>／<code>right</code>／<code>up</code>／<code>down</code>／<code>ok</code>，或空字串 <span class="tag">§〇 D</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+<pre class="code" data-file="esp32/demos/d15_web_serial.py">def state_line(knob, light, a, b, key):
+    """組一行 JSON。自己用 format 組，欄位順序固定、也比較省記憶體"""
+    return '{{"knob":{},"light":{},"a":{},"b":{},"key":"{}"}}'.format(knob, light, a, b, key)</pre>
+
+  <h3>有變化才快送：最快 50 毫秒、沒變 0.2 秒一行</h3>
+  <p>板子不是傻傻地一直送：狀態<b>有變</b>時最快每 50 毫秒送一行，<b>沒變</b>時每 0.2 秒送一行，讓網頁知道「我還在」<span class="tag">§〇 C·第 15 課</span>。旋鈕、光的讀數本來就會小小亂跳，所以要變超過 16 才算「有變」。按「開始畫時間軸」，再動動上面的旋鈕、按鈕：</p>
+  <div class="ctrl" data-ix="send-timeline">
+    <button type="button" class="btn usb" id="tlBtn" aria-pressed="false">開始畫時間軸</button>
+    <label class="small"><input type="checkbox" id="tlJit"> 讓讀數自己小小亂跳（示意 ±8，沒超過 16）</label>
+  </div>
+  <svg class="fig" id="tlSvg" viewBox="0 0 620 120" role="img" aria-label="最近三秒送出的每一行"><g id="tlG"></g></svg>
+  <div class="panel" id="tlPanel" aria-live="polite"><p>還沒開始。</p></div>
+<pre class="code" data-file="esp32/demos/d15_web_serial.py">SEND_FAST_MS = 50         # 狀態有變時，最快多久送一次（毫秒）
+SEND_SLOW_MS = 200        # 狀態沒變時，最慢多久也要送一次（毫秒）
+CHANGE = 16               # 旋鈕、光的讀數變超過多少才算「有變」（讀數本來就會小小亂跳）</pre>
+<pre class="code" data-file="esp32/demos/d15_web_serial.py">        # 3) 有變就快送（最快每 50 毫秒）；沒變也至少每 200 毫秒送一次
+        changed = (last_vals is None
+                   or abs(knob - last_vals[0]) &gt; CHANGE or abs(light - last_vals[1]) &gt; CHANGE
+                   or (a, b, key) != last_vals[2:])
+        wait = SEND_FAST_MS if changed else SEND_SLOW_MS
+        if time.ticks_diff(now, sent_at) &gt;= wait:</pre>
+
+  <h3>網頁收到的每一行</h3>
+  <div class="ctrl" data-ix="term-stream">
+    <button type="button" class="btn usb" id="streamBtn" aria-pressed="false">開始一直送</button>
+    <button type="button" class="btn" id="bootBtn">模擬：網頁剛打開連接埠</button>
+    <span class="small">這裡放慢成一秒 2 行，才看得清楚。</span>
+  </div>
+  <div class="term" id="term" aria-live="off" aria-label="網頁收到的每一行"><div class="skip">（這裡是網頁收到的每一行。按「開始一直送」或「模擬：網頁剛打開連接埠」。）</div></div>
+  <p class="small">網頁打開連接埠時，板子可能會重開一次（一兩秒），中間會印出幾行<b>不是 JSON</b> 的字；網頁要<b>跳過</b>那些行 <span class="tag">§〇 D</span>。開機那幾行實際寫什麼，現場為準；Windows 上會不會重開也還沒驗 <span class="tag">§〇 F4</span>。第 15 課自己開頭印的那一行是程式裡寫好的。</p>
+  <details class="deep"><summary>速率 115200 是什麼意思</summary><div class="in">
+    <p>序列埠兩頭要先約好「一秒傳多快」，網頁那邊寫的是 115200 <span class="tag">§〇 D</span>：</p>
+<pre class="code" data-file="web/game.html">      await port.open({ baudRate: 115200 });</pre>
+    <p>115200 的意思是一秒傳 115200 個 0 或 1。傳一個字大約要 10 個（前後各多一個記號），所以一秒大約 11520 個字 <span class="gen">一般常識</span>。兩邊數字不一樣，就會讀到一堆亂碼 <span class="gen">一般常識</span>。算算看一行要多久：</p>
+    <div class="ctrl" data-ix="baud-calc">
+      <label for="baudSel">速率</label>
+      <select id="baudSel"><option value="115200" selected>115200</option><option value="9600">9600</option></select>
+      <span class="small" id="baudOut" aria-live="polite"></span>
+    </div>
+    <p>第三顆燈在程式裡叫 <code>led_blue</code>，但板子上它是<b>綠燈</b> <span class="tag">§〇 A·聲光</span>，所以指令寫 <code>green on</code>。</p>
+  </div></details>
+</section>
+
+<!-- ============================== §13 ============================== -->
+<section class="sec" id="s13">
+  <h2><span class="n">13</span>指令來回：網頁送一行，板子回一行</h2>
+  <p class="lead">反過來，網頁可以送文字給板子，一行一個指令。指令表跟第 11 課藍牙的一樣 <span class="tag">§〇 D</span>。板子做完會<b>回一行</b>（不是 JSON，網頁會跳過；在序列埠監看看得到）。下面的回話字樣照 11/23 晚實板 <span class="tag">§〇 G·第 15 課</span>。點點看，或自己打：</p>
+  <div class="cmds" role="group" aria-label="指令表" data-ix="cmd-buttons">
+    <button type="button" class="btn" data-cmd="red on">red on</button>
+    <button type="button" class="btn" data-cmd="red off">red off</button>
+    <button type="button" class="btn" data-cmd="yellow on">yellow on</button>
+    <button type="button" class="btn" data-cmd="yellow off">yellow off</button>
+    <button type="button" class="btn" data-cmd="green on">green on</button>
+    <button type="button" class="btn" data-cmd="green off">green off</button>
+    <button type="button" class="btn" data-cmd="beep">beep</button>
+    <button type="button" class="btn" data-cmd="off">off</button>
+  </div>
+  <div class="ctrl" role="group" aria-label="rgb R G B" data-ix="cmd-rgb">
+    <code>rgb R G B</code>
+    <label for="cR">R</label><input type="number" class="num" id="cR" min="0" max="255" value="0">
+    <label for="cG">G</label><input type="number" class="num" id="cG" min="0" max="255" value="0">
+    <label for="cB">B</label><input type="number" class="num" id="cB" min="0" max="255" value="255">
+    <button type="button" class="btn" id="rgbSend">送出 rgb</button>
+    <span class="small">（每個數字 0–255）</span>
+  </div>
+  <div class="ctrl" data-ix="cmd-typed">
+    <label for="cmdIn">自己打一行</label>
+    <input type="text" class="txt" id="cmdIn" autocomplete="off" spellcheck="false" placeholder="例如 hello 或 RED ON">
+    <button type="button" class="btn" id="cmdInSend">送出</button>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="term short" id="cmdTerm" aria-live="polite"><div class="skip">（&gt; 是網頁送出的，下一行是板子回的。）</div></div>
+    </div>
+    <div class="leds" aria-label="板子（模擬）">
+      <span><i id="lR"></i>紅</span><span><i id="lY"></i>黃</span><span><i id="lG"></i>綠</span><span><i id="lRGB"></i>彩色燈</span><span><i id="lBz"></i>蜂鳴器</span>
+    </div>
+  </div>
+  <div class="panel" id="cmdPanel" aria-live="polite"><p>點一個指令。</p></div>
+<pre class="code" data-file="esp32/demos/d15_web_serial.py">    pins = {"red": led_red, "yellow": led_yellow, "green": led_blue, "blue": led_blue}
+    if cmd in pins and len(words) &gt; 1:
+        pins[cmd].value(1 if words[1] == "on" else 0)
+        reply("OK " + cmd + " " + words[1])
+    elif cmd == "rgb" and len(words) == 4:
+        set_rgb(words[1], words[2], words[3])
+        reply("OK rgb")
+    elif cmd == "beep":
+        beep()
+        reply("OK beep")
+    elif cmd == "off":
+        for p in pins.values():
+            p.value(0)
+        set_rgb(0, 0, 0)
+        reply("OK all off")
+    else:
+        reply("? try: red on / green on / rgb 255 0 0 / beep / off")</pre>
+  <p class="small">程式會先把整行轉成小寫，所以 <code>RED ON</code> 也收；<code>blue</code> 跟 <code>green</code> 都指同一顆綠燈。<code>rgb a b c</code> 這種打錯數字的，程式不會停掉，只回一行以 <code>?</code> 開頭的錯誤說明（那行實際寫什麼，現場為準）。</p>
+</section>
+
+<!-- ============================== §14 ============================== -->
+<section class="sec" id="s14">
+  <h2><span class="n">14</span>網頁怎麼讀：一行一行切，不是 JSON 的跳過</h2>
+  <p class="lead">網頁收到的是一長串字，它先<b>照換行切成一行一行</b>，再一行一行問：開頭是 <code>{</code> 嗎？拆得開成 JSON 嗎？裡面有數字的 <code>knob</code> 嗎？三關都過才收下，其他一律跳過 <span class="tag">§〇 D</span>。下面這幾行混了板子的狀態、板子的回話、開機時的字和傳到一半的行，你可以自己改、自己加：</p>
+  <div data-ix="parse-lines">
+    <label for="parseIn" class="small">網頁收到的字（一行一筆）：</label>
+    <textarea class="txt" id="parseIn" spellcheck="false">{"knob":0,"light":2541,"a":0,"b":0,"key":""}
+OK beep
+第 15 課：網頁遊戲。板子開始送資料（有變化時最快每 50 毫秒一行）
+{"knob":2048,"light":900,"a":0,"b":1,"key":"left"}
+{"knob":20
+? try: red on / green on / rgb 255 0 0 / beep / off
+{"light":900,"a":1}</textarea>
+    <div class="ctrl"><button type="button" class="btn primary" id="parseBtn">讓網頁讀這幾行</button><span class="small" id="parseSum" aria-live="polite"></span></div>
+  </div>
+  <ul class="parsed" id="parseOut" aria-live="polite"></ul>
+  <p class="small">第 5 行 <code>{"knob":20</code> 是示意「傳到一半」的樣子，最後一行是示意「少了 knob」的樣子，不是實板印出來的。</p>
+<pre class="code" data-file="web/game.html">          while ((i = buf.indexOf("\n")) &gt;= 0) {
+            handleLine(buf.slice(0, i));
+            buf = buf.slice(i + 1);
+          }</pre>
+<pre class="code" data-file="web/game.html">  function handleLine(line) {
+    line = line.trim();
+    if (!line.startsWith("{")) { logLine(line); return; }
+    let s;
+    try { s = JSON.parse(line); } catch (e) { logLine(line); return; }
+    if (typeof s !== "object" || s === null || typeof s.knob !== "number") { logLine(line); return; }</pre>
+  <p class="small"><code>logLine(line)</code> 是把這行放進網頁下面的小紀錄框，給你看，但不拿來玩遊戲。所以板子回的 <code>OK beep</code> 你在網頁上也看得到。</p>
+</section>
+
+<!-- ============================== §15 ============================== -->
+<section class="sec" id="s15">
+  <h2><span class="n">15</span>為什麼網頁能直接連板子：Web Serial 四個步驟</h2>
+  <p class="lead">平常網頁碰不到你電腦上插的東西。第 15 課用的是瀏覽器裡一個讓網頁使用序列埠的功能，叫 <b>Web Serial</b>。<code>web/game.html</code> 直接用瀏覽器打開資料夾裡的檔就可以，不用架站 <span class="tag">§〇 D</span>。11/23 晚 Mac 上的 Chrome 連得上，旋鈕、A／B、遙控器都能玩 <span class="tag">§〇 G·第 15 課</span>。</p>
+  <div class="panel" id="wsNow" aria-live="polite"><p>正在檢查你現在這個瀏覽器……</p></div>
+  <h3>四個步驟：點一步看程式怎麼寫</h3>
+  <div class="steps4" role="group" aria-label="四個步驟" data-ix="ws-steps">
+    <button type="button" class="btn" data-ws="0" aria-pressed="true"><b>① 你按按鈕</b>「連接板子」</button>
+    <button type="button" class="btn" data-ws="1" aria-pressed="false"><b>② 選連接埠</b>瀏覽器跳清單</button>
+    <button type="button" class="btn" data-ws="2" aria-pressed="false"><b>③ 打開連接埠</b>約好速率</button>
+    <button type="button" class="btn" data-ws="3" aria-pressed="false"><b>④ 一直讀、需要時寫</b>收狀態、送指令</button>
+  </div>
+  <div class="panel" id="wsPanel" aria-live="polite">
+    <div data-wsp="0"><p><b>① 一定要你親手按。</b>網頁不能一打開就自己連；要你按下按鈕，它才可以請瀏覽器跳出清單 <span class="gen">一般常識</span>。</p>
+<pre class="code" data-file="web/game.html">$("connectBtn").addEventListener("click", function () { Serial.connect(); });</pre></div>
+    <div data-wsp="1" class="hidden"><p><b>② 你自己選一個連接埠。</b>瀏覽器跳出清單，你選了哪一個，網頁才拿得到哪一個；按取消就什麼都拿不到。這是瀏覽器的安全設計——不然隨便一個網頁都能碰你電腦上的裝置 <span class="gen">一般常識</span>。</p>
+<pre class="code" data-file="web/game.html">      port = await navigator.serial.requestPort();</pre></div>
+    <div data-wsp="2" class="hidden"><p><b>③ 打開，兩邊約好速率 115200</b>（§12）。如果連接埠被別的程式佔著，這一步就會失敗（§16）。</p>
+<pre class="code" data-file="web/game.html">      await port.open({ baudRate: 115200 });</pre></div>
+    <div data-wsp="3" class="hidden"><p><b>④ 一直讀，需要時寫。</b>讀：一塊一塊收進來，接起來再照換行切（§14）；寫：把指令加一個換行、換成位元組送出去（§13）。</p>
+<pre class="code" data-file="web/game.html">          const r = await reader.read();</pre>
+<pre class="code" data-file="web/game.html">    const data = new TextEncoder().encode(String(text).trim() + "\n");</pre></div>
+  </div>
+  <p class="small"><code>web/game.html</code> 裡這一整段標著「連線這一段：這段不要請 AI 改」；要改遊戲、配色，改它下面的段落（§17）。</p>
+  <h3>模擬一次「連接板子」</h3>
+  <div class="ctrl" data-ix="ws-connect">
+    <button type="button" class="btn primary" id="connBtn">連接板子</button>
+    <span class="small" id="connState">還沒連。</span>
+  </div>
+  <div class="dialog hidden" id="portDlg" role="dialog" aria-modal="false" aria-labelledby="portDlgT">
+    <h4 id="portDlgT">這個網頁想要連接序列埠（模擬的視窗）</h4>
+    <div class="portlist" id="portList">
+      <button type="button" class="btn" data-port="board">你的板子（模擬）</button>
+      <button type="button" class="btn" data-port="other">電腦上的別的裝置（模擬）</button>
+    </div>
+    <p class="small">真的清單上每一項叫什麼，依電腦而不同，現場為準。</p>
+    <div class="ctrl"><button type="button" class="btn" id="portCancel">取消</button></div>
+  </div>
+  <h3>哪些瀏覽器有？</h3>
+  <div class="ctrl" role="group" aria-label="選瀏覽器" data-ix="ws-browser">
+    <button type="button" class="btn" data-br="chrome">電腦版 Chrome</button>
+    <button type="button" class="btn" data-br="edge">電腦版 Edge</button>
+    <button type="button" class="btn" data-br="safari">Safari</button>
+    <button type="button" class="btn" data-br="firefox">Firefox</button>
+    <button type="button" class="btn" data-br="phone">手機上的瀏覽器</button>
+  </div>
+  <div class="panel" id="brPanel" aria-live="polite"><p>選一個看看。</p></div>
+  <div class="note"><b>教室電腦能不能用？</b>D301 Windows 的 Chrome、Edge 能不能用 Web Serial（學校電腦有沒有鎖住），還沒驗，現場為準 <span class="tag">§〇 F3</span> <span class="tag">§〇 G·還沒驗</span>。<b>沒接板子也能先玩：</b>網頁可以用鍵盤方向鍵玩，方便你先改網頁 <span class="tag">§〇 D</span>。</div>
+</section>
+
+<!-- ============================== §16 ============================== -->
+<section class="sec" id="s16">
+  <h2><span class="n">16</span>連接埠一次只能一個程式用</h2>
+  <p class="lead">板子的連接埠像一支只能一個人講的電話：<b>一次只能一個程式用</b> <span class="tag">§〇 D</span>。今天會搶它的有三個角色。點一個「佔住」它，再點另一個，看會發生什麼。</p>
+  <div class="portbar" aria-live="polite"><i id="portDot"></i><span id="portTxt">連接埠：空著</span></div>
+  <div class="roles" role="group" aria-label="三個角色" data-ix="port-roles">
+    <button type="button" class="role" data-role="mon" aria-pressed="false"><b>序列埠監看</b><span class="small">VS Code 的「ESP32: Serial monitor」</span></button>
+    <button type="button" class="role" data-role="up" aria-pressed="false"><b>上傳程式</b><span class="small">把 d13／d14／d15 傳到板子</span></button>
+    <button type="button" class="role" data-role="web" aria-pressed="false"><b>網頁</b><span class="small">game.html 按了「連接板子」</span></button>
+  </div>
+  <div class="ctrl"><button type="button" class="btn" id="portFree">全部放開</button></div>
+  <div class="panel" id="portPanel" aria-live="polite"><p>先點一個角色。</p></div>
+  <h3>真的會看到什麼字</h3>
+  <p>11/23 晚實際遇到：Chrome 網頁還連著時按上傳，上傳工具回 <span class="tag">§〇 G·一次只能一個程式用連接埠</span></p>
+  <pre>failed to access …（it may be in use by another program）</pre>
+  <p>反過來，序列埠監看開著時按「連接板子」，網頁上顯示的是程式裡寫好的這一句：</p>
+<pre class="code" data-file="web/game.html">      setStatus("err", "打不開連接埠：可能 VS Code 的 Serial monitor 還開著，或別的網頁已經連著。關掉再試一次。");</pre>
+  <p class="small">記住口訣：<b>先關掉佔著的那一個</b>。網頁那邊可以按「中斷連線」或直接關掉分頁。</p>
+</section>
+
+<div class="part-head">五、用 AI 改、檔案、卡住了</div>
+<!-- ============================== §17 ============================== -->
+<section class="sec" id="s17">
+  <h2><span class="n">17</span>用 AI 改程式這件事本身</h2>
+  <p class="lead">今天兩張改造卡都是請 Codex 改程式。三條規矩：<b>一次只改一件事</b>；<b>先備份</b>（複製到 <code>maker-backup/</code>）；<b>AI 說「完成了」不算數</b>，你親眼看到遊戲變了、燈亮了才算。</p>
+  <h3><code>AGENTS.md</code> 是什麼</h3>
+  <p>學生資料夾最上層有一個 <code>AGENTS.md</code>，是<b>寫給 Codex 看的規則</b>：Codex 每次幫你改之前會先讀它，所以你不用每次都交代一大串。跟今天有關的幾條（原文照抄）：</p>
+<pre class="code" data-file="AGENTS.md">- 每次只改學生要求的那一件事。改之前先把要改的檔案複製到 `maker-backup/`（資料夾不存在就建立）。</pre>
+<pre class="code" data-file="AGENTS.md">- **不要自己上傳到板子、不要燒錄韌體、不要安裝驅動**。上傳由學生用 VS Code 任務「ESP32: Upload lesson (pick one)」或「ESP32: Upload all」自己按。
+- 沒有在板子上跑過的東西，要寫「還沒在板子上測過」，不可以說「完成了」或「可以動了」。</pre>
+<pre class="code" data-file="AGENTS.md">- **紅外線遙控器**一律用 `esp32/lib/irkeys.py`（`ir.poll()`、`ir.held()`、`ir.name()`、`load_keys()`），不要自己手刻訊號時序或讀 `ir_pin` 算時間。有用紅外線的程式，OLED 更新寫 `ir.show(oled)`、不要寫 `oled.show()`（整個畫面一次送會卡住二三十毫秒，遙控器的訊號就收壞了）。記好的鍵存在板子上的 `ir_keys.json`，不要刪它。
+- **第 15 課的一行一筆格式**（`{"knob":…,"light":…,"a":…,"b":…,"key":…}`）不要改欄位名稱，`web/game.html` 靠這些名字讀；要加資料就加新欄位。
+- **`web/game.html` 標著「連線這一段：這段不要請 AI 改」的那段不要改**；要改遊戲、配色、接到球時叫板子做什麼，改它下面的段落。
+- **序列埠一次只能一個程式用**：VS Code 的「ESP32: Serial monitor」開著時網頁連不上；網頁連著時上傳會失敗。請學生先關掉另一個。</pre>
+  <p class="small">注意那條「沒有在板子上跑過的東西，要寫還沒在板子上測過」：Codex 碰不到你的板子，它說改好了，只代表「程式改好了」，不代表「板子上會動」。</p>
+
+  <h3>改造卡為什麼這樣寫：跟一句籠統的話並排看</h3>
+  <p>左邊是一句很常見的提示詞，右邊是學生頁的改造卡 1（原文）。點右邊畫底色的句子，看它在防什麼：</p>
+  <div class="cmp2" data-ix="prompt-compare">
+    <div class="panel">
+      <h4>籠統的說法</h4>
+      <pre class="card-text">幫我把遊戲改難一點</pre>
+      <ul class="checks" id="vagueChecks"></ul>
+    </div>
+    <div class="panel">
+      <h4>改造卡 1｜球掉快一點、越玩越快</h4>
+<pre class="card-text" data-from="index.html"><mark class="hl" tabindex="0" role="button" data-why="backup">請先把 esp32/demos/d14_oled_game.py 複製一份到 maker-backup/。</mark>
+我想讓遊戲難一點：<mark class="hl" tabindex="0" role="button" data-why="what">球一開始掉得快一點</mark><mark class="hl" tabindex="0" role="button" data-why="where">（程式最上面的 BALL_SPEED）</mark>，<mark class="hl" tabindex="0" role="button" data-why="what">而且每接到 5 顆球就再加快一點。</mark>
+<mark class="hl" tabindex="0" role="button" data-why="keep">控制方式（遙控器左右鍵、B 鍵往左、A 鍵往右、旋鈕）和腳位都不要動</mark>，<mark class="hl" tabindex="0" role="button" data-why="irshow">畫面更新照舊用 ir.show(oled)。</mark>
+<mark class="hl" tabindex="0" role="button" data-why="report">改完告訴我改了哪個檔哪幾行</mark>，<mark class="hl" tabindex="0" role="button" data-why="upload">不要自己上傳。</mark></pre>
+      <ul class="checks" id="cardChecks"></ul>
+    </div>
+  </div>
+  <div class="panel" id="whyPanel" aria-live="polite"><p>點右邊任何一段有底色的句子。</p></div>
+  <h3>自己寫一句，檢查看看</h3>
+  <div data-ix="prompt-check">
+    <label for="myPrompt" class="small">貼上或打你要給 Codex 的提示詞：</label>
+    <textarea class="txt" id="myPrompt" spellcheck="false" style="min-height:90px">幫我讓板子變窄</textarea>
+  </div>
+  <ul class="checks" id="myChecks" aria-live="polite"></ul>
+  <p class="small">這個小工具只是找關鍵字（例如有沒有寫到 <code>maker-backup</code>、「不要自己上傳」、「哪幾行」），不是真的看懂你寫什麼；最後還是以你親眼看到的結果為準。</p>
+</section>
+
+<!-- ============================== §18 ============================== -->
+<section class="sec" id="s18">
+  <h2><span class="n">18</span>檔案百科：今天會碰到的每個檔</h2>
+  <p class="lead">每個檔是什麼、在哪裡、誰會改它、改了要不要上傳。點檔名看更多；上面的按鈕可以篩選。</p>
+  <div class="ctrl" role="group" aria-label="篩選" data-ix="file-filter">
+    <button type="button" class="btn" data-ff="all" aria-pressed="true">全部</button>
+    <button type="button" class="btn" data-ff="upload" aria-pressed="false">改了要上傳的</button>
+    <button type="button" class="btn" data-ff="noupload" aria-pressed="false">改了不用上傳的</button>
+    <button type="button" class="btn" data-ff="hands" aria-pressed="false">不要動的</button>
+  </div>
+  <div class="tw" data-ix="file-rows"><table id="fileTable">
+    <thead><tr><th>檔案</th><th>在哪裡</th><th>誰會改它</th><th>改了要不要上傳</th></tr></thead>
+    <tbody id="fileBody"></tbody>
+  </table></div>
+  <p class="small">「上傳」是用 VS Code 任務「ESP32: Upload lesson (pick one)」或「ESP32: Upload all」，由你自己按、不是 Codex 按。改 <code>lib/</code> 裡的檔後用哪一個任務才會帶上，現場為準。</p>
+</section>
+
+<!-- ============================== §19 ============================== -->
+<section class="sec" id="s19">
+  <h2><span class="n">19</span>卡住了怎麼判斷</h2>
+  <p class="lead">從你看到的狀況開始選，一路回答，走到底會給你一個動作。動作照學生頁〈卡住了〉、程式裡的提示字和 11/23 晚的實板結果。</p>
+  <div class="tree panel" id="tree" aria-live="polite" data-ix="troubleshoot"></div>
+</section>
+
+<div class="part-head">六、收尾</div>
+<!-- ============================== §20 ============================== -->
+<section class="sec" id="s20">
+  <h2><span class="n">20</span>期末作品走哪條路</h2>
+  <p class="lead">上週學了 WiFi、藍牙，今天學了紅外線遙控器、USB 網頁。四條路各有長處。先勾你的作品需要什麼，再看表。</p>
+  <div class="chkcol" role="group" aria-label="作品需求" data-ix="pick-path">
+    <label><input type="checkbox" id="nNet"><span>要從網路抓資料（天氣、空氣品質）或送通知</span></label>
+    <label><input type="checkbox" id="nPhone"><span>要用手機操作</span></label>
+    <label><input type="checkbox" id="nNoPhone"><span>不想用手機，拿起來按一下就動（像電視遙控器）</span></label>
+    <label><input type="checkbox" id="nScreen"><span>要在電腦大螢幕上顯示、畫圖、玩網頁遊戲</span></label>
+  </div>
+  <div class="panel" id="pickPanel" aria-live="polite"><p>勾一勾，這裡會給建議。</p></div>
+  <div class="tw"><table class="cmpt">
+    <thead><tr><th></th><th>WiFi（第 10、12 課）</th><th>藍牙（第 11 課）</th><th>紅外線遙控器（第 13、14 課）</th><th>USB 網頁（第 15 課）</th></tr></thead>
+    <tbody>
+      <tr><td>要不要網路</td><td>第 10 課不用網際網路（手機連板子自己發的 Wi-Fi）；第 12 課要能上網的 Wi-Fi</td><td>不用</td><td>不用</td><td>不用；網頁檔直接開，不用架站 <span class="tag">§〇 D</span></td></tr>
+      <tr><td>要不要手機</td><td>要手機或電腦的瀏覽器</td><td>要手機藍牙 App</td><td>不用，用遙控器 <span class="tag">§〇 C·第 13 課</span></td><td>不用手機；要電腦版 Chrome／Edge＋USB 線 <span class="tag">§〇 D</span></td></tr>
+      <tr><td>距離</td><td>看 Wi-Fi 訊號，一般可以隔一段距離 <span class="gen">一般常識</span></td><td>一般比 Wi-Fi 短 <span class="gen">一般常識</span></td><td>要大致對著接收頭、中間不能擋住，一般在同一個房間內 <span class="gen">一般常識</span></td><td>USB 線多長就多遠</td></tr>
+      <tr><td>耗電</td><td>一般比較耗電 <span class="gen">一般常識</span></td><td>一般比較省電 <span class="gen">一般常識</span></td><td>遙控器用電池；板子只是在「聽」 <span class="gen">一般常識</span></td><td>板子靠 USB 線供電</td></tr>
+      <tr><td>要注意</td><td>只能連 2.4 GHz、校園要登入的 WiFi 連不上（AGENTS.md）</td><td>一次通常只連一支手機 <span class="gen">一般常識</span></td><td>偶爾要再按一次（§5）；每支遙控器要先記鍵（§6）</td><td>一次只能一個程式用連接埠（§16）</td></tr>
+      <tr><td>適合什麼作品</td><td>手機遙控、抓網路資料、送通知</td><td>一支手機近距離控制、不想碰網路</td><td>不想用手機的小遊戲、燈光、展示品</td><td>大螢幕顯示、畫圖表、網頁遊戲</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">距離與耗電是一般常識，<b>本課未實測</b>，沒有數字；要放進期末作品，自己在現場試一次最準。</p>
+</section>
+
+<!-- ============================== §21 ============================== -->
+<section class="sec" id="s21">
+  <h2><span class="n">21</span>名詞</h2>
+  <p class="lead">今天只多這幾個英文詞 <span class="tag">§〇 E</span>；下面也列了幾個只講中文的詞。打字可以篩選。</p>
+  <div class="ctrl" data-ix="term-filter">
+    <label for="termQ">搜尋：</label><input type="search" class="txt" id="termQ" autocomplete="off" spellcheck="false" style="max-width:240px">
+    <button type="button" class="btn" id="termEn" aria-pressed="false">只看有英文的</button>
+    <span class="small" id="termN"></span>
+  </div>
+  <div class="tw"><table class="gloss" id="termTable">
+    <thead><tr><th>中文</th><th>英文</th><th>白話</th><th>今天哪裡用到</th></tr></thead>
+    <tbody>
+      <tr data-en="1"><td>紅外線</td><td>infrared，IR</td><td>眼睛看不見的光，遙控器用它送號碼</td><td>遙控器前端那顆燈（§1）</td></tr>
+      <tr><td>按鍵碼</td><td>—</td><td>每個鍵自己的號碼；板子上用十六進位寫，六或七個字</td><td>第 13 課 OLED 顯示的號碼（§2）</td></tr>
+      <tr><td>重複碼</td><td>—</td><td>按住不放時，遙控器一直送的「我還按著」；有的遙控器改成整串重送</td><td>§4</td></tr>
+      <tr><td>排法</td><td>—</td><td>一串閃爍的開頭多長、後面幾段、怎麼分 0 和 1；不同牌子不一樣</td><td>§3</td></tr>
+      <tr><td>記鍵</td><td>—</td><td>讓板子記住你那支遙控器五個鍵的號碼</td><td><code>ir_keys.json</code>（§6）</td></tr>
+      <tr><td>座標</td><td>—</td><td>OLED 上一個點的位置；從左上角 (0, 0) 算起，y 往下變大</td><td>§7、§10</td></tr>
+      <tr><td>遊戲迴圈</td><td>—</td><td>讀輸入 → 更新位置 → 畫畫面 → 等一下，一直重複</td><td>第 14、15 課（§8）</td></tr>
+      <tr><td>每秒畫面數</td><td>—</td><td>一秒畫幾張畫面；第 14 課實板 23</td><td>§9</td></tr>
+      <tr><td>門檻</td><td>—</td><td>超過這個數字才算數，用來不理會小小的亂跳</td><td>旋鈕 150（§11）、有變 16（§12）</td></tr>
+      <tr data-en="1"><td>序列埠</td><td>serial port</td><td>USB 線裡一個字一個字傳文字的那條路</td><td>第 15 課板子和網頁講話（§12、§16）</td></tr>
+      <tr data-en="1"><td>Web Serial</td><td>Web Serial</td><td>瀏覽器讓網頁使用序列埠的功能</td><td>電腦版 Chrome、Edge（§15）</td></tr>
+      <tr data-en="1"><td>JSON</td><td>JSON</td><td>「名字：值」一對一對的文字格式（上週學過）</td><td>板子每行送的狀態（§12）</td></tr>
+      <tr><td>連接埠</td><td>—</td><td>電腦上代表那塊板子的入口；一次只能一個程式用</td><td>§15、§16</td></tr>
+      <tr><td>備份</td><td>—</td><td>改之前先複製一份到 <code>maker-backup/</code>，改壞了可以還原</td><td>§17</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" id="termNone" hidden>沒有符合的名詞，換個字試試。</p>
+</section>
+
+<!-- ============================== §22 ============================== -->
+<section class="sec" id="s22">
+  <h2><span class="n">22</span>想一想（十二題，點開看參考想法）</h2>
+  <p class="lead">先自己想、跟旁邊的同學講一講，再點開。標「動手」的題目，要先去那一節玩一下才答得出來。參考想法不是唯一答案。</p>
+  <div class="ctrl" data-ix="think-toggle"><button type="button" class="btn" id="qqOpen">十二題全部展開</button><button type="button" class="btn" id="qqClose">全部收合</button><span class="small" id="qqN" aria-live="polite">已經點開 0 題</span></div>
+  <details class="qq"><summary>1. 第 7 課的程式為什麼分不出你按了哪個鍵？</summary><div class="ans">它只數「收到幾次訊號」。不同的鍵差別在每一段的<b>長短</b>，段數可能一樣，只數次數就分不出來（§2）。</div></details>
+  <details class="qq"><summary>2.〔動手 §3〕11/23 量到的那支遙控器，按一下閃完大約要幾毫秒？開頭跟「最常見的一種排法」比，誰長？</summary><div class="ans">示意排法算起來大約 54 毫秒（看哪幾段是 1，會差一點）。開頭是 3.4＋1.8 毫秒，比最常見那種的 9＋4.5 毫秒短很多——所以程式要先量開頭，再決定用哪一條規則認（§3）。</div></details>
+  <details class="qq"><summary>3.〔動手 §5〕把「板子正在忙」拖到訊號後面，跟拖到訊號中間，結果有什麼不一樣？為什麼程式寧可不給號碼？</summary><div class="ans">拖到後面：認得、給號碼；壓到訊號上：時間記錯、收壞，不給號碼。給一個錯的號碼比沒反應更糟——你按左，板子卻以為是別的鍵。沒反應的話，再按一次就好（§5）。</div></details>
+  <details class="qq"><summary>4.〔動手 §6〕記鍵時，同一個鍵按了兩次會怎樣？順序按錯又會怎樣？</summary><div class="ans">同一個鍵按兩次：板子不收，顯示「這鍵已用了」、低低嗶一聲。順序按錯但是新的鍵：板子不知道你錯了，照樣記。記錯了就再長按 A 一秒從頭記（§6）。</div></details>
+  <details class="qq"><summary>5. 重新上傳第 14 課，第 13 課記好的鍵會不見嗎？</summary><div class="ans">不會。<code>ir_keys.json</code> 存在板子上，11/23 晚上傳第 14 課後序列埠印「讀到記好的遙控器鍵」（§6、§18）。換一支遙控器才要重記。</div></details>
+  <details class="qq"><summary>6.〔動手 §7〕想在 OLED 正中間畫一個 10×10 的方塊，<code>fill_rect</code> 的四個數字要填什麼？</summary><div class="ans"><code>oled.fill_rect(59, 27, 10, 10, 1)</code>。畫面寬 128、高 64，方塊左上角要在 (128−10)÷2＝59、(64−10)÷2＝27。座標從左上角 (0, 0) 算起（§7）。</div></details>
+  <details class="qq"><summary>7.〔動手 §7〕旋鈕讀數是 0 的時候，第 14 課的板子在最左邊還是最右邊？</summary><div class="ans">最右邊：<code>(4095 - 0) * (128 - 26) // 4095</code> ＝ 102，就是板子能到的最右。這塊板子往右轉讀數變小，所以式子倒過來算（§7）。</div></details>
+  <details class="qq"><summary>8.〔動手 §9〕把 <code>FRAME_MS</code> 改成 10，球會掉得比較快嗎？</summary><div class="ans">不會。畫面變多（如果板子畫得來），但每一圈的移動都乘上「過了幾秒」（<code>dt</code>），一秒還是掉 <code>BALL_SPEED</code> 點。如果拿掉 dt、每圈固定掉 1 點，畫面一快球就跟著快（§9）。</div></details>
+  <details class="qq"><summary>9.〔動手 §10〕球已經掉到板子那一行、沒對上，這時候板子趕過去，還算接到嗎？</summary><div class="ans">算。程式要等球掉出螢幕（<code>by &gt; H</code>）才扣命；在那之前只要 <code>px - BALL_SIZE &lt; bx &lt; px + PADDLE_W</code> 變成真的，就算接到（§10）。</div></details>
+  <details class="qq"><summary>10.〔動手 §11〕一邊按住 B、一邊轉旋鈕，誰說了算？放開 B 之後，旋鈕要怎樣才會接管？</summary><div class="ans">按鍵說了算：按鍵一動，旋鈕就讓位。放開 B 後，旋鈕要從「放開那一刻的讀數」再轉超過 <code>KNOB_THRESHOLD</code>（150）才接管（§11）。</div></details>
+  <details class="qq"><summary>11.〔動手 §14〕網頁收到 <code>OK beep</code> 這一行，會怎麼處理？</summary><div class="ans">跳過，不拿來玩遊戲：它的開頭不是 <code>{</code>。網頁只會把它放進下面的小紀錄框給你看（§13、§14）。</div></details>
+  <details class="qq"><summary>12. 期末作品想讓路過的人用自己的手機玩，四條路你會選哪條？為什麼不選 USB 網頁？</summary><div class="ans">選 WiFi 或藍牙（上週）。Web Serial 只有電腦版 Chrome、Edge 有，手機沒有；而且 USB 網頁要接著電腦（§15、§20）。紅外線遙控器也行，但要給路人一支遙控器、先記鍵。</div></details>
+</section>
+
+<footer class="sec" id="refs">
+  <h2>出處</h2>
+  <ul>
+    <li>本週內容規格（唯一正本）：<code>maker-intro-course/weeks/w12/ir-game/內容規格.md</code> §〇 A–G。標籤「§〇 X·格名」＝那一節表格裡的那一格；「§〇 D」「§〇 E」＝那一段；「§〇 Fn」＝§〇 F 第 n 件。§〇 G 是 11/23 晚 老師的示範板實測結果，跟其他格不一致時以 G 為準。</li>
+    <li>程式原文（灰底、左邊有綠線、標「程式原文」的框）：學生資料夾 <code>maker-esp32</code>（<code>main</code> <code>ff2e2cd</code>）裡的 <code>esp32/lib/irkeys.py</code>、<code>esp32/lib/ezkit.py</code>、<code>esp32/demos/d13_ir_remote.py</code>、<code>d14_oled_game.py</code>、<code>d15_web_serial.py</code>、<code>web/game.html</code>、<code>AGENTS.md</code>，逐字照抄、沒有改字。</li>
+    <li>改造卡 1 原文：<a href="index.html">本週學生頁</a>步驟 8。做法步驟、〈卡住了〉也在學生頁。上週的 WiFi、藍牙：W11 基礎知識頁。</li>
+    <li>「一般常識」標籤：不是本課實測，是遙控器、瀏覽器、無線通訊、序列埠速率的一般情況。</li>
+    <li>頁面上的遙控器號碼除了 §〇 G 那個實板例子，都是示範用的假號碼，你的遙控器不一樣。</li>
+  </ul>
+</footer>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SVGNS = "http://www.w3.org/2000/svg";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TG = c => `<span class="tag">${esc(c)}</span>`;
+const GEN = `<span class="gen">一般常識</span>`;
+const TBD = `<span class="tbd">未實板・現場為準</span>`;
+const FAKE = `<span class="fake">示範用的假號碼，你的遙控器不一樣</span>`;
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function pressOnly(sel, el) { $$(sel).forEach(b => b.setAttribute("aria-pressed", b === el ? "true" : "false")); }
+function keyAct(el, fn) {
+  el.addEventListener("click", fn);
+  if (el.tagName.toLowerCase() !== "button") el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
+}
+function svgPoint(svg, e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 };
+  const p = pt.matrixTransform(m.inverse()); return { x: p.x, y: p.y };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// 按住型按鈕：滑鼠、手指、鍵盤空白鍵／Enter
+function holdable(el, on, off) {
+  let down = false;
+  const start = e => { if (e) e.preventDefault(); if (down) return; down = true; el.classList.add("down"); on(); };
+  const end = () => { if (!down) return; down = false; el.classList.remove("down"); off(); };
+  el.addEventListener("pointerdown", e => { try { el.setPointerCapture(e.pointerId); } catch (_) {} start(e); });
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end); el.addEventListener("lostpointercapture", end);
+  el.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) start(); } });
+  el.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); end(); } });
+  el.addEventListener("blur", end);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+$$(".tag").forEach(t => { if (!t.title) t.title = "內容規格 " + t.textContent; });
+const codeText = n => n.toString(16).toUpperCase().padStart(6, "0");   // 照 irkeys.py 的 code_text：至少六個字
+
+/* ================= 工具列 ================= */
+$("#openAll").addEventListener("click", () => $$("details.deep").forEach(d => { d.open = true; }));
+$("#closeAll").addEventListener("click", () => $$("details.deep").forEach(d => { d.open = false; }));
+$("#themeBtn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+});
+
+/* ================= 示範用的假號碼（全頁共用） ================= */
+// 8 段：1＝暗得長、0＝暗得短。號碼全是假的，只為了示範。
+const DEMO = {
+  left: { name: "左鍵", code: 34 },
+  right: { name: "右鍵", code: 194 },
+  up: { name: "上鍵", code: 24 },
+  down: { name: "下鍵", code: 74 },
+  ok: { name: "確定鍵", code: 56 },
+};
+const toBits = n => n.toString(2).padStart(8, "0").split("").map(Number);
+const fromBits = b => b.reduce((a, x) => a * 2 + x, 0);
+
+/* ================= §0 全圖 ================= */
+const NODE = {
+  remote: ["遙控器", `按一個鍵，前端那顆燈就閃一串看不見的光；不同的鍵，長短排法不一樣（§1、§3）。`],
+  irrx: ["紅外線接收", `接在 GPIO 33，程式庫 <code>ezkit</code> 裡叫 <code>ir_pin</code>；沒收到訊號讀到 1，收到時變 0 ${TG("§〇 A·紅外線接收")}。板子靠它「看」遙控器的閃爍（§2、§7）。`],
+  btns: ["按鈕 A／B", `A 接 GPIO 5、B 接 GPIO 36，按下去讀到 0 ${TG("§〇 A·按鈕")}。第 13 課長按 A 約 1 秒進記鍵；第 14 課 B 往左、A 往右（照板子上兩顆按鈕的左右位置） ${TG("§〇 G·第 14 課")}。`],
+  knob: ["旋鈕", `<code>potentiometer</code>，GPIO 34，<code>read()</code> 得 0–4095 ${TG("§〇 A·旋鈕／光")}。這塊板子往右轉讀數變小，第 14 課倒過來算，往右轉板子往右 ${TG("§〇 G·第 14 課")}；第 15 課它是每行裡的 <code>"knob"</code>（§12）。`],
+  board: ["板子 ESP32", `Circus ESP32 EZ Start Kit+，MicroPython v1.29.0 ${TG("§〇 A·板子／韌體")}。上面還有紅、黃、綠三顆燈（程式裡第三顆叫 <code>led_blue</code>，其實是綠色）、彩色燈 ×3、蜂鳴器、光感測器 ${TG("§〇 A·聲光")}（§7）。`],
+  oled: ["OLED", `128×64 的小螢幕，座標從左上角 (0, 0) 算起；中文只認得 <code>zhfont.py</code> 有的字，每字 16×16、一行最多 8 個中文字 ${TG("§〇 A·OLED")}。第 13 課顯示鍵的號碼、第 14 課畫接球遊戲（§7）。`],
+  usb: ["USB 線（序列埠）", `平常用來供電、上傳程式；第 15 課它也是板子跟電腦講話的路：板子有變化時最快每 50 毫秒送一行狀態，網頁送一行一個文字指令 ${TG("§〇 C·第 15 課")} ${TG("§〇 D")}（§12、§13）。`],
+  web: ["電腦網頁 game.html", `用電腦版 Chrome 或 Edge 直接打開資料夾裡的 <code>web/game.html</code>，按「連接板子」；旋鈕、按鈕、遙控器就能玩網頁上的遊戲，網頁也能反過來叫板子亮燈、嗶 ${TG("§〇 C·第 15 課")}。11/23 晚 Mac 上的 Chrome 實測連得上 ${TG("§〇 G·第 15 課")}（§15）。`],
+};
+const LESSON = {
+  "0": { wires: null, nodes: null, t: ["三課一起看", `紅色虛線＝紅外線、灰線＝板子接 OLED、藍色粗線＝USB 線。按上面的按鈕一課一課看。`] },
+  "13": { wires: ["wIR", "wOLED"], nodes: ["remote", "irrx", "btns", "board", "oled"], t: ["第 13 課：遙控器學習機", `按任一鍵，OLED 顯示這個鍵的號碼與第幾次；長按板子 A 鍵進「記鍵」，記完後用遙控器換彩色燈顏色、調亮度、嗶一聲 ${TG("§〇 C·第 13 課")}。`] },
+  "14": { wires: ["wIR", "wOLED"], nodes: ["remote", "irrx", "btns", "knob", "board", "oled"], t: ["第 14 課：OLED 接球", `遙控器左右鍵、板子 B（左）A（右）、旋鈕三種控制可以同時用；接到加分嗶一聲、漏三顆結束 ${TG("§〇 C·第 14 課")} ${TG("§〇 G·第 14 課")}。`] },
+  "15": { wires: ["wIR", "wUSB"], nodes: ["remote", "irrx", "btns", "knob", "board", "usb", "web"], t: ["第 15 課：網頁遊戲（答案）", `只有這一課板子要「回話」：它把旋鈕、光、按鈕、遙控器的狀態從 USB 一行一行送給電腦，網頁也能送指令回來叫板子亮燈、嗶 ${TG("§〇 C·第 15 課")}。`] },
+};
+function showLesson(k) {
+  const L = LESSON[k];
+  $$("#mapSvg .wire").forEach(w => {
+    w.classList.toggle("off", !!L.wires && !L.wires.includes(w.id));
+    w.classList.toggle("hot", !!L.wires && L.wires.includes(w.id));
+  });
+  $$("#mapSvg g[data-node]").forEach(g => g.classList.toggle("dim", !!L.nodes && !L.nodes.includes(g.getAttribute("data-node"))));
+  pressOnly("#s0 [data-lesson]", $(`#s0 [data-lesson="${k}"]`));
+  $("#mapPanel").innerHTML = `<h4>${esc(L.t[0])}</h4><p>${L.t[1]}</p>`;
+}
+$$("#s0 [data-lesson]").forEach(b => b.addEventListener("click", () => showLesson(b.getAttribute("data-lesson"))));
+function showNode(k) {
+  const m = NODE[k]; if (!m) return;
+  $("#mapPanel").innerHTML = `<h4>${esc(m[0])}</h4><p>${m[1]}</p>`;
+  $$("#mapSvg [data-node]").forEach(g => g.classList.toggle("sel", g.getAttribute("data-node") === k));
+}
+$$("#s0 [data-node]").forEach(el => keyAct(el, () => showNode(el.getAttribute("data-node"))));
+
+/* ================= §1 閃爍條 ================= */
+// 一串＝開頭一段長亮（6 格）＋長暗（3 格）＋8 段（每段短亮 1 格＋暗：長 3 格、短 1 格）＋最後短亮 1 格。只是示意。
+function segments(bits) {
+  const s = [{ on: true, u: 6, lead: true }, { on: false, u: 3, lead: true }];
+  bits.forEach(b => { s.push({ on: true, u: 1 }); s.push({ on: false, u: b ? 3 : 1, bit: b }); });
+  s.push({ on: true, u: 1 });
+  return s;
+}
+const X0 = 130, X1 = 880;
+let flashAnim = null;
+function drawFlash(key) {
+  const d = DEMO[key], bits = toBits(d.code), segs = segments(bits);
+  const total = segs.reduce((a, s) => a + s.u, 0), k = (X1 - X0) / total;
+  const g = $("#flashG"); g.innerHTML = "";
+  g.appendChild(svgEl("text", { x: 10, y: 60, "font-size": 14, "font-weight": 800 }, "遙控器的光"));
+  g.appendChild(svgEl("text", { x: 10, y: 148, "font-size": 14, "font-weight": 800 }, "ir_pin 讀到"));
+  g.appendChild(svgEl("text", { x: 112, y: 125, "font-size": 13, class: "mono soft" }, "1"));
+  g.appendChild(svgEl("text", { x: 112, y: 175, "font-size": 13, class: "mono soft" }, "0"));
+  g.appendChild(svgEl("line", { x1: X0, y1: 80, x2: X1, y2: 80, class: "axis" }));
+  let u = 0; const pts = [`${X0},120`];
+  segs.forEach(s => {
+    const x = X0 + u * k, w = s.u * k;
+    if (s.on) {
+      g.appendChild(svgEl("rect", { x: x.toFixed(1), y: 38, width: w.toFixed(1), height: 40, rx: 3, class: "flash" }));
+      if (s.lead) g.appendChild(svgEl("text", { x: (x + w / 2).toFixed(1), y: 30, "text-anchor": "middle", "font-size": 12.5, class: "soft" }, "開頭"));
+      pts.push(`${x.toFixed(1)},120`, `${x.toFixed(1)},170`, `${(x + w).toFixed(1)},170`, `${(x + w).toFixed(1)},120`);
+    } else if (!s.lead) {
+      g.appendChild(svgEl("text", { x: (x + w / 2).toFixed(1), y: 64, "text-anchor": "middle", "font-size": 12.5, class: "soft" }, s.bit ? "長" : "短"));
+    }
+    u += s.u;
+  });
+  pts.push(`${X1},120`);
+  g.appendChild(svgEl("polyline", { points: pts.join(" "), class: "wave" }));
+  const cur = svgEl("line", { x1: X0, y1: 20, x2: X0, y2: 185, class: "cursor", id: "flashCur" });
+  g.appendChild(cur);
+  $("#flashPanel").innerHTML = `<h4>示範${esc(d.name)}</h4><p>開頭先亮一段長的、再暗一段（像在喊「要開始了」），後面每一段都是「短短亮一下＋暗一下」，暗的時間：<b>${bits.map(b => b ? "長" : "短").join("、")}</b>。換一個示範鍵，長短的排法就不一樣。下面那條線是板子的 <code>ir_pin</code>：沒光時是 1、有光時掉到 0 ${TG("§〇 A·紅外線接收")}。</p>`;
+  if (flashAnim) cancelAnimationFrame(flashAnim);
+  const dot = $("#frontDot");
+  if (REDUCED) { cur.setAttribute("x1", X1); cur.setAttribute("x2", X1); dot.classList.remove("lit"); return; }
+  const t0 = performance.now(), dur = 2400;
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / dur), uu = p * total, x = X0 + uu * k;
+    cur.setAttribute("x1", x.toFixed(1)); cur.setAttribute("x2", x.toFixed(1));
+    let acc = 0, lit = false;
+    for (const s of segs) { if (uu >= acc && uu < acc + s.u) { lit = s.on; break; } acc += s.u; }
+    dot.classList.toggle("lit", lit && p < 1);
+    if (p < 1) flashAnim = requestAnimationFrame(tick); else flashAnim = null;
+  };
+  flashAnim = requestAnimationFrame(tick);
+}
+$$("#s1 [data-demo]").forEach(b => b.addEventListener("click", () => { pressOnly("#s1 [data-demo]", b); drawFlash(b.getAttribute("data-demo")); }));
+
+/* ================= §2 長短格子 ================= */
+let bits2 = toBits(DEMO.left.code), noisy = false, noiseSeed = [];
+function renderCells() {
+  const box = $("#cells"); box.innerHTML = "";
+  bits2.forEach((b, i) => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "cell"; c.setAttribute("aria-pressed", b ? "true" : "false");
+    c.setAttribute("aria-label", `第 ${i + 1} 段：暗得${b ? "長" : "短"}，點一下切換`);
+    c.innerHTML = `第 ${i + 1} 段<b>${b ? "長" : "短"}</b>`;
+    c.addEventListener("click", () => { bits2[i] = bits2[i] ? 0 : 1; renderBits(); const nb = $$("#cells .cell")[i]; if (nb) nb.focus(); });
+    box.appendChild(c);
+  });
+}
+function renderBits() {
+  renderCells();
+  const g = $("#bitsG"); g.innerHTML = "";
+  const unit = 26, gap = 6; let x = 20;
+  g.appendChild(svgEl("line", { x1: 20, y1: 66, x2: 880, y2: 66, class: "axis" }));
+  bits2.forEach((b, i) => {
+    const len = (b ? 3 : 1) + (noisy ? noiseSeed[i] : 0);
+    const w = len * unit;
+    g.appendChild(svgEl("rect", { x: x.toFixed(1), y: 26, width: 8, height: 36, rx: 2, class: "flash" }));
+    g.appendChild(svgEl("rect", { x: (x + 8).toFixed(1), y: 30, width: w.toFixed(1), height: 28, rx: 3, class: "gapbox" }));
+    g.appendChild(svgEl("text", { x: (x + 8 + w / 2).toFixed(1), y: 86, "text-anchor": "middle", "font-size": 11.5, class: "mono" }, len.toFixed(1)));
+    g.appendChild(svgEl("text", { x: (x + 8 + w / 2).toFixed(1), y: 112, "text-anchor": "middle", "font-size": 16, "font-weight": 900, class: "mono" }, String(b)));
+    x += 8 + w + gap;
+  });
+  const W = Math.max(380, Math.ceil(x + 6));
+  $("#bitsSvg").setAttribute("viewBox", `0 0 ${W} 130`);
+  g.firstChild.setAttribute("x2", W - 10);
+  g.appendChild(svgEl("text", { x: 20, y: 16, "font-size": 12.5, class: "soft" }, "① 量暗的那段（虛線框，單位：格）：短約 1、長約 3；比 2 長就算 1"));
+  const n = fromBits(bits2);
+  $("#bitsOut").textContent = bits2.join(" ");
+  $("#numOut").textContent = String(n);
+  const hit = Object.values(DEMO).find(d => d.code === n);
+  $("#matchOut").textContent = hit ? `剛好是示範${hit.name}的號碼。` : "這串長短不是任何一個示範鍵——就是另一個鍵。";
+  const vals = [128, 64, 32, 16, 8, 4, 2, 1];
+  const parts = bits2.map((b, i) => b ? String(vals[i]) : null).filter(Boolean);
+  $("#placeOut").textContent = bits2.join(" ") + " → " + (parts.length ? parts.join(" + ") : "0") + " = " + n + "（十六進位寫成 " + codeText(n) + "）";
+}
+$$("#s2 [data-preset]").forEach(b => b.addEventListener("click", () => { bits2 = toBits(DEMO[b.getAttribute("data-preset")].code); renderBits(); }));
+$("#noiseBtn").addEventListener("click", () => {
+  noisy = !noisy;
+  $("#noiseBtn").setAttribute("aria-pressed", noisy ? "true" : "false");
+  noiseSeed = bits2.map(() => Math.round((Math.random() * 0.8 - 0.4) * 10) / 10);
+  renderBits();
+});
+
+/* ================= §3 兩種排法 ================= */
+// 11/23 量到的（§〇 G）：開頭 3.4 ms 亮＋1.8 ms 暗，48 段「亮約 0.4＋暗 0.47（0）或 1.35（1）」。哪幾段是 1 是示意。
+const REAL_ONES = [1, 9, 14, 23, 28, 33, 41, 46];
+const REAL = (() => {
+  const s = [{ on: true, ms: 3.4 }, { on: false, ms: 1.8 }];
+  for (let i = 0; i < 48; i++) { s.push({ on: true, ms: 0.4 }); s.push({ on: false, ms: REAL_ONES.includes(i) ? 1.35 : 0.47 }); }
+  s.push({ on: true, ms: 0.4 });
+  return s;
+})();
+const REAL_MS = REAL.reduce((a, s) => a + s.ms, 0);
+let frameRow = "real", zoom = false;
+function drawFrames() {
+  const g = $("#frameG"); g.innerHTML = "";
+  const span = zoom ? 20 : 70, L = 110, R = 600, sx = ms => L + (ms / span) * (R - L);
+  g.appendChild(svgEl("line", { x1: L, y1: 236, x2: R, y2: 236, class: "axis" }));
+  const step = zoom ? 5 : 10;
+  for (let t = 0; t <= span; t += step) {
+    g.appendChild(svgEl("line", { x1: sx(t), y1: 236, x2: sx(t), y2: 242, class: "axis" }));
+    g.appendChild(svgEl("text", { x: sx(t), y: 258, "text-anchor": t === span ? "end" : "middle", "font-size": 13, class: "mono soft" }, t + (t === span ? " 毫秒" : "")));
+  }
+  const rows = [["real", 20, "11/23 量到的"], ["common", 100, "最常見的一種"], ["demo", 180, "教材示意"]];
+  rows.forEach(([id, y, label]) => {
+    if (id === frameRow) g.appendChild(svgEl("rect", { x: 4, y: y - 8, width: 610, height: 62, rx: 8, class: "sel-row" }));
+    g.appendChild(svgEl("text", { x: 10, y: y + 26, "font-size": 15, "font-weight": 800 }, label));
+  });
+  let t = 0;
+  REAL.forEach(s => {
+    if (s.on && t < span) g.appendChild(svgEl("rect", { x: sx(t).toFixed(2), y: 24, width: Math.max(0.8, sx(Math.min(span, t + s.ms)) - sx(t)).toFixed(2), height: 34, class: "flash" }));
+    t += s.ms;
+  });
+  if (REAL_MS <= span) g.appendChild(svgEl("text", { x: sx(REAL_MS) + 4, y: 46, "font-size": 13, class: "soft" }, `約 ${Math.round(REAL_MS)} 毫秒閃完`));
+  if (zoom) {
+    g.appendChild(svgEl("text", { x: sx(1.7), y: 18, "text-anchor": "middle", "font-size": 12.5 }, "3.4 亮"));
+    g.appendChild(svgEl("text", { x: sx(4.3), y: 18, "text-anchor": "middle", "font-size": 12.5 }, "1.8 暗"));
+  }
+  g.appendChild(svgEl("rect", { x: sx(0), y: 104, width: sx(Math.min(span, 9)) - sx(0), height: 34, class: "flash" }));
+  if (zoom) {
+    g.appendChild(svgEl("text", { x: sx(4.5), y: 98, "text-anchor": "middle", "font-size": 12.5 }, "約 9 亮"));
+    g.appendChild(svgEl("text", { x: sx(11.25), y: 98, "text-anchor": "middle", "font-size": 12.5 }, "約 4.5 暗"));
+  }
+  if (13.5 < span) g.appendChild(svgEl("text", { x: sx(13.5) + 6, y: 126, "font-size": 13, class: "soft" }, "後面接 32 段（多長沒在實板量過）"));
+  const db = toBits(DEMO.left.code); let x = L;
+  g.appendChild(svgEl("rect", { x, y: 186, width: 18, height: 30, class: "flash" })); x += 18 + 9;
+  db.forEach(b => { g.appendChild(svgEl("rect", { x, y: 186, width: 3, height: 30, class: "flash" })); x += 3 + (b ? 9 : 3); });
+  g.appendChild(svgEl("rect", { x, y: 186, width: 3, height: 30, class: "flash" }));
+  g.appendChild(svgEl("text", { x: x + 12, y: 207, "font-size": 13, class: "soft" }, "8 段、不照真的時間畫"));
+  const P = {
+    real: `<h4>11/23 量到的另一種排法</h4><p>開頭 <b>3.4 毫秒亮＋1.8 毫秒暗</b>，後面 <b>48 段</b>「短亮＋暗」：亮約 0.4 毫秒，暗約 0.47（當 0）或 1.35 毫秒（當 1）。這一串（示意排法）大約 ${Math.round(REAL_MS)} 毫秒閃完 ${TG("§〇 G·測的遙控器")}。序列埠標「其他編碼」。</p>`,
+    common: `<h4>最常見的一種排法（程式裡的規則）</h4><p>開頭約 <b>9 毫秒亮＋4.5 毫秒暗</b>，後面 <b>32 段</b>。多數套件遙控器用這種 ${TG("§〇 B·程式怎麼認鍵")}；但套件那支還沒在實板按過 ${TG("§〇 F2")} ${TBD}。</p>`,
+    demo: `<h4>教材示意（§1、§2）</h4><p>只有 8 段、放慢很多倍，方便你一格一格數。想法一樣：開頭先長亮長暗，後面看暗得長還是短。</p>`,
+  };
+  $("#framePanel").innerHTML = P[frameRow];
+}
+$$("#s3 [data-row]").forEach(b => b.addEventListener("click", () => { frameRow = b.getAttribute("data-row"); pressOnly("#s3 [data-row]", b); drawFrames(); $("#decodePanel").innerHTML = "<p>按上面的按鈕，把這一列丟給程式認。</p>"; }));
+$("#zoomBtn").addEventListener("click", () => { zoom = !zoom; $("#zoomBtn").setAttribute("aria-pressed", zoom ? "true" : "false"); drawFrames(); });
+$("#decodeBtn").addEventListener("click", () => {
+  const D = {
+    real: `<p>① 先量開頭：亮 3.4、暗 1.8 毫秒。「最常見那種」要求開頭的暗大約 4.5 毫秒，<span class="no">不像</span>。</p><p>② 再試另一種：開頭有一段長亮＋長暗、後面每段亮都差不多長、暗分長短，<span class="yes">像</span>。照暗的長短排出 48 個 0 和 1，算成號碼。</p><p>③ 結果：<b>認得</b>，號碼開頭多一個 1、是七個字的十六進位（實板例子 <code>1EA4525</code>）${TG("§〇 G·第 13 課")}。</p>`,
+    common: `<p>① 先量開頭：亮約 9、暗約 4.5 毫秒，<span class="yes">像</span>「最常見那種」。</p><p>② 照後面 32 段排出號碼，還會檢查號碼裡有沒有自己對得上的那一半，對不上就不認。</p><p>③ 結果：<b>認得</b>，六個字的十六進位。套件那支是不是這種，現場按了才知道 ${TG("§〇 F2")}。</p>`,
+    demo: `<p>這一列只是教材示意，沒有照真的毫秒，程式不會收到這種東西。真的遙控器請看上面兩列。</p>`,
+  };
+  $("#decodePanel").innerHTML = D[frameRow];
+});
+
+/* ================= §4 按住不放 ================= */
+const REL_MS = 200; // §〇 B·按住不放：超過約 0.2 秒當放開
+let hmode = "real";
+const repMs = () => hmode === "real" ? 130 : 100;  // §〇 G：約 0.13 秒整串重送；§〇 B：約每 0.1 秒重複碼
+let hold = { down: false, t0: 0, tUp: 0, reps: [], timer: null, relTimer: null, released: false };
+function drawHold() {
+  const g = $("#holdG"); g.innerHTML = "";
+  const now = performance.now();
+  const end = hold.down ? now : (hold.released ? hold.tUp + REL_MS : now);
+  const span = Math.max(2000, (end - hold.t0) + 400);
+  const sx = ms => 30 + (ms / span) * 840;
+  g.appendChild(svgEl("line", { x1: 30, y1: 90, x2: 870, y2: 90, class: "axis" }));
+  for (let s = 0; s <= span / 1000; s += 0.5) {
+    const x = sx(s * 1000);
+    g.appendChild(svgEl("line", { x1: x, y1: 90, x2: x, y2: 96, class: "axis" }));
+    g.appendChild(svgEl("text", { x: x, y: 112, "text-anchor": "middle", "font-size": 12, class: "mono soft" }, s.toFixed(1) + " 秒"));
+  }
+  if (!hold.t0) { g.appendChild(svgEl("text", { x: 450, y: 60, "text-anchor": "middle", "font-size": 14, class: "soft" }, "按住上面的按鈕，這裡會畫出時間軸")); return; }
+  const upAt = hold.down ? now - hold.t0 : hold.tUp - hold.t0;
+  g.appendChild(svgEl("rect", { x: sx(0), y: 122, width: Math.max(2, sx(upAt) - sx(0)), height: 10, rx: 4, fill: "var(--gold)" }));
+  g.appendChild(svgEl("text", { x: sx(0), y: 146, "font-size": 12, class: "soft" }, "你的手指按著"));
+  g.appendChild(svgEl("rect", { x: sx(0) - 4, y: 30, width: 8, height: 60, rx: 2, class: "flash" }));
+  g.appendChild(svgEl("text", { x: sx(0) + 8, y: 26, "font-size": 12.5, "font-weight": 800 }, "按鍵碼"));
+  const full = hmode === "real";
+  hold.reps.forEach((t, i) => {
+    g.appendChild(svgEl("rect", { x: sx(t) - (full ? 4 : 2), y: full ? 30 : 60, width: full ? 8 : 4, height: full ? 60 : 30, rx: 1, class: "flash" }));
+    if (i === 0) g.appendChild(svgEl("text", { x: sx(t) + 6, y: full ? 26 : 56, "font-size": 12.5, "font-weight": 800 }, full ? "整串重送…" : "重複碼…"));
+  });
+  if (!hold.down) {
+    const xr = sx(upAt + REL_MS);
+    g.appendChild(svgEl("line", { x1: xr, y1: 20, x2: xr, y2: 92, stroke: "var(--teal)", "stroke-width": 3, "stroke-dasharray": "5 4" }));
+    g.appendChild(svgEl("text", { x: Math.min(xr + 6, 760), y: 40, "font-size": 12.5, "font-weight": 800, fill: "var(--teal)" }, hold.released ? "0.2 秒沒收到 → 放開" : "等 0.2 秒…"));
+  }
+}
+function holdMsg() {
+  const p = $("#holdPanel"), what = hmode === "real" ? "整串重送（同一個號碼）" : "重複碼";
+  if (hold.down) p.innerHTML = `<p>板子認為：<b>示範左鍵按著</b>。已經收到 1 次按鍵碼、${hold.reps.length} 次${what}。「第幾次」停在 1。</p>`;
+  else if (!hold.released) p.innerHTML = `<p>你放開了，但板子還不知道：它在等，看 0.2 秒內還有沒有再收到……</p>`;
+  else {
+    const sec = ((hold.tUp - hold.t0) / 1000).toFixed(1);
+    p.innerHTML = `<p>板子認為：<b>放開了</b>。你按了約 ${sec} 秒，收到 1 次按鍵碼＋${hold.reps.length} 次${what}。按越久收到越多次，但「第幾次」只算 1 次。</p>`;
+  }
+}
+function holdStart() {
+  clearTimeout(hold.relTimer);
+  hold = { down: true, t0: performance.now(), tUp: 0, reps: [], timer: null, relTimer: null, released: false };
+  hold.timer = setInterval(() => { hold.reps.push(performance.now() - hold.t0); drawHold(); holdMsg(); }, repMs());
+  drawHold(); holdMsg();
+}
+function holdEnd() {
+  if (!hold.down) return;
+  hold.down = false; hold.tUp = performance.now();
+  clearInterval(hold.timer);
+  drawHold(); holdMsg();
+  hold.relTimer = setTimeout(() => { hold.released = true; drawHold(); holdMsg(); }, REL_MS);
+}
+holdable($("#holdBtn"), holdStart, holdEnd);
+$$("#s4 [data-hmode]").forEach(b => b.addEventListener("click", () => {
+  hmode = b.getAttribute("data-hmode"); pressOnly("#s4 [data-hmode]", b);
+  $("#holdPanel").innerHTML = hmode === "real"
+    ? `<p>這支（11/23 量到的）按住時約每 0.13 秒整串重送一次 ${TG("§〇 G·測的遙控器")}。按住大按鈕看看。</p>`
+    : `<p>最常見的那種按住時約每 0.1 秒送一次重複碼 ${TG("§〇 B·按住不放")}；套件那支是不是這樣，現場為準 ${TG("§〇 F2")}。</p>`;
+}));
+
+/* ================= §5 為什麼偶爾要再按一次 ================= */
+const SIG0 = 60, SIG1 = SIG0 + REAL_MS, GAP_MS = 12;  // 訊號從第 60 毫秒開始；收完後再 12 毫秒才算「安靜」
+const BUSY = { show: { n: 1, ms: 25, wait: false, name: "整個畫面一次送" }, print: { n: 1, ms: 5, wait: false, name: "印一行字" }, irshow: { n: 8, ms: 3, wait: true, name: "ir.show(oled)" } };
+let busyKind = "show", busyT = 20;
+function busyBlocks() {
+  const B = BUSY[busyKind], out = []; let t = busyT;
+  for (let i = 0; i < B.n; i++) {
+    if (B.wait && t >= SIG0 && t < SIG1 + GAP_MS) t = SIG1 + GAP_MS;   // 先看有沒有訊號，有就等它收完
+    out.push([t, t + B.ms]); t += B.ms;
+  }
+  return out;
+}
+const bsx = ms => 20 + ms * 2.9;
+function drawBusy() {
+  const g = $("#busyG"); g.innerHTML = "";
+  g.appendChild(svgEl("line", { x1: 20, y1: 150, x2: 600, y2: 150, class: "axis" }));
+  for (let t = 0; t <= 200; t += 20) {
+    g.appendChild(svgEl("line", { x1: bsx(t), y1: 150, x2: bsx(t), y2: 156, class: "axis" }));
+    g.appendChild(svgEl("text", { x: bsx(t), y: 172, "text-anchor": t === 200 ? "end" : "middle", "font-size": 13, class: "mono soft" }, t + (t === 200 ? " 毫秒" : "")));
+  }
+  g.appendChild(svgEl("text", { x: 20, y: 22, "font-size": 14, "font-weight": 800 }, "遙控器的訊號"));
+  let t = SIG0;
+  REAL.forEach(s => { if (s.on) g.appendChild(svgEl("rect", { x: bsx(t).toFixed(2), y: 30, width: Math.max(1, s.ms * 2.9).toFixed(2), height: 36, class: "flash" })); t += s.ms; });
+  g.appendChild(svgEl("text", { x: 20, y: 96, "font-size": 14, "font-weight": 800 }, "板子正在忙（拖我）"));
+  const blocks = busyBlocks();
+  let hit = false;
+  const grp = svgEl("g", { class: "drag", id: "busyGrp" });
+  blocks.forEach(([a, b]) => {
+    const h = a < SIG1 && b > SIG0; hit = hit || h;
+    grp.appendChild(svgEl("rect", { x: bsx(a).toFixed(1), y: 104, width: Math.max(3, (b - a) * 2.9).toFixed(1), height: 34, rx: 3, class: "busy" + (h ? " hit" : "") }));
+  });
+  grp.appendChild(svgEl("rect", { x: bsx(busyT) - 2, y: 100, width: Math.max(30, (blocks[blocks.length - 1][1] - busyT) * 2.9 + 4), height: 42, fill: "transparent" }));
+  g.appendChild(grp);
+  const p = $("#busyPanel"), held = $("#busyHeld").checked, B = BUSY[busyKind];
+  let msg;
+  if (!hit) msg = `<p><span class="yes">認得：給號碼。</span>板子忙的時候訊號還沒來（或已經收完），每一段的時間都記得準。${B.wait ? "注意看：碰到訊號的那幾小塊，程式先等訊號收完才送。" : ""}</p>`;
+  else if (held) msg = `<p><span class="no">這一串收壞了</span>，但你本來就按著同一個鍵：程式多半當成「還按著」，不給新號碼、也不會給錯號碼。玩遊戲時你不會覺得卡。</p>`;
+  else msg = `<p><span class="no">收壞了：不給號碼。</span>「${esc(B.name)}」的時候，板子顧不到記時間，量出來的長短不對。程式寧可不認，所以你會覺得「按了沒反應」——<b>再按一次</b>就好 ${TG("§〇 G·這塊韌體的限制")}。</p>`;
+  p.innerHTML = msg;
+  $("#busyTv").textContent = busyT;
+}
+$$("#s5 [data-busy]").forEach(b => b.addEventListener("click", () => { busyKind = b.getAttribute("data-busy"); pressOnly("#s5 [data-busy]", b); drawBusy(); }));
+$("#busyT").addEventListener("input", () => { busyT = Number($("#busyT").value); drawBusy(); });
+$("#busyHeld").addEventListener("change", drawBusy);
+(function () {
+  const svg = $("#busySvg"); let drag = null;
+  svg.addEventListener("pointerdown", e => {
+    const p = svgPoint(svg, e); if (p.y < 96 || p.y > 146) return;
+    drag = { off: (p.x - 20) / 2.9 - busyT }; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return; const p = svgPoint(svg, e);
+    busyT = Math.round(clamp((p.x - 20) / 2.9 - drag.off, 0, 180)); $("#busyT").value = busyT; drawBusy();
+  });
+  const stop = () => { drag = null; };
+  svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+})();
+
+/* ================= §6 記鍵 ================= */
+const PAD = ["", "up", "", "left", "ok", "right", "", "down", "", "k1", "k2", "k3"];
+const PAD_LABEL = { up: "上", down: "下", left: "左", right: "右", ok: "確定", k1: "1", k2: "2", k3: "3" };
+const ORDER = ["left", "right", "up", "down", "ok"];
+// 兩支示意遙控器的假號碼（前面加 0x1000000，像實板「其他編碼」那樣是七個字）
+const REMOTES = [
+  { name: "甲", codes: { left: 34, right: 194, up: 24, down: 74, ok: 56, k1: 104, k2: 152, k3: 176 } },
+  { name: "乙", codes: { left: 7, right: 9, up: 70, down: 21, ok: 64, k1: 12, k2: 25, k3: 94 } },
+].map(r => ({ name: r.name, codes: Object.fromEntries(Object.entries(r.codes).map(([k, v]) => [k, 0x1000000 + v * 4099])) }));
+let remoteIdx = 0, learning = false, learnStep = 0, learned = null, saved = null, pressCount = {}, rgbIdx = 0, bright = 3;
+const RGBS = [["紅", [255, 0, 0]], ["黃", [255, 160, 0]], ["綠", [0, 255, 0]], ["青", [0, 255, 255]], ["藍", [0, 0, 255]], ["紫", [160, 0, 255]], ["白", [255, 255, 255]]];  // 照 d13 的 COLORS
+function lterm(t, cls) {
+  const box = $("#learnTerm"); if (box.firstChild && box.firstChild.className === "skip" && box.childNodes.length === 1) box.innerHTML = "";
+  const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = t; box.appendChild(d);
+  while (box.childNodes.length > 30) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function renderPad() {
+  const pad = $("#remotePad"); pad.innerHTML = "";
+  PAD.forEach(k => {
+    if (!k) { const s = document.createElement("span"); s.className = "gap"; pad.appendChild(s); return; }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "k"; b.textContent = PAD_LABEL[k]; b.setAttribute("data-k", k);
+    b.setAttribute("aria-label", `示意遙控器${REMOTES[remoteIdx].name}的「${PAD_LABEL[k]}」鍵`);
+    b.addEventListener("click", () => padPress(k));
+    pad.appendChild(b);
+  });
+}
+function renderOrder() {
+  $$("#learnOrder li").forEach((li, i) => {
+    li.classList.toggle("now", learning && i === learnStep);
+    li.classList.toggle("done", (learning && i < learnStep) || (!learning && !!saved));
+  });
+}
+function renderKeysJson() {
+  if (!saved) { $("#keysJson").textContent = "（還沒記鍵：板子上沒有這個檔）"; return; }
+  $("#keysJson").textContent = "{" + ORDER.map(k => `"${k}": ${saved[k]}`).join(", ") + "}";
+}
+function renderRgb() {
+  const c = RGBS[rgbIdx][1], f = bright / 5;
+  $("#rgbDot").style.background = saved ? `rgb(${Math.round(c[0] * f)},${Math.round(c[1] * f)},${Math.round(c[2] * f)})` : "transparent";
+}
+const nameOf = code => (saved && ORDER.find(k => saved[k] === code)) || "";
+function padPress(k) {
+  const code = REMOTES[remoteIdx].codes[k];
+  const p = $("#padPanel");
+  if (learning) {
+    const want = ORDER[learnStep];
+    if (Object.values(learned).includes(code)) {
+      p.innerHTML = `<p>（示意）OLED：<b>這鍵已用了</b>，低低嗶一聲。這個鍵剛剛記過了，請按另一個鍵當「${PAD_LABEL[want]}」。</p>`;
+      return;
+    }
+    learned[want] = code; learnStep++;
+    lterm(`記好了： ${want} = ${codeText(code)}`);
+    const wrong = k !== want;
+    if (learnStep >= ORDER.length) {
+      learning = false; saved = Object.assign({}, learned);
+      lterm(`五個鍵都記好了，已存成 ir_keys.json： {…}`);
+      p.innerHTML = `<p>五個鍵都記好了，存成 <code>ir_keys.json</code>（下面）。${wrong ? "最後一下你按的不是「確定」——板子不知道你按錯，照樣記下來；想改就再長按 A 重記。" : ""}現在試試左右、上下、確定。</p>`;
+    } else {
+      p.innerHTML = `<p>（示意）記下「${PAD_LABEL[want]}」＝ <b class="mono">${codeText(code)}</b> ${FAKE}。${wrong ? "你按的其實是「" + PAD_LABEL[k] + "」——板子不知道你按錯，照樣記。" : ""}接著請按：<b>${PAD_LABEL[ORDER[learnStep]]}</b>。</p>`;
+    }
+    renderOrder(); renderKeysJson(); renderRgb();
+    return;
+  }
+  pressCount[code] = (pressCount[code] || 0) + 1;
+  const nm = nameOf(code);
+  lterm(`按鍵碼 ${codeText(code)}  第 ${pressCount[code]} 次  （其他編碼）${nm ? "  ＝" + nm : ""}`);
+  let act = "";
+  if (nm === "left" || nm === "right") { rgbIdx = (rgbIdx + (nm === "right" ? 1 : RGBS.length - 1)) % RGBS.length; act = `彩色燈換成${RGBS[rgbIdx][0]}色。`; }
+  else if (nm === "up" || nm === "down") { bright = clamp(bright + (nm === "up" ? 1 : -1), 1, 5); act = `亮度調到 ${bright}／5。`; }
+  else if (nm === "ok") act = "嗶一聲。";
+  else if (saved) act = "這個號碼沒記過，只顯示號碼。";
+  p.innerHTML = `<p>（示意）板子讀到號碼 <b class="mono">${codeText(code)}</b>，這個號碼第 ${pressCount[code]} 次 ${FAKE}。${act}</p><p class="small">第 13 課 OLED 上會顯示「號碼」與「第幾次」 ${TG("§〇 C·第 13 課")}。</p>`;
+  renderRgb();
+}
+$$("#s6 [data-remote]").forEach(b => b.addEventListener("click", () => {
+  remoteIdx = Number(b.getAttribute("data-remote"));
+  pressOnly("#s6 [data-remote]", b); renderPad();
+  $("#padPanel").innerHTML = saved
+    ? `<p>換成示意遙控器${REMOTES[remoteIdx].name}。板子記的還是上一支的號碼——按按看，左右鍵還有沒有用？</p>`
+    : `<p>換成示意遙控器${REMOTES[remoteIdx].name}。同樣按「左」，號碼跟另一支不一樣。</p>`;
+}));
+let learnT0 = 0, learnTimer = null;
+function startLearning() {
+  learning = true; learnStep = 0; learned = {};
+  renderOrder();
+  lterm("開始記鍵：請依序按 左、右、上、下、確定");
+  $("#padPanel").innerHTML = `<p>（示意）進入記鍵，嗶一聲。OLED 寫「記鍵 1/5」「請按 左」。請依序按：<b>左</b> → 右 → 上 → 下 → 確定。</p>`;
+}
+holdable($("#learnBtn"), () => {
+  learnT0 = performance.now(); let fired = false;
+  learnTimer = setInterval(() => {
+    const p = Math.min(1, (performance.now() - learnT0) / 1000);
+    $("#learnBar").style.width = (p * 100).toFixed(0) + "%";
+    if (p >= 1 && !fired) { fired = true; startLearning(); }
+  }, 30);
+}, () => {
+  clearInterval(learnTimer);
+  if (performance.now() - learnT0 < 1000) $("#padPanel").innerHTML = `<p>放開得太早：要按住滿 1 秒才算長按（程式裡 <code>LONG_PRESS_MS = 1000</code>）。</p>`;
+  $("#learnBar").style.width = "0";
+});
+$("#forgetBtn").addEventListener("click", () => {
+  learning = false; learnStep = 0; learned = null; saved = null; pressCount = {};
+  renderOrder(); renderKeysJson(); renderRgb();
+  $("#padPanel").innerHTML = `<p>清掉了。現在板子上沒有 <code>ir_keys.json</code>，第 14、15 課只能用按鈕和旋鈕。（真的板子上不要刪它，這裡只是讓你重玩。）</p>`;
+});
+
+/* ================= §7 零件百科 ================= */
+(function () {
+  let timer = null, i = 0; const log = [];
+  const pat = [0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1];
+  const push = v => { log.push(v); while (log.length > 24) log.shift(); $("#irLog").textContent = log.join(""); $("#irVal").textContent = v; };
+  for (let k = 0; k < 10; k++) log.push(1);
+  holdable($("#irHold"), () => { i = 0; timer = setInterval(() => { push(pat[i % pat.length]); i++; }, 110); }, () => { clearInterval(timer); push(1); });
+})();
+const OL = { x: 20, y: 20, w: 26, h: 10, grid: false, pt: null };
+function drawOled() {
+  const g = $("#oledG"); g.innerHTML = "";
+  if (OL.grid) {
+    for (let c = 0; c <= 8; c++) g.appendChild(svgEl("line", { x1: c * 16, y1: 0, x2: c * 16, y2: 64, stroke: "#2A5A66", "stroke-width": 0.5 }));
+    for (let r = 0; r <= 4; r++) g.appendChild(svgEl("line", { x1: 0, y1: r * 16, x2: 128, y2: r * 16, stroke: "#2A5A66", "stroke-width": 0.5 }));
+  }
+  g.appendChild(svgEl("text", { x: 1, y: 6, "font-size": 5, class: "mono" }, "(0,0)"));
+  g.appendChild(svgEl("text", { x: 127, y: 62, "font-size": 5, "text-anchor": "end", class: "mono" }, "(127,63)"));
+  const w = Math.min(OL.w, 128 - OL.x), h = Math.min(OL.h, 64 - OL.y);
+  g.appendChild(svgEl("rect", { x: OL.x, y: OL.y, width: w, height: h, fill: "#9EE7FF", class: "drag", id: "oledRect" }));
+  if (OL.pt) {
+    g.appendChild(svgEl("line", { x1: OL.pt.x + 0.5, y1: 0, x2: OL.pt.x + 0.5, y2: 64, stroke: "#E8B85A", "stroke-width": 0.4 }));
+    g.appendChild(svgEl("line", { x1: 0, y1: OL.pt.y + 0.5, x2: 128, y2: OL.pt.y + 0.5, stroke: "#E8B85A", "stroke-width": 0.4 }));
+    g.appendChild(svgEl("rect", { x: OL.pt.x, y: OL.pt.y, width: 1, height: 1, fill: "#E8B85A" }));
+  }
+  ["X", "Y", "W", "H"].forEach(k => { $(`#o${k}`).value = OL[k.toLowerCase()]; $(`#o${k}v`).textContent = OL[k.toLowerCase()]; });
+  const out = OL.x + OL.w > 128 || OL.y + OL.h > 64;
+  $("#oledCode").textContent = `oled.fill_rect(${OL.x}, ${OL.y}, ${OL.w}, ${OL.h}, 1)` + (out ? "　← 超出畫面的部分不會畫" : "");
+}
+["X", "Y", "W", "H"].forEach(k => $(`#o${k}`).addEventListener("input", () => { OL[k.toLowerCase()] = Number($(`#o${k}`).value); OL.pt = null; drawOled(); }));
+$("#oledGrid").addEventListener("click", () => { OL.grid = !OL.grid; $("#oledGrid").setAttribute("aria-pressed", OL.grid ? "true" : "false"); drawOled(); if (OL.grid) $("#oledPoint").textContent = "一格 16×16 放一個中文字：一行 8 個，y＝0、16、32、48 四行。"; });
+(function () {
+  const svg = $("#oledSvg"); let drag = null, moved = false;
+  svg.addEventListener("pointerdown", e => {
+    const p = svgPoint(svg, e); moved = false;
+    if (p.x >= OL.x && p.x < OL.x + OL.w && p.y >= OL.y && p.y < OL.y + OL.h) { drag = { dx: p.x - OL.x, dy: p.y - OL.y }; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return; const p = svgPoint(svg, e); moved = true;
+    OL.x = Math.round(clamp(p.x - drag.dx, 0, 127)); OL.y = Math.round(clamp(p.y - drag.dy, 0, 63)); OL.pt = null; drawOled();
+    $("#oledPoint").textContent = `方塊左上角在 (${OL.x}, ${OL.y})。`;
+  });
+  svg.addEventListener("pointerup", e => {
+    const wasDrag = drag; drag = null;
+    if (wasDrag && moved) return;
+    const p = svgPoint(svg, e);
+    OL.pt = { x: clamp(Math.floor(p.x), 0, 127), y: clamp(Math.floor(p.y), 0, 63) }; drawOled();
+    $("#oledPoint").innerHTML = `這一點是 <b class="mono">(${OL.pt.x}, ${OL.pt.y})</b>：離左邊 ${OL.pt.x} 點、離<b>上面</b> ${OL.pt.y} 點。`;
+  });
+  svg.addEventListener("pointercancel", () => { drag = null; });
+})();
+(function () {
+  let down = false, last = 1, heldN = 0, edgeN = 0, t0 = 0;
+  setInterval(() => {
+    const v = down ? 0 : 1;
+    if (v === 0) heldN++;
+    if (last === 1 && v === 0) edgeN++;
+    last = v;
+    $("#btnVal").textContent = v; $("#btnHeldN").textContent = heldN; $("#btnEdgeN").textContent = edgeN;
+    if (down) $("#btnLong").textContent = performance.now() - t0 >= 1000 ? "已經按住滿 1 秒：第 13 課這時候進記鍵。" : `按住 ${((performance.now() - t0) / 1000).toFixed(1)} 秒……`;
+  }, 20);
+  holdable($("#btnHold"), () => { down = true; t0 = performance.now(); }, () => { down = false; });
+  $("#btnReset").addEventListener("click", () => { heldN = 0; edgeN = 0; $("#btnLong").textContent = "按住滿 1 秒，第 13 課就會進記鍵。"; });
+})();
+function knobRead(turn) { return 4095 - turn; }          // 示意：往右轉讀數變小
+function knobToX(v, pw) { return Math.floor((4095 - v) * (128 - pw) / 4095); }
+function drawKnob() {
+  const turn = Number($("#kTurn").value), v = knobRead(turn), x = knobToX(v, 26);
+  $("#kTurnV").textContent = turn < 400 ? "轉到最左" : turn > 3695 ? "轉到最右" : turn < 1800 ? "偏左" : turn > 2300 ? "偏右" : "中間";
+  $("#kRead").textContent = v; $("#kX").textContent = x;
+  $("#kExpr").textContent = `(4095 - ${v}) * (128 - 26) // 4095 = ${x}`;
+  const g = $("#kG"); g.innerHTML = "";
+  g.appendChild(svgEl("rect", { x, y: 56, width: 26, height: 3, fill: "#9EE7FF" }));
+  g.appendChild(svgEl("text", { x: 64, y: 26, "font-size": 9, "text-anchor": "middle" }, `讀數 ${v}`));
+  g.appendChild(svgEl("text", { x: 64, y: 42, "font-size": 9, "text-anchor": "middle" }, `x = ${x}`));
+}
+$("#kTurn").addEventListener("input", drawKnob);
+let ldir = "down";
+function drawLight() {
+  const v = Number($("#lVal").value), t = Number($("#lThr").value);
+  $("#lValV").textContent = v; $("#lThrV").textContent = t;
+  const op = ldir === "down" ? "<" : ">", ok = ldir === "down" ? v < t : v > t;
+  const e = $("#lExpr"); e.className = "expr " + (ok ? "t" : "f");
+  e.textContent = `light ${op} ${t} → ${v} ${op} ${t} → ${ok ? "成立：往左" : "不成立：不往左"}`;
+}
+$("#lVal").addEventListener("input", drawLight); $("#lThr").addEventListener("input", drawLight);
+$$("#pLIGHT [data-ldir]").forEach(b => b.addEventListener("click", () => { ldir = b.getAttribute("data-ldir"); pressOnly("#pLIGHT [data-ldir]", b); drawLight(); }));
+const LAMPC = { red: "#d33", yellow: "#e8b400", blue: "#2e9e4f" };
+$$("#pLED [data-led]").forEach(b => b.addEventListener("click", () => {
+  const on = b.getAttribute("aria-pressed") !== "true", k = b.getAttribute("data-led");
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  const l = $("#lm" + k[0].toUpperCase() + k.slice(1)); l.style.background = on ? LAMPC[k] : ""; l.classList.toggle("on", on);
+}));
+function drawRgb() {
+  const r = Number($("#pR").value), g = Number($("#pG").value), b = Number($("#pB").value), br = Number($("#pBr").value);
+  $("#pRv").textContent = r; $("#pGv").textContent = g; $("#pBv").textContent = b; $("#pBrv").textContent = br;
+  const k = 0.4 * br / 5, o = [r, g, b].map(v => Math.floor(v * k));
+  $("#pExpr").textContent = `k = 0.4 * ${br} / 5 = ${+k.toFixed(2)} → np_fill(${o[0]}, ${o[1]}, ${o[2]})`;
+  const f = Math.max(0.15, k / 0.4);
+  $("#pSw").style.background = `rgb(${Math.round(r * f)},${Math.round(g * f)},${Math.round(b * f)})`;
+}
+["#pR", "#pG", "#pB", "#pBr"].forEach(s => $(s).addEventListener("input", drawRgb));
+let actx = null, osc = null, bzTimer = null;
+function bzStop() { if (osc) { try { osc.stop(); } catch (_) {} osc = null; } }
+$$("#pBUZ [data-bz]").forEach(b => b.addEventListener("click", () => {
+  const [f, ms] = b.getAttribute("data-bz").split(",").map(Number), forget = $("#bzForget").checked;
+  clearTimeout(bzTimer); bzStop();
+  if ($("#bzSound").checked) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const gn = actx.createGain(); gn.gain.value = 0.04; gn.connect(actx.destination);
+      osc = actx.createOscillator(); osc.type = "square"; osc.frequency.value = f; osc.connect(gn); osc.start();
+    } catch (_) { osc = null; }
+  }
+  const p = $("#bzPanel"), lampOn = `<span class="lamp on" style="background:var(--gold)"></span>`, lampOff = `<span class="lamp"></span>`;
+  if (forget) {
+    p.innerHTML = `<p>${lampOn} <code>buzzer.freq(${f})</code>、<code>buzzer.duty(512)</code> 之後<b>沒有人關</b>：它會一直響下去，直到程式寫 <code>duty(0)</code>。（模擬 2 秒後自動停，免得吵到同學。）</p>`;
+    bzTimer = setTimeout(() => { bzStop(); p.innerHTML = `<p>${lampOff} 蜂鳴器：模擬停下來了。真的板子上，沒寫 <code>duty(0)</code> 就不會停。</p>`; }, 2000);
+  } else {
+    p.innerHTML = `<p>${lampOn} <code>buzzer.freq(${f})</code>、<code>buzzer.duty(512)</code>，記下「${ms} 毫秒後要關」；主迴圈看到時間到了就 <code>buzzer.duty(0)</code>。</p>`;
+    bzTimer = setTimeout(() => { bzStop(); p.innerHTML = `<p>${lampOff} 蜂鳴器：${ms} 毫秒到了，<code>duty(0)</code>，安靜。</p>`; }, Math.max(ms, 400));
+  }
+}));
+
+/* ================= §8 遊戲迴圈（照 d14 的規則） ================= */
+const W = 128, H = 64, TOP = 10, PADDLE_Y = H - 4, PADDLE_H = 3;
+const C0 = { BALL_SPEED: 28, PADDLE_W: 26, PADDLE_SPEED: 90, LIVES: 3, BALL_SIZE: 4, KNOB_THRESHOLD: 150, FRAME_MS: 40 };
+const C = Object.assign({}, C0);
+const G = { mode: "start", px: (W - C.PADDLE_W) / 2, bx: 50, by: TOP, score: 0, lives: C.LIVES, knobRef: 2047, knobOn: false, loops: 0, phase: 0, overAt: 0, frames: 0, fpsT: 0, last: 0 };
+const held = { rl: false, rr: false, rok: false, ba: false, bb: false, kl: false, kr: false };
+function gterm(t) {
+  const box = $("#gameTerm"); if (box.childNodes.length === 1 && box.firstChild.className === "skip") box.innerHTML = "";
+  const d = document.createElement("div"); d.textContent = t; box.appendChild(d);
+  while (box.childNodes.length > 20) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function newBall() { G.bx = Math.floor(Math.random() * (W - C.BALL_SIZE + 1)); G.by = TOP; }
+function gKnob() { return knobRead(Number($("#knobG").value)); }
+function startGame() { Object.assign(G, { mode: "play", score: 0, lives: C.LIVES, px: (W - C.PADDLE_W) / 2, knobRef: gKnob(), knobOn: false }); newBall(); }
+function resetGame() { Object.assign(G, { mode: "start", score: 0, lives: C.LIVES, loops: 0, phase: 0, px: (W - C.PADDLE_W) / 2 }); newBall(); drawField(); setPhaseUI(-1); ["#st0", "#st1", "#st2", "#st3"].forEach(s => { $(s).textContent = "—"; }); $("#loopCount").textContent = "跑了 0 圈"; }
+function pressedStartKey() { return held.ba || held.bb || held.rok; }
+function readInput(dt) {
+  if (G.mode !== "play") {
+    if (pressedStartKey() && (G.mode === "start" || performance.now() - G.overAt > 1000)) { startGame(); return "按了 A、B 或確定鍵 → 開始新的一局"; }
+    return G.mode === "start" ? "開始畫面：等 A、B 或確定鍵" : "結束畫面：等 1 秒後，按 A、B 或確定鍵重來";
+  }
+  const goLeft = held.rl || held.bb || held.kl, goRight = held.rr || held.ba || held.kr;
+  const k = gKnob(); let who;
+  if (goLeft || goRight) {
+    G.knobOn = false; G.knobRef = k;
+    if (goLeft) G.px -= C.PADDLE_SPEED * dt;
+    if (goRight) G.px += C.PADDLE_SPEED * dt;
+    who = goLeft && goRight ? "左右一起按 → 抵消、不動" : (goLeft ? "往左" : "往右") + "（按鍵說了算，旋鈕讓位）";
+  } else if (Math.abs(k - G.knobRef) > C.KNOB_THRESHOLD) { G.knobOn = true; who = `旋鈕轉了超過 ${C.KNOB_THRESHOLD} → 旋鈕接管`; }
+  else who = G.knobOn ? "旋鈕在控制" : "沒人動 → 不動";
+  if (G.knobOn) { G.px = knobToX(k, C.PADDLE_W); G.knobRef = k; }
+  G.px = clamp(G.px, 0, W - C.PADDLE_W);
+  return who;
+}
+function updateBall(dt) {
+  if (G.mode !== "play") return "（沒在玩，球不動）";
+  G.by += C.BALL_SPEED * dt; let ev = "";
+  if (G.by + C.BALL_SIZE >= PADDLE_Y) {
+    if (G.px - C.BALL_SIZE < G.bx && G.bx < G.px + C.PADDLE_W) { G.score++; ev = "接到！"; gterm(`接到！分數 ${G.score}`); newBall(); }
+    else if (G.by > H) {
+      G.lives--; ev = "漏掉了"; gterm(`漏掉了，剩 ${G.lives} 條命`);
+      if (G.lives <= 0) { G.mode = "over"; G.overAt = performance.now(); gterm(`遊戲結束，分數 ${G.score}`); }
+      else newBall();
+    }
+  }
+  return `球 y≈${Math.round(G.by)}、板子 x≈${Math.round(G.px)}` + (ev ? `；${ev}` : "");
+}
+function drawField() {
+  const g = $("#fieldG"); g.innerHTML = "";
+  if (G.mode === "play") {
+    g.appendChild(svgEl("text", { x: 0, y: 7, "font-size": 8, class: "mono" }, String(G.score)));
+    for (let i = 0; i < G.lives; i++) g.appendChild(svgEl("rect", { x: W - 8 - i * 8, y: 1, width: 6, height: 6, fill: "#9EE7FF" }));
+    g.appendChild(svgEl("rect", { x: 0, y: TOP - 2, width: W, height: 1, fill: "#9EE7FF" }));
+    g.appendChild(svgEl("rect", { x: Math.floor(G.bx), y: Math.floor(G.by), width: C.BALL_SIZE, height: C.BALL_SIZE, fill: "#9EE7FF" }));
+    g.appendChild(svgEl("rect", { x: Math.floor(G.px), y: PADDLE_Y, width: C.PADDLE_W, height: PADDLE_H, fill: "#9EE7FF" }));
+  } else if (G.mode === "start") {
+    [["接球", 48, 14], ["左右鍵 或 A B", 0, 30], ["也可以轉旋鈕", 0, 46], ["A B 確定開始", 0, 62]].forEach(([t, x, y]) => g.appendChild(svgEl("text", { x, y, "font-size": 13 }, t)));
+  } else {
+    [[`沒接到${C.LIVES}顆`, 0, 14], [`分數 ${G.score}`, 0, 30], ["按 A 或 B", 0, 46], ["或確定 重來", 0, 62]].forEach(([t, x, y]) => g.appendChild(svgEl("text", { x, y, "font-size": 13 }, t)));
+  }
+}
+function setPhaseUI(p) { $$("#cyc .st").forEach(s => s.classList.toggle("on", Number(s.getAttribute("data-st")) === p)); }
+function fpsTick(now) {
+  G.frames++;
+  if (!G.fpsT) G.fpsT = now;
+  if (now - G.fpsT >= 5000) { gterm(`每秒畫面數： ${Math.floor(G.frames * 1000 / (now - G.fpsT))}`); G.frames = 0; G.fpsT = now; }
+}
+function doPhase(p, dt) {
+  if (p === 0) $("#st0").textContent = readInput(dt);
+  else if (p === 1) $("#st1").textContent = updateBall(dt);
+  else if (p === 2) { drawField(); $("#st2").textContent = "清掉、整個畫面重畫（ir.show）"; }
+  else { G.loops++; $("#loopCount").textContent = `跑了 ${G.loops} 圈`; $("#st3").textContent = `等到滿 ${C.FRAME_MS} 毫秒`; }
+  setPhaseUI(p);
+}
+let runTimer = null;
+$("#stepBtn").addEventListener("click", () => { if (runTimer) return; doPhase(G.phase, C.FRAME_MS / 1000); G.phase = (G.phase + 1) % 4; });
+function loopOnce() {
+  const now = performance.now(), dt = Math.min(0.2, (now - G.last) / 1000); G.last = now;
+  doPhase(0, dt); doPhase(1, dt); doPhase(2, dt); doPhase(3, dt); fpsTick(now);
+  setPhaseUI(G.loops % 4);
+  runTimer = setTimeout(loopOnce, C.FRAME_MS);
+}
+$("#runBtn").addEventListener("click", () => {
+  const b = $("#runBtn");
+  if (runTimer) { clearTimeout(runTimer); runTimer = null; b.setAttribute("aria-pressed", "false"); b.textContent = "自動跑"; return; }
+  b.setAttribute("aria-pressed", "true"); b.textContent = "停下來";
+  G.phase = 0; G.last = performance.now(); G.frames = 0; G.fpsT = 0;
+  loopOnce();
+});
+$("#resetBtn").addEventListener("click", resetGame);
+$$("#s8 [data-hold]").forEach(b => { const k = b.getAttribute("data-hold"); holdable(b, () => { held[k] = true; }, () => { held[k] = false; }); });
+const field = $("#field");
+field.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { held.kl = true; e.preventDefault(); }
+  if (e.key === "ArrowRight") { held.kr = true; e.preventDefault(); }
+});
+field.addEventListener("keyup", e => { if (e.key === "ArrowLeft") held.kl = false; if (e.key === "ArrowRight") held.kr = false; });
+field.addEventListener("blur", () => { held.kl = false; held.kr = false; });
+field.addEventListener("click", () => field.focus());
+$("#knobG").addEventListener("input", () => { $("#knobGv").textContent = gKnob(); });
+function constsChanged() {
+  $$("#s8 [data-const]").forEach(r => { const k = r.getAttribute("data-const"); C[k] = Number(r.value); $(`#c${k}v`).textContent = r.value; });
+  const diff = Object.keys(C0).filter(k => C[k] !== C0[k]);
+  $("#constNote").textContent = diff.length ? "你改了：" + diff.map(k => `${k} = ${C[k]}`).join("、") : "現在跟程式原本的數字一樣。";
+  G.px = clamp(G.px, 0, W - C.PADDLE_W); drawField();
+}
+$$("#s8 [data-const]").forEach(r => r.addEventListener("input", constsChanged));
+$("#constReset").addEventListener("click", () => { $$("#s8 [data-const]").forEach(r => { r.value = C0[r.getAttribute("data-const")]; }); constsChanged(); });
+
+/* ================= §9 每秒畫面數 ================= */
+function drawFps() {
+  const fr = Number($("#fFrame").value), dr = Number($("#fDraw").value), noDt = $("#fNoDt").checked;
+  $("#fFrameV").textContent = fr; $("#fDrawV").textContent = dr;
+  const per = Math.max(fr, dr), fps = Math.floor(1000 / per);
+  const g = $("#fpsG"); g.innerHTML = "";
+  const L = 40, R = 600, sx = t => L + t * (R - L);
+  g.appendChild(svgEl("line", { x1: L, y1: 130, x2: R, y2: 130, class: "axis" }));
+  [0, 0.25, 0.5, 0.75, 1].forEach(t => { g.appendChild(svgEl("line", { x1: sx(t), y1: 130, x2: sx(t), y2: 136, class: "axis" })); g.appendChild(svgEl("text", { x: sx(t), y: 152, "text-anchor": "middle", "font-size": 13, class: "mono soft" }, t + (t === 1 ? " 秒" : ""))); });
+  g.appendChild(svgEl("text", { x: L, y: 18, "font-size": 13, class: "soft" }, "每一點＝一個畫面；點越低＝球掉得越下面"));
+  const maxDrop = 64; let n = 0;
+  for (let t = 0; t <= 1.0001; t += per / 1000) {
+    const fall = noDt ? n : C0.BALL_SPEED * t;
+    const y = 30 + Math.min(maxDrop, fall) * (90 / maxDrop);
+    g.appendChild(svgEl("circle", { cx: sx(Math.min(1, t)).toFixed(1), cy: y.toFixed(1), r: 3.2, class: "flash" }));
+    n++;
+  }
+  const finalFall = noDt ? fps : C0.BALL_SPEED;
+  $("#fpsPanel").innerHTML = `<p>每個畫面隔 <b>${per}</b> 毫秒（取「FRAME_MS」跟「畫一張要多久」比較大的那個）→ 每秒最多約 <b>${fps}</b> 個畫面。</p>`
+    + `<p>一秒後球掉了 <b>${finalFall}</b> 點。${noDt ? `<span class="no">不乘 dt：畫面越多，球掉越快</span>（每秒 ${fps} 個畫面就掉 ${fps} 點）。換到別的電腦或板子比較忙，遊戲速度就變了。` : `<span class="yes">乘 dt：不管每秒幾個畫面，一秒都掉 BALL_SPEED＝28 點</span>，畫面少只是看起來比較一格一格。`}</p>`;
+}
+["#fFrame", "#fDraw"].forEach(s => $(s).addEventListener("input", drawFps));
+$("#fNoDt").addEventListener("change", drawFps);
+
+/* ================= §10 球有沒有接到 ================= */
+const CB = { bx: 50, by: 40, px: 38 };
+function drawCatch() {
+  const g = $("#catchG"); g.innerHTML = "";
+  g.appendChild(svgEl("rect", { x: 0, y: 64, width: 128, height: 8, fill: "#1C2B2E" }));
+  g.appendChild(svgEl("text", { x: 126, y: 70.5, "font-size": 5, "text-anchor": "end" }, "螢幕外（by > 64）"));
+  g.appendChild(svgEl("line", { x1: 0, y1: PADDLE_Y, x2: 128, y2: PADDLE_Y, stroke: "#E8B85A", "stroke-width": 0.4, "stroke-dasharray": "2 2" }));
+  g.appendChild(svgEl("text", { x: 1, y: PADDLE_Y - 1.5, "font-size": 4.5, fill: "#E8B85A" }, "PADDLE_Y = 60"));
+  g.appendChild(svgEl("rect", { x: CB.px, y: PADDLE_Y, width: 26, height: PADDLE_H, fill: "#9EE7FF", class: "drag", id: "cbPaddle" }));
+  g.appendChild(svgEl("rect", { x: CB.bx, y: CB.by, width: 4, height: 4, fill: "#F3D08A", class: "drag", id: "cbBall" }));
+  ["bx", "by", "px"].forEach(k => { $(`#c${k}`).value = CB[k]; $(`#c${k}V`).textContent = CB[k]; });
+  const c1 = CB.by + 4 >= PADDLE_Y, c2 = CB.px - 4 < CB.bx && CB.bx < CB.px + 26, c3 = CB.by > H;
+  $("#catchExpr").innerHTML =
+    `<div class="expr ${c1 ? "t" : "f"}">by + BALL_SIZE &gt;= PADDLE_Y → ${CB.by} + 4 &gt;= 60 → <b>${c1 ? "真" : "假"}</b></div>`
+    + `<div class="expr ${c2 ? "t" : "f"}">px - BALL_SIZE &lt; bx &lt; px + PADDLE_W → ${CB.px} - 4 &lt; ${CB.bx} &lt; ${CB.px} + 26 → <b>${c2 ? "真" : "假"}</b></div>`
+    + `<div class="expr ${c3 ? "t" : "f"}">by &gt; H → ${CB.by} &gt; 64 → <b>${c3 ? "真" : "假"}</b></div>`;
+  let r;
+  if (!c1) r = `<p>球還沒到板子那一行，第一個問題就是「假」：這一圈不用判斷，繼續掉。</p>`;
+  else if (c2) r = `<p><span class="yes">接到！</span>加 1 分、嗶一聲（1568），序列埠印 <code>接到！分數 N</code>，換一顆新球。</p>`;
+  else if (c3) r = `<p><span class="no">漏掉了</span>：扣一條命、低低嗶一聲（196），序列埠印 <code>漏掉了，剩 N 條命</code>。</p>`;
+  else r = `<p>到了板子那一行但沒對上：<b>還沒扣命</b>，要等球掉出螢幕（by &gt; 64）才算漏。這中間把板子拖過去，照樣算接到。</p>`;
+  $("#catchPanel").innerHTML = r;
+}
+["bx", "by", "px"].forEach(k => $(`#c${k}`).addEventListener("input", () => { CB[k] = Number($(`#c${k}`).value); drawCatch(); }));
+(function () {
+  const svg = $("#catchSvg"); let drag = null;
+  svg.addEventListener("pointerdown", e => {
+    const p = svgPoint(svg, e);
+    if (Math.abs(p.x - (CB.bx + 2)) < 8 && Math.abs(p.y - (CB.by + 2)) < 8) drag = { w: "ball", dx: p.x - CB.bx, dy: p.y - CB.by };
+    else if (p.y > 52 && p.x > CB.px - 6 && p.x < CB.px + 32) drag = { w: "pad", dx: p.x - CB.px };
+    if (drag) { try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!drag) return; const p = svgPoint(svg, e);
+    if (drag.w === "ball") { CB.bx = Math.round(clamp(p.x - drag.dx, 0, 124)); CB.by = Math.round(clamp(p.y - drag.dy, 10, 70)); }
+    else CB.px = Math.round(clamp(p.x - drag.dx, 0, 102));
+    drawCatch();
+  });
+  const stop = () => { drag = null; };
+  svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+})();
+
+/* ================= §11 三種輸入誰說了算 ================= */
+const WH = { px: 51, ref: 2047, on: false, a: false, b: false };
+function whoTick() {
+  const dt = 0.04, thr = Number($("#wThr").value);
+  const jit = $("#wJit").checked ? Math.round((Math.random() * 2 - 1) * 60) : 0;
+  const k = clamp(knobRead(Number($("#wKnob").value)) + jit, 0, 4095);
+  const goL = WH.b, goR = WH.a; let why;
+  if (goL || goR) {
+    WH.on = false; WH.ref = k;
+    if (goL) WH.px -= 90 * dt;
+    if (goR) WH.px += 90 * dt;
+    why = `按鍵在動（${goL && goR ? "左右一起，抵消" : goL ? "B 往左" : "A 往右"}）→ <b>旋鈕讓位</b>，knob_ref 一直更新成 ${k}`;
+  } else if (Math.abs(k - WH.ref) > thr) { WH.on = true; why = `旋鈕跟 knob_ref 差 ${Math.abs(k - WH.ref)}，超過 ${thr} → <b>旋鈕接管</b>`; }
+  else why = WH.on ? `旋鈕在控制，跟著讀數走` : `旋鈕只差 ${Math.abs(k - WH.ref)}，沒超過 ${thr} → <b>不理它</b>，板子不動`;
+  if (WH.on) { WH.px = knobToX(k, 26); WH.ref = k; }
+  WH.px = clamp(WH.px, 0, 102);
+  $("#wKnobV").textContent = knobRead(Number($("#wKnob").value)); $("#wThrV").textContent = thr;
+  const g = $("#whoG"); g.innerHTML = "";
+  g.appendChild(svgEl("rect", { x: Math.floor(WH.px), y: 14, width: 26, height: 3, fill: "#9EE7FF" }));
+  g.appendChild(svgEl("text", { x: 2, y: 8, "font-size": 6.5 }, WH.on ? "旋鈕在控制" : (goL || goR) ? "按鍵在控制" : "沒人控制"));
+  $("#whoPanel").innerHTML = `<p>${why}</p><p class="small mono">k = ${k}　knob_ref = ${WH.ref}　knob_on = ${WH.on ? "True" : "False"}　px = ${Math.round(WH.px)}</p>`;
+}
+setInterval(whoTick, 40);
+$$("#s11 [data-whold]").forEach(b => { const k = b.getAttribute("data-whold"); holdable(b, () => { WH[k] = true; }, () => { WH[k] = false; }); });
+
+/* ================= §12 序列埠 ================= */
+function stateObj() {
+  return { knob: Number($("#sKnob").value), light: Number($("#sLight").value), a: $("#sA").checked ? 1 : 0, b: $("#sB").checked ? 1 : 0, key: $("#sKey").value };
+}
+function updLine() {
+  $("#sKnobV").textContent = $("#sKnob").value; $("#sLightV").textContent = $("#sLight").value;
+  $("#jsonLine").textContent = JSON.stringify(stateObj()); // 欄位順序照 §〇 D 的例子
+  baudCalc();
+}
+["#sKnob", "#sLight", "#sA", "#sB", "#sKey"].forEach(s => $(s).addEventListener("input", updLine));
+$("#sKey").addEventListener("change", updLine);
+const term = $("#term");
+function termAdd(html) {
+  if (term.childNodes.length === 1 && term.firstChild.className === "skip") term.innerHTML = "";
+  const d = document.createElement("div"); d.innerHTML = html; term.appendChild(d);
+  while (term.childNodes.length > 40) term.removeChild(term.firstChild);
+  term.scrollTop = term.scrollHeight;
+}
+function parseShow(line, isRaw) {
+  if (isRaw) { termAdd(`<span class="skip">${esc(line)}　← 不是 JSON，網頁跳過</span>`); return; }
+  try { const o = JSON.parse(line); termAdd(`<span class="ok">${esc(line)}</span>　→ 旋鈕 ${o.knob}、A ${o.a ? "按著" : "沒按"}、B ${o.b ? "按著" : "沒按"}、遙控器 ${o.key ? o.key : "（沒有）"}`); }
+  catch (_) { termAdd(`<span class="skip">${esc(line)}　← 不是 JSON，網頁跳過</span>`); }
+}
+let streamTimer = null;
+$("#streamBtn").addEventListener("click", () => {
+  const b = $("#streamBtn");
+  if (streamTimer) { clearInterval(streamTimer); streamTimer = null; b.setAttribute("aria-pressed", "false"); b.textContent = "開始一直送"; return; }
+  b.setAttribute("aria-pressed", "true"); b.textContent = "停止";
+  parseShow(JSON.stringify(stateObj()));
+  streamTimer = setInterval(() => parseShow(JSON.stringify(stateObj())), 500);
+});
+$("#bootBtn").addEventListener("click", () => {
+  termAdd(`<span class="me">（網頁打開連接埠；板子可能重開一兩秒）</span>`);
+  parseShow("（板子開機時印的字，內容現場為準）", true);
+  parseShow("第 15 課：網頁遊戲。板子開始送資料（有變化時最快每 50 毫秒一行）", true);
+  setTimeout(() => parseShow(JSON.stringify(stateObj())), 700);
+});
+const TL = { t: 0, sentAt: -1000, lastVals: null, lines: [], timer: null, wall: 0 };
+function tlStep(now) {
+  const s = stateObj(), jit = $("#tlJit").checked;
+  const knob = s.knob + (jit ? Math.round((Math.random() * 2 - 1) * 8) : 0), light = s.light + (jit ? Math.round((Math.random() * 2 - 1) * 8) : 0);
+  const lv = TL.lastVals;
+  const changed = lv === null || Math.abs(knob - lv[0]) > 16 || Math.abs(light - lv[1]) > 16 || s.a !== lv[2] || s.b !== lv[3] || s.key !== lv[4];
+  const wait = changed ? 50 : 200;
+  if (now - TL.sentAt >= wait) {
+    TL.sentAt = now; TL.lines.push([now, changed]);
+    if (changed) TL.lastVals = [knob, light, s.a, s.b, s.key];
+  }
+}
+function tlDraw() {
+  const g = $("#tlG"); g.innerHTML = "";
+  const now = TL.t, L = 20, R = 600, sx = t => L + ((t - (now - 3000)) / 3000) * (R - L);
+  g.appendChild(svgEl("line", { x1: L, y1: 80, x2: R, y2: 80, class: "axis" }));
+  for (let s = 0; s <= 3; s++) g.appendChild(svgEl("text", { x: L + s * (R - L) / 3, y: 100, "text-anchor": s === 0 ? "start" : s === 3 ? "end" : "middle", "font-size": 13, class: "mono soft" }, s === 3 ? "現在" : `${3 - s} 秒前`));
+  TL.lines = TL.lines.filter(([t]) => t > now - 3000);
+  TL.lines.forEach(([t, c]) => g.appendChild(svgEl("rect", { x: sx(t) - 1.5, y: c ? 20 : 50, width: 3, height: c ? 60 : 30, fill: c ? "var(--usb)" : "var(--mist)" })));
+  g.appendChild(svgEl("text", { x: L, y: 14, "font-size": 13, class: "soft" }, "高的藍線＝有變、快送；矮的灰線＝沒變、0.2 秒一行"));
+  const last1 = TL.lines.filter(([t]) => t > now - 1000), nc = last1.filter(([, c]) => c).length;
+  $("#tlPanel").innerHTML = `<p>最近 1 秒送了 <b>${last1.length}</b> 行：有變 ${nc} 行、沒變 ${last1.length - nc} 行。${last1.length >= 12 ? "你正在動東西，所以送得很密（最快每 50 毫秒）。" : last1.length <= 6 ? "現在沒在動，大約每 0.2 秒一行。" : ""}</p>`;
+}
+$("#tlBtn").addEventListener("click", () => {
+  const b = $("#tlBtn");
+  if (TL.timer) { clearInterval(TL.timer); TL.timer = null; b.setAttribute("aria-pressed", "false"); b.textContent = "開始畫時間軸"; return; }
+  b.setAttribute("aria-pressed", "true"); b.textContent = "停下來";
+  TL.wall = performance.now(); TL.t = 0; TL.lines = []; TL.lastVals = null; TL.sentAt = -1000;
+  TL.timer = setInterval(() => {
+    const target = performance.now() - TL.wall;
+    while (TL.t < target) { TL.t += 5; tlStep(TL.t); }
+    tlDraw();
+  }, 50);
+});
+function baudCalc() {
+  const rate = Number($("#baudSel").value), len = $("#jsonLine").textContent.length + 1, ms = len * 10 / rate * 1000;
+  $("#baudOut").textContent = `現在這一行 ${len} 個字（含換行）→ 約 ${ms.toFixed(1)} 毫秒傳完${rate === 9600 ? "：一秒還送不到 50 毫秒一行那麼多" : ""}（一般常識的估算）`;
+}
+$("#baudSel").addEventListener("change", baudCalc);
+
+/* ================= §13 指令來回（照 d15 的 run_command） ================= */
+const LEDS = { red: "#lR", yellow: "#lY", green: "#lG", blue: "#lG" };
+const LEDCLS = { red: "r", yellow: "y", green: "g", blue: "g" };
+const isInt = s => /^[+-]?\d+$/.test(s);
+function cterm(text, cls) {
+  const box = $("#cmdTerm"); if (box.childNodes.length === 1 && box.firstChild.className === "skip") box.innerHTML = "";
+  const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = text; box.appendChild(d);
+  while (box.childNodes.length > 24) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function runCmd(line) {
+  line = String(line).slice(0, 60);
+  const words = line.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  const cmd = words[0]; let reply, what;
+  if (LEDS[cmd] && words.length > 1) {
+    const on = words[1] === "on";
+    $(LEDS[cmd]).className = on ? LEDCLS[cmd] : "";
+    reply = "OK " + cmd + " " + words[1];
+    what = `${{ red: "紅", yellow: "黃", green: "綠", blue: "綠" }[cmd]}燈${on ? "亮" : "關"}。` + (on || words[1] === "off" ? "" : `（注意：不是 on 的都當成關，所以「${words[1]}」也會回 OK）`);
+  } else if (cmd === "rgb" && words.length === 4) {
+    if (!words.slice(1).every(isInt)) { reply = "? （錯誤說明，內容現場為準）"; what = "數字打錯了：程式不會停掉，回一行 ? 開頭的錯誤說明。"; }
+    else {
+      const v = words.slice(1).map(s => clamp(parseInt(s, 10), 0, 255));
+      $("#lRGB").style.background = `rgb(${v[0]},${v[1]},${v[2]})`; $("#lRGB").style.borderColor = "var(--ink-soft)";
+      reply = "OK rgb"; what = `彩色燈變成 R ${v[0]}、G ${v[1]}、B ${v[2]}（超過 255 的會被夾成 255）。`;
+    }
+  } else if (cmd === "beep") {
+    const z = $("#lBz"); z.classList.add("beep"); setTimeout(() => z.classList.remove("beep"), 400);
+    reply = "OK beep"; what = "蜂鳴器嗶一聲（880、150 毫秒）。";
+  } else if (cmd === "off") {
+    ["#lR", "#lY", "#lG"].forEach(s => { $(s).className = ""; });
+    $("#lRGB").style.background = ""; $("#lRGB").style.borderColor = "";
+    reply = "OK all off"; what = "三顆燈和彩色燈全部關掉。";
+  } else {
+    reply = "? try: red on / green on / rgb 255 0 0 / beep / off"; what = "板子看不懂這一行，回一行提示，告訴你可以打什麼。";
+  }
+  cterm("> " + line.trim(), "me"); cterm(reply, "bd");
+  $("#cmdPanel").innerHTML = `<p>網頁送出 <code>${esc(line.trim())}</code>（後面加一個換行）→ 板子回 <code>${esc(reply)}</code></p><p>板子做的事（模擬）：<b>${esc(what)}</b></p>`;
+}
+$$("#s13 [data-cmd]").forEach(b => b.addEventListener("click", () => runCmd(b.getAttribute("data-cmd"))));
+$("#rgbSend").addEventListener("click", () => runCmd(`rgb ${$("#cR").value} ${$("#cG").value} ${$("#cB").value}`));
+$("#cmdInSend").addEventListener("click", () => { runCmd($("#cmdIn").value); });
+$("#cmdIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runCmd($("#cmdIn").value); } });
+
+/* ================= §14 網頁怎麼讀（照 game.html 的 handleLine） ================= */
+function parseLines() {
+  const lines = $("#parseIn").value.split("\n"), out = $("#parseOut"); out.innerHTML = "";
+  let ok = 0, sk = 0;
+  lines.forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    let why = null, s = null;
+    if (!line.startsWith("{")) why = "開頭不是 {：跳過（放進紀錄框）";
+    else {
+      try { s = JSON.parse(line); } catch (e) { why = "開頭是 {，但拆不開（多半是傳到一半）：跳過"; }
+      if (!why && (typeof s !== "object" || s === null || typeof s.knob !== "number")) why = "拆得開，但裡面沒有數字的 knob：跳過";
+    }
+    const li = document.createElement("li");
+    if (why) { li.className = "skip"; li.textContent = line; const sp = document.createElement("span"); sp.textContent = why; li.appendChild(sp); sk++; }
+    else {
+      li.className = "ok"; li.textContent = line; const sp = document.createElement("span");
+      sp.textContent = `收下：旋鈕 ${s.knob | 0}、光 ${typeof s.light === "number" ? s.light | 0 : 0}、A ${s.a ? "按著" : "沒按"}、B ${s.b ? "按著" : "沒按"}、遙控器 ${typeof s.key === "string" && s.key ? s.key : "（沒有）"}`;
+      li.appendChild(sp); ok++;
+    }
+    out.appendChild(li);
+  });
+  $("#parseSum").textContent = `收下 ${ok} 行、跳過 ${sk} 行。`;
+}
+$("#parseBtn").addEventListener("click", parseLines);
+$("#parseIn").addEventListener("input", parseLines);
+
+/* ================= §15 Web Serial ================= */
+(function () {
+  const has = "serial" in navigator;
+  $("#wsNow").innerHTML = has
+    ? `<p>你現在這個瀏覽器<b>有</b> Web Serial。上課用的電腦能不能用，還是現場為準 ${TG("§〇 F3")}。</p>`
+    : `<p>你現在這個瀏覽器<b>沒有</b> Web Serial（手機、Safari、Firefox 都沒有 ${TG("§〇 D")}）。第 15 課要用電腦版 Chrome 或 Edge 開。</p>`;
+})();
+$$("#s15 [data-ws]").forEach(b => b.addEventListener("click", () => {
+  const k = b.getAttribute("data-ws"); pressOnly("#s15 [data-ws]", b);
+  $$("#wsPanel [data-wsp]").forEach(d => d.classList.toggle("hidden", d.getAttribute("data-wsp") !== k));
+}));
+const BR = {
+  chrome: [true, "電腦版 Chrome：有。直接打開 <code>web/game.html</code>，按「連接板子」。11/23 晚 Mac 上的 Chrome 實測可以。"],
+  edge: [true, "電腦版 Edge：有。用法跟 Chrome 一樣。"],
+  safari: [false, "Safari：沒有。Mac 上請改用 Chrome 或 Edge 開同一個檔。"],
+  firefox: [false, "Firefox：沒有。請改用 Chrome 或 Edge。"],
+  phone: [false, "手機上的瀏覽器：沒有，連手機版 Chrome 也沒有。想用手機控制板子，走上週的 WiFi 或藍牙。"],
+};
+$$("#s15 [data-br]").forEach(b => b.addEventListener("click", () => {
+  pressOnly("#s15 [data-br]", b);
+  const r = BR[b.getAttribute("data-br")];
+  $("#brPanel").innerHTML = `<p><b>${r[0] ? "可以" : "不行"}</b>　${r[1]} ${TG("§〇 D")}</p>`;
+}));
+$("#connBtn").addEventListener("click", () => { $("#portDlg").classList.remove("hidden"); $("#connState").textContent = "瀏覽器跳出清單，等你選……"; const f = $("#portList .btn"); if (f) f.focus(); });
+$("#portCancel").addEventListener("click", () => { $("#portDlg").classList.add("hidden"); $("#connState").textContent = "你按了取消：網頁沒有連上任何東西（網頁會寫「沒有選連接埠。」）。要玩就再按一次「連接板子」。"; $("#connBtn").focus(); });
+$$("#portList [data-port]").forEach(b => b.addEventListener("click", () => {
+  $("#portDlg").classList.add("hidden");
+  $("#connState").textContent = b.getAttribute("data-port") === "board"
+    ? "連上了（模擬）。網頁開始收到一行一行的 JSON；板子可能先重開一兩秒。"
+    : "選錯裝置：連上了，但收不到板子的 JSON。網頁會寫「已連線，但 3 秒沒收到資料：板子上跑的是第 15 課嗎？…」。按中斷連線，再選一次。";
+  $("#connBtn").focus();
+}));
+
+/* ================= §16 連接埠 ================= */
+const ROLE = { mon: "序列埠監看", up: "上傳程式", web: "網頁" };
+const FIX = { mon: "關掉 VS Code 的序列埠監看", up: "等上傳跑完", web: "在網頁按「中斷連線」或關掉 game.html 那個分頁" };
+let owner = null, upTimer = null;
+function renderPort() {
+  $$("#s16 [data-role]").forEach(b => { b.setAttribute("aria-pressed", b.getAttribute("data-role") === owner ? "true" : "false"); b.classList.remove("fail"); });
+  $("#portDot").classList.toggle("busy", !!owner);
+  $("#portTxt").textContent = owner ? `連接埠：被「${ROLE[owner]}」佔住` : "連接埠：空著";
+}
+function release() { owner = null; clearTimeout(upTimer); renderPort(); }
+$$("#s16 [data-role]").forEach(b => b.addEventListener("click", () => {
+  const r = b.getAttribute("data-role"), p = $("#portPanel");
+  if (!owner) {
+    owner = r; renderPort();
+    if (r === "up") {
+      p.innerHTML = `<p>開始上傳……（模擬 3 秒）上傳時它佔著連接埠。</p>`;
+      upTimer = setTimeout(() => { if (owner === "up") { release(); $("#portPanel").innerHTML = `<p>上傳完成，連接埠放開了。</p>`; } }, 3000);
+    } else p.innerHTML = `<p>「${ROLE[r]}」佔住了連接埠。再點另一個角色看看。（再點一次同一個＝關掉它。）</p>`;
+    return;
+  }
+  if (owner === r) { const was = owner; release(); p.innerHTML = `<p>關掉「${ROLE[was]}」，連接埠空出來了。</p>`; return; }
+  renderPort(); b.classList.add("fail");
+  let why = "";
+  if (owner === "mon" && r === "web") why = `VS Code 的「ESP32: Serial monitor」開著時，網頁連不上同一個連接埠 ${TG("§〇 D")}。網頁會寫「打不開連接埠：可能 VS Code 的 Serial monitor 還開著…」。`;
+  else if (owner === "web" && r === "up") why = `網頁連著時，上傳會失敗。11/23 晚實際看到 <code>failed to access …（it may be in use by another program）</code> ${TG("§〇 G·一次只能一個程式用連接埠")}。`;
+  else if (owner === "web" && r === "mon") why = `網頁連著時，監看也打不開——一次只能一個程式用 ${TG("§〇 D")}。`;
+  else if (owner === "mon" && r === "up") why = `監看開著時上傳也會卡住——一次只能一個程式用 ${TG("§〇 D")}。`;
+  else why = `正在上傳，別的程式先等等——一次只能一個程式用 ${TG("§〇 D")}。`;
+  p.innerHTML = `<h4>「${ROLE[r]}」失敗</h4><p>${why}</p><p><b>怎麼辦：</b>先${FIX[owner]}，再試一次「${ROLE[r]}」。</p>`;
+}));
+$("#portFree").addEventListener("click", () => { release(); $("#portPanel").innerHTML = "<p>全部放開了。</p>"; });
+
+/* ================= §17 用 AI 改程式 ================= */
+const WHY = {
+  backup: ["先備份", "改壞了可以叫 Codex「用 maker-backup/ 裡的備份還原」。AGENTS.md 也要求它改之前先複製。"],
+  what: ["說清楚要什麼結果", "「難一點」有一百種改法（球變小、板子變窄、加障礙……）。說「一開始快一點、每 5 顆再加快」，Codex 只會做這件事，你也知道上傳後要看什麼。"],
+  where: ["指出從哪裡改", "程式最上面就有 BALL_SPEED（§8）。指給它看，它比較不會跑去改一大堆別的地方。"],
+  keep: ["講好什麼不要動", "控制方式、腳位都是驗過能動的。講明不要動，改壞的範圍就小。"],
+  irshow: ["把容易踩的坑先講", "AI 改畫面時很容易順手寫成 oled.show()，遙控器就常常收壞（§5）。先講好照舊用 ir.show(oled)。"],
+  report: ["要它回報改了哪幾行", "你才能點過去自己看一眼，確定它真的只改了那裡。"],
+  upload: ["上傳你自己按", "Codex 碰不到你的板子；上傳、看結果是你的事。看到遊戲真的變了才算完成。"],
+};
+const CHECKS = [
+  ["backup", t => /maker-backup|備份/.test(t)],
+  ["what", t => /\d|快一點|慢一點|變窄|變寬|閃|一半|顆/.test(t) && t.length >= 15],
+  ["where", t => /\.py|\.html|最上面|數字/.test(t)],
+  ["keep", t => /不要動|不要改|其他都不要|其他規則不變|只改/.test(t)],
+  ["report", t => /哪幾行|哪個檔/.test(t)],
+  ["upload", t => /不要自己上傳/.test(t)],
+];
+function checkList(sel, text) {
+  $(sel).innerHTML = CHECKS.map(([k, f]) => `<li class="${f(text) ? "ok" : ""}">${esc(WHY[k][0])}</li>`).join("");
+  return CHECKS.filter(([, f]) => f(text)).length;
+}
+const CARD_TEXT = $("#s17 pre[data-from]").textContent;
+checkList("#vagueChecks", "幫我把遊戲改難一點");
+checkList("#cardChecks", CARD_TEXT);
+$$("#s17 mark.hl").forEach(m => keyAct(m, () => {
+  $$("#s17 mark.hl").forEach(x => x.classList.toggle("sel", x === m));
+  const w = WHY[m.getAttribute("data-why")];
+  $("#whyPanel").innerHTML = `<h4>${esc(w[0])}</h4><p>${esc(w[1])}</p><p class="small">左邊那句「幫我把遊戲改難一點」，這一點沒寫到。</p>`;
+}));
+function myCheck() {
+  const n = checkList("#myChecks", $("#myPrompt").value);
+  $("#myChecks").insertAdjacentHTML("beforeend", `<li class="${n >= 5 ? "ok" : ""}">找到 ${n}／6 點${n >= 5 ? "：寫得很清楚了" : "：補上沒打勾的那幾點試試"}</li>`);
+}
+$("#myPrompt").addEventListener("input", myCheck);
+
+/* ================= §18 檔案百科 ================= */
+const FILES = [
+  { f: "esp32/demos/d13_ir_remote.py", where: "電腦的 maker-esp32 資料夾", who: "你（請 Codex 改）", up: "要：上傳第 13 課", cat: "upload", more: `第 13 課遙控器學習機：顯示號碼、記五個鍵、用遙控器換燈色 ${TG("§〇 C·第 13 課")}。` },
+  { f: "esp32/demos/d14_oled_game.py", where: "電腦的 maker-esp32 資料夾", who: "你（改造卡 1–5）", up: "要：再上傳一次第 14 課", cat: "upload", more: `第 14 課接球遊戲。程式最上面那幾個數字（§8）最好改 ${TG("§〇 C·第 14 課")}。` },
+  { f: "esp32/demos/d15_web_serial.py", where: "電腦的 maker-esp32 資料夾", who: "一般不用改", up: "改了要上傳第 15 課", cat: "upload", more: `板子那一頭：送狀態、收指令（§12、§13）。改網頁的改造卡都不用動它。一行一筆的欄位名稱不要改（AGENTS.md）。` },
+  { f: "web/game.html", where: "電腦的 maker-esp32 資料夾", who: "你（改造卡 6–9）", up: "不用上傳：重新整理網頁、再按一次「連接板子」", cat: "noupload", more: `網頁遊戲。分三段：「連線這一段」不要請 AI 改；「遊戲事件」和「畫面與遊戲」可以改（§15、§17）。` },
+  { f: "esp32/lib/irkeys.py", where: "電腦的資料夾（上傳後也在板子上）", who: "不要動", up: "一般不改；真的改了要上傳，現場為準", cat: "hands", more: `認遙控器的程式庫（§2–§5）。AGENTS.md：遙控器一律用它，不要自己手刻訊號時序。` },
+  { f: "esp32/lib/ezkit.py", where: "電腦的資料夾（上傳後也在板子上）", who: "不要動", up: "一般不改", cat: "hands", more: `所有零件的腳位和名字（§7）。AGENTS.md：不要改腳位，也不要對同一隻腳再建一次 Pin。` },
+  { f: "esp32/lib/zhfont.py", where: "電腦的資料夾（上傳後也在板子上）", who: "照 AGENTS.md 的方法加字", up: "加了字要上傳", cat: "upload", more: `OLED 的中文字型：沒有的字會變成小方塊。要加字，請 Codex 照 AGENTS.md 的方法（把字加進 <code>tools/gen_font.py</code>、跑「ESP32: Generate font」）${TG("§〇 A·OLED")}。` },
+  { f: "ir_keys.json", where: "<b>板子上</b>（不在電腦資料夾）", who: "第 13 課記鍵時自己產生", up: "不用：上傳別的課不會刪它", cat: "hands", more: `記好的五個鍵（§6）。11/23 晚上傳第 14 課後序列埠印「讀到記好的遙控器鍵」${TG("§〇 G·第 14 課")}。不要刪它（AGENTS.md）；換遙控器就再記一次。` },
+  { f: "main.py", where: "<b>板子上</b>", who: "上傳工具自己寫", up: "—", cat: "hands", more: `你用「ESP32: Upload lesson (pick one)」上傳哪一課，板子就把那一課存成 <code>main.py</code>，開機自動跑（AGENTS.md）。` },
+  { f: "AGENTS.md", where: "電腦的資料夾最上層", who: "老師（Codex 每次會讀）", up: "不用", cat: "hands", more: `寫給 Codex 的規則（§17）。` },
+  { f: "maker-backup/", where: "電腦的資料夾", who: "Codex 改之前複製進去", up: "不用", cat: "noupload", more: `備份。改壞了請 Codex「用 maker-backup/ 裡的備份把檔案還原，並確認兩個檔案內容一樣」。AGENTS.md 也要求備份裡不留密碼。` },
+];
+let fileFilter = "all", fileOpen = null;
+function renderFiles() {
+  const body = $("#fileBody"); body.innerHTML = "";
+  FILES.forEach((x, i) => {
+    if (fileFilter !== "all" && x.cat !== fileFilter) return;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><button type="button" class="fx" aria-expanded="${fileOpen === i}" data-fi="${i}">${esc(x.f)}</button></td><td>${x.where}</td><td>${esc(x.who)}</td><td>${esc(x.up)}</td>`;
+    body.appendChild(tr);
+    if (fileOpen === i) { const d = document.createElement("tr"); d.className = "detail"; d.innerHTML = `<td colspan="4">${x.more}</td>`; body.appendChild(d); }
+  });
+  $$("#fileBody [data-fi]").forEach(b => b.addEventListener("click", () => { const i = Number(b.getAttribute("data-fi")); fileOpen = fileOpen === i ? null : i; renderFiles(); const nb = $(`#fileBody [data-fi="${i}"]`); if (nb) nb.focus(); }));
+}
+$$("#s18 [data-ff]").forEach(b => b.addEventListener("click", () => { fileFilter = b.getAttribute("data-ff"); pressOnly("#s18 [data-ff]", b); renderFiles(); }));
+
+/* ================= §19 卡住了 ================= */
+const TREE = {
+  start: { q: "你遇到的是哪一種？", o: [["遙控器按了，板子沒反應", "ir1"], ["同一個鍵，號碼每次不一樣", "code1"], ["網頁找不到連接埠，或連不上", "web1"], ["上傳失敗", "up1"], ["OLED 的中文變成小方塊", "font"], ["Codex 說改好了，可是沒變", "ai1"]] },
+  ir1: { q: "OLED 上現在是第幾課的畫面？", o: [["第 13 課（寫著「紅外線遙控」）", "ir2"], ["第 14 或 15 課", "ir5"], ["不是這三課", "ir_up"]] },
+  ir_up: { a: "板子上跑的不是今天的課：用「ESP32: Upload lesson (pick one)」上傳 <code>d13_ir_remote</code>，再按一次遙控器。" },
+  ir2: { q: "用手機相機對著遙控器前端按鍵，螢幕上看得到一閃一閃的亮光嗎？", o: [["看得到", "ir3"], ["看不到", "ir_bat"]] },
+  ir_bat: { a: "多半是遙控器沒電：電池那裡的透明塑膠片有沒有抽掉、電池有沒有裝反。有些手機相機看不到這種光，換前鏡頭或換一支手機再確認一次。" },
+  ir3: { q: "是「完全沒反應」，還是「偶爾按一下沒反應」？", o: [["完全沒反應", "ir_aim"], ["偶爾一下沒反應", "ir_again"]] },
+  ir_aim: { a: "遙控器前端對準板子上的紅外線接收頭，距離近一點、中間不要擋住。還是不行，舉手請老師看——套件那支遙控器還沒在實板按過，可能是排法不一樣（§3）。" },
+  ir_again: { a: "正常：板子在畫畫面或印字時剛好收到，那一串收壞了，程式寧可不給號碼（§5）。<b>再按一次</b>就好。" },
+  ir5: { q: "按板子的 A、B 或轉旋鈕，遊戲會動嗎？", o: [["會動，只有遙控器不會", "ir_learn"], ["都不會動", "ir_run"]] },
+  ir_learn: { a: "還沒記鍵（板子上沒有 <code>ir_keys.json</code>）。序列埠會印「沒有 ir_keys.json…」。回第 13 課長按 A 一秒記五個鍵，再上傳第 14／15 課。" },
+  ir_run: { a: "先看 OLED 是不是在「開始畫面」：第 14 課要先按 A、B 或確定鍵開始。第 15 課要在網頁上玩（板子的 OLED 只顯示狀態）。" },
+  code1: { q: "你是按一下就放開，還是按很久？", o: [["按很久、或按得很用力", "code_short"], ["按一下就放開，還是會變", "code_aim"]] },
+  code_short: { a: "按短一點，按一下就放開。號碼穩定之後，回第 13 課再記一次鍵。" },
+  code_aim: { a: "對準一點、近一點再試。11/23 晚那支遙控器同一個鍵按 5 次號碼都一樣；套件那支還沒按過，如果一直變，舉手請老師看（§3）。" },
+  web1: { q: "你用的是哪個瀏覽器？", o: [["電腦版 Chrome 或 Edge", "web2"], ["Safari、Firefox 或手機", "web_br"]] },
+  web_br: { a: "只有電腦版 Chrome、Edge 有 Web Serial：改用它們打開同一個 <code>web/game.html</code>（§15）。" },
+  web2: { q: "按「連接板子」之後，跳出來的清單裡有板子嗎？", o: [["清單是空的", "web_usb"], ["有，選了之後顯示「打不開連接埠」", "web_mon"], ["連上了，但寫「3 秒沒收到資料」", "web_up"]] },
+  web_usb: { a: "USB 線：換一條、換一個 USB 孔（有些線只能充電，不能傳資料）。D301 的電腦能不能用 Web Serial 還沒驗，現場為準。" },
+  web_mon: { a: "VS Code 的序列埠監看還開著，或另一個分頁已經連著：先關掉，再按一次「連接板子」（§16）。" },
+  web_up: { a: "板子上跑的不是第 15 課：上傳 <code>d15_web_serial</code>，或按一下板子的 EN 重開看看。" },
+  up1: { q: "網頁現在還連著板子嗎？", o: [["還連著／不確定", "up_web"], ["沒有連", "up_mon"]] },
+  up_web: { a: "先在網頁按「中斷連線」，或直接關掉那個分頁，再上傳。網頁連著時上傳工具會回 <code>failed to access …（it may be in use by another program）</code>（§16）。" },
+  up_mon: { q: "VS Code 的序列埠監看開著嗎？", o: [["開著", "up_close"], ["沒開", "up_en"]] },
+  up_close: { a: "關掉序列埠監看，再上傳。一次只能一個程式用連接埠。" },
+  up_en: { a: "按一下板子上的 EN（重開）鍵，再上傳一次。" },
+  font: { a: "OLED 只認得字型檔裡有的中文字（英文和數字不受影響）。請 Codex：「我要在 OLED 顯示＿＿這幾個字，請照 AGENTS.md 的方法把字加進字型，或幫我換一個字型裡已經有的說法。」" },
+  ai1: { q: "你改的是哪一個？", o: [["板子的程式（第 13、14 課）", "ai_up"], ["網頁（第 15 課的 game.html）", "ai_web"]] },
+  ai_up: { a: "要再上傳一次：看終端機最後是不是上傳完成、上傳的課對不對（§18）。" },
+  ai_web: { a: "網頁不用上傳，但要重新整理網頁、再按一次「連接板子」（§18）。" },
+};
+let treePath = ["start"];
+function renderTree() {
+  const id = treePath[treePath.length - 1], n = TREE[id], box = $("#tree");
+  const crumbs = treePath.slice(1).map((p, i) => { const prev = TREE[treePath[i]]; const o = prev.o.find(x => x[1] === p); return o ? o[0] : ""; });
+  let h = crumbs.length ? `<p class="path">你選了：${crumbs.map(esc).join(" → ")}</p>` : "";
+  if (n.a) h += `<div class="act"><b>這樣做：</b>${n.a}</div>`;
+  else h += `<p class="q">${esc(n.q)}</p><div class="opts">${n.o.map(([t, to]) => `<button type="button" class="btn" data-to="${to}">${esc(t)}</button>`).join("")}</div>`;
+  h += `<div class="ctrl">${treePath.length > 1 ? `<button type="button" class="btn" id="treeBack">上一步</button><button type="button" class="btn" id="treeRestart">從頭來</button>` : ""}</div>`;
+  box.innerHTML = h;
+  $$("#tree [data-to]").forEach(b => b.addEventListener("click", () => { treePath.push(b.getAttribute("data-to")); renderTree(); const f = $("#tree .btn"); if (f) f.focus(); }));
+  if ($("#treeBack")) $("#treeBack").addEventListener("click", () => { treePath.pop(); renderTree(); });
+  if ($("#treeRestart")) $("#treeRestart").addEventListener("click", () => { treePath = ["start"]; renderTree(); });
+}
+
+/* ================= §20 期末四條路 ================= */
+function pick() {
+  const net = $("#nNet").checked, ph = $("#nPhone").checked, noph = $("#nNoPhone").checked, scr = $("#nScreen").checked;
+  const out = [];
+  if (net) out.push("要上網抓資料或送通知 → <b>WiFi</b>（第 12 課那條）。");
+  if (ph && !net) out.push("要用手機 → <b>WiFi</b>（第 10 課，手機連板子）或<b>藍牙</b>（第 11 課）。");
+  if (noph) out.push("不想用手機 → <b>紅外線遙控器</b>（第 13、14 課）。");
+  if (scr) out.push("要電腦大螢幕 → <b>USB 網頁</b>（第 15 課），記得只有電腦版 Chrome、Edge。");
+  if (ph && noph) out.push("「要用手機」跟「不想用手機」打架了：先想清楚使用的人手上會拿什麼。");
+  if (ph && scr) out.push("手機沒有 Web Serial：要手機又要網頁，可以考慮上週的 WiFi 網頁。");
+  if (!out.length) out.push("勾一勾，這裡會給建議。");
+  $("#pickPanel").innerHTML = out.map(t => `<p>${t}</p>`).join("");
+}
+["#nNet", "#nPhone", "#nNoPhone", "#nScreen"].forEach(s => $(s).addEventListener("change", pick));
+
+/* ================= §21 名詞 ================= */
+function filterTerms() {
+  const en = $("#termEn").getAttribute("aria-pressed") === "true", q = $("#termQ").value.trim().toLowerCase();
+  let n = 0;
+  $$("#termTable tbody tr").forEach(tr => { const show = (!en || tr.getAttribute("data-en") === "1") && (!q || tr.textContent.toLowerCase().includes(q)); tr.hidden = !show; if (show) n++; });
+  $("#termN").textContent = `${n} 個`; $("#termNone").hidden = n > 0;
+}
+$("#termEn").addEventListener("click", () => { const b = $("#termEn"); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); filterTerms(); });
+$("#termQ").addEventListener("input", filterTerms);
+
+/* ================= §22 想一想 ================= */
+const qqCount = () => { $("#qqN").textContent = `已經點開 ${$$("details.qq").filter(d => d.open).length} 題`; };
+$$("details.qq").forEach(d => d.addEventListener("toggle", qqCount));
+$("#qqOpen").addEventListener("click", () => { $$("details.qq").forEach(d => { d.open = true; }); qqCount(); });
+$("#qqClose").addEventListener("click", () => { $$("details.qq").forEach(d => { d.open = false; }); qqCount(); });
+
+/* ================= 開場 ================= */
+drawFlash("left");
+renderBits();
+drawFrames();
+drawHold();
+drawBusy();
+renderPad(); renderOrder(); renderKeysJson(); renderRgb();
+drawOled(); drawKnob(); drawLight(); drawRgb();
+resetGame();
+drawFps(); drawCatch(); whoTick();
+updLine();
+parseLines();
+myCheck();
+renderFiles();
+renderTree();
+filterTerms();
+</script>
+<script>addEventListener("keydown",function(e){if(parent!==window&&/^(Escape|PageDown|PageUp)$/.test(e.key)){e.preventDefault();parent.postMessage({deckKey:e.key},"*")}},true)</script>
+</body>
+</html>

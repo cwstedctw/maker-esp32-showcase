@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W13 網頁 IDE</title>
+<style>
+:root{--bg:#f4f7f6;--card:#ffffff;--ink:#132525;--mist:#5e7676;--line:#d3dedc;--teal:#0e7c7b;--teal2:#e3f2f0;--gold:#a8780f;--gold2:#fbf1d9;--bad:#b83226;--bad2:#fbe6e3;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#162120;--ink:#e6f2f2;--mist:#9fbdbc;--line:#2b3b3a;--teal:#5cc3b8;--teal2:#18312f;--gold:#e0b553;--gold2:#352b12;--bad:#ff8a7a;--bad2:#3a1d19}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif}
+header{padding:12px 16px 6px;max-width:1320px;margin:0 auto}
+h1{font-size:20px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--teal)}
+button.main{background:var(--teal);color:#fff;border-color:var(--teal)}
+button.warn{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text],input[type=password]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-width:100%}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px}
+#status{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--line)}
+#status.on{background:var(--teal2);color:var(--teal)}#status.err{background:var(--bad2);color:var(--bad)}#status.sim{background:var(--gold2);color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 16px 24px;max-width:1320px;margin:0 auto}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.hint{font-size:13px;color:var(--mist);margin:4px 0}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--teal2);border-color:var(--teal);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.chips button{font-size:13px;padding:3px 10px;border-radius:999px}
+#aiWords{white-space:pre-wrap;font-size:14px;background:var(--teal2);border-radius:8px;padding:8px;margin:6px 0;display:none}
+.editor{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);height:380px}
+#gutter{font:13px/1.5 var(--mono);color:var(--mist);text-align:right;padding:8px 6px;user-select:none;background:var(--bg);min-width:3em;white-space:pre;overflow:hidden;height:100%}
+#code{border:0;border-radius:0;font:13px/1.5 var(--mono);height:100%;resize:none;white-space:pre;overflow:auto;tab-size:4;outline:none}
+#lint{list-style:none;padding:0;margin:6px 0}
+#lint li{font-size:14px;padding:4px 8px;border-radius:6px;margin:3px 0;cursor:pointer}
+#lint li.red{background:var(--bad2);color:var(--bad)}#lint li.yellow{background:var(--gold2);color:var(--gold)}#lint li.ok{background:var(--teal2);color:var(--teal)}
+progress{width:100%;height:8px;display:none}
+#log{font:13px/1.45 var(--mono);white-space:pre-wrap;word-break:break-all;height:260px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;margin:0}
+#log .err{color:var(--bad)}#log .info{color:var(--teal)}#log .me{color:var(--gold)}#log .json{color:var(--mist)}
+.pn-title{margin:0 0 8px;font-size:17px}
+.pn-readings{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pn-meter{border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.pn-label{display:block;font-size:12px;color:var(--mist)}
+.pn-value{font-size:20px}
+.pn-bar{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.pn-fill{display:block;height:100%;width:0;background:var(--teal)}
+.pn-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pn-slider,.pn-color{display:flex;align-items:center;gap:10px;margin:6px 0}
+.pn-slider input{flex:1}
+.pn-extra{font-size:12px;color:var(--mist);min-height:1em;margin:4px 0}
+details summary{cursor:pointer;color:var(--mist);font-size:14px}
+#panelJson{font:12px/1.4 var(--mono);height:170px}
+#simCard{display:none;grid-column:1 / -1;position:sticky;top:0;z-index:9}
+.sim{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.leds{display:flex;gap:10px;align-items:center}
+.led{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);opacity:.25}
+.led.on{opacity:1;box-shadow:0 0 12px currentColor}
+#ledR{background:#e0453a;color:#e0453a}#ledY{background:#e8b400;color:#e8b400}#ledG{background:#23a26b;color:#23a26b}
+#rgb{width:46px;height:26px;border-radius:8px;border:2px solid var(--line);background:#000}
+#beep{font-weight:700;color:var(--gold);visibility:hidden}
+.sim label{display:flex;flex-direction:column;font-size:13px;color:var(--mist)}
+.kbd{font:12px var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.editor{height:300px}}
+@media (max-width:480px){header,main{padding-left:16px;padding-right:16px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>W13 網頁 IDE：跟 AI 說 → 寫進 ESP32 → 做控制網頁</h1>
+  <div class="bar">
+    <button id="btnConnect" class="main">連接板子</button>
+    <button id="btnSim">用模擬器</button>
+    <button id="btnDisconnect" disabled>中斷連線</button>
+    <span id="status">還沒連線</span>
+  </div>
+  <p class="hint" id="supportHint">電腦版 Chrome 或 Edge 才能連板子（手機、Safari、Firefox 不行）。VS Code 的序列埠監看要先關掉，一個連接埠一次只能給一個程式用。</p>
+</header>
+<main>
+  <section class="card" id="simCard">
+    <h2>模擬器：一塊假的板子</h2>
+    <p class="hint">⚠️ 模擬器<b>不會真的執行你的 Python</b>：它只會照規矩收檔、回讀，收到「一直跑的程式」就假裝成 W13 起始程式（每 0.2 秒送一行、照指令表亮燈）。真正的結果要接板子看。</p>
+    <div class="sim">
+      <div class="leds" aria-label="燈號"><span class="led" id="ledR" title="紅燈"></span><span class="led" id="ledY" title="黃燈"></span><span class="led" id="ledG" title="綠燈"></span><span id="rgb" title="彩色燈"></span><span id="beep">嗶！</span></div>
+      <label>旋鈕 <input type="range" id="simKnob" min="0" max="4095" value="2048"></label>
+      <label>光線 <input type="range" id="simLight" min="0" max="4095" value="1500"></label>
+      <label>溫度 <input type="range" id="simTemp" min="0" max="50" value="25"></label>
+      <button id="simA">按住 A</button><button id="simB">按住 B</button>
+    </div>
+  </section>
+  <section class="card" id="aiCard">
+    <h2><span class="no">1</span>跟 AI 說你要什麼</h2>
+    <div class="tabs" role="tablist">
+      <button id="tabKey" role="tab" aria-selected="true">用金鑰（老師給的）</button>
+      <button id="tabPaste" role="tab" aria-selected="false">貼上模式（備案）</button>
+    </div>
+    <label class="hint" for="request">用一兩句話說你要板子做什麼（要說清楚：看哪個零件、什麼時候、做什麼）：</label>
+    <textarea id="request" rows="3" placeholder="在這裡打你要板子做什麼（也可以點下面的例子）">光線低於 800 就自動開黃燈，網頁上多一個「夜燈模式」按鈕可以開關這個功能</textarea>
+    <div class="row chips" id="ideas"></div>
+    <details id="tryOne">
+      <summary>第一次用？先試這一題、自己對答案</summary>
+      <ol class="hint">
+        <li>到下面「程式」那格，選「範例二：W13 起始程式」→ 按「載入範例」。</li>
+        <li>上面點「按 A 鍵嗶一聲…」那顆（這格會填好那句話）→ 按「請 AI 寫」。</li>
+        <li>對答案，五項都對才算成功：
+          <ul>
+            <li>程式最上面用 <code>Pin</code>／<code>PWM</code>／<code>ADC</code> 建零件（例如 <code>btn_a = Pin(5, Pin.IN, Pin.PULL_UP)</code>），沒有 <code>import lib.ezkit</code>；同一隻腳沒有建兩次。</li>
+            <li>按「體檢」：紅 0。</li>
+            <li>按「執行一次」，勾「顯示 JSON 行」：每 0.2 秒一行，裡面多了一個記次數的新欄位（例如 <code>"count"</code>）。</li>
+            <li>按一下 A：嗶一聲、次數加 1；按著不放：次數不會一直加。</li>
+            <li>按「停止」：蜂鳴器不再響。</li>
+          </ul>
+        </li>
+        <li>想看一種寫法：選「範例四：參考答案」→「載入範例」，跟 AI 的比比看改了哪幾個地方（參考答案標了 ★）。載入會換掉程式框，按「回到上一版」就拿回 AI 的。</li>
+      </ol>
+      <p class="hint">看到「OLED 沒有回應，先不用螢幕」：只是螢幕沒接好，其他零件照常，可以繼續做。</p>
+    </details>
+    <div id="paneKey">
+      <div class="row">
+        <input type="password" id="aiKey" placeholder="貼上老師在課堂上給的金鑰" size="30" autocomplete="off" spellcheck="false" aria-label="金鑰">
+        <button id="btnForget">忘掉金鑰</button>
+      </div>
+      <label class="hint"><input type="checkbox" id="aiRemember"> 記住到關閉這個分頁為止（重新整理不用再貼；共用電腦不要勾）</label>
+      <p class="hint">老師在課堂上給的金鑰，貼進這格；不要貼到別的地方、不要截圖、不要上傳到 GitHub。金鑰只放在這一頁：不寫進程式、不放進網址、不會出現在你下載的控制網頁；關掉分頁就沒了。</p>
+      <div class="row" id="modelRow">
+        <label class="hint" for="aiModelPick">模型：</label>
+        <select id="aiModelPick" aria-label="選模型"></select>
+      </div>
+      <details>
+        <summary>換 AI 服務或自己打模型名稱（老師說要換才動）</summary>
+        <div class="row">
+          <select id="aiService" aria-label="AI 服務"></select>
+          <input type="text" id="aiBase" placeholder="網址（OpenAI 相容服務才要）" size="28" hidden>
+          <input type="text" id="aiModel" placeholder="模型名稱" size="18" aria-label="模型名稱">
+          <button id="btnModels">列出模型</button>
+        </div>
+      </details>
+      <div class="row"><button id="btnAsk" class="main">請 AI 寫</button><span class="hint" id="askState"></span></div>
+    </div>
+    <div id="panePaste" hidden>
+      <p class="hint">金鑰不能用（額度用完、被換掉）時的備案：不用金鑰。</p>
+      <div class="row"><button id="btnCopyPrompt" class="main">複製提示詞</button><span class="hint">貼到任何聊天 AI（ChatGPT、Gemini、Copilot…），等它回答。</span></div>
+      <textarea id="pasteBack" rows="4" placeholder="把 AI 的回答整段貼在這裡（含 ``` 程式區塊）"></textarea>
+      <div class="row"><button id="btnExtract" class="main">拿出程式</button><span class="hint" id="extractState"></span></div>
+    </div>
+    <div id="aiWords"></div>
+  </section>
+
+  <section class="card" id="codeCard">
+    <h2><span class="no">2</span>程式：先看懂、體檢，再寫進板子</h2>
+    <div class="row">
+      <select id="exampleSel" aria-label="範例"></select>
+      <button id="btnLoadEx">載入範例</button>
+      <button id="btnUndo" disabled>回到上一版</button>
+    </div>
+    <div class="editor"><div id="gutter">1</div><textarea id="code" spellcheck="false" aria-label="程式"></textarea></div>
+    <div class="row">
+      <button id="btnLint">體檢</button>
+      <button id="btnRun" class="main">執行一次</button>
+      <button id="btnStop" class="warn">停止</button>
+      <button id="btnSave">存成 main.py 並重開</button>
+    </div>
+    <ul id="lint"></ul>
+    <div class="row">
+      <button id="btnCheckBoard">板子體檢</button>
+
+      <span class="hint" id="boardInfo"></span>
+    </div>
+    <progress id="prog" max="1" value="0"></progress>
+  </section>
+
+  <section class="card" id="logCard">
+    <h2><span class="no">3</span>序列埠監看（板子說的話）</h2>
+    <pre id="log" aria-live="polite"></pre>
+    <div class="row">
+      <input type="text" id="sendText" placeholder="自己打一行指令，例如 rgb 255 120 0" size="26" aria-label="指令">
+      <button id="btnSend">送出</button>
+      <label class="hint"><input type="checkbox" id="showJson"> 顯示 JSON 行</label>
+      <button id="btnClear">清除</button>
+    </div>
+    <p class="hint">錯誤訊息看最後一行（例如 <span class="kbd">NameError</span>）和 <span class="kbd">line 數字</span>：那就是程式第幾行出錯。</p>
+  </section>
+
+  <section class="card" id="panelCard">
+    <h2><span class="no">4</span>控制面板（網頁控制板子）</h2>
+    <div id="panel"></div>
+    <details>
+      <summary>面板設定（AI 給的 json 區塊會自動放進來）</summary>
+      <textarea id="panelJson" spellcheck="false" aria-label="面板設定"></textarea>
+      <div class="row"><button id="btnApplyPanel">套用面板</button><button id="btnResetPanel">還原預設面板</button><span class="hint" id="panelState"></span></div>
+    </details>
+    <div class="row"><button id="btnExport" class="main">下載成我的控制網頁</button><span class="hint">一個 HTML 檔，不用 IDE 也能連板子操作（期末作品 v0）。</span></div>
+  </section>
+
+</main>
+<script>window.W13_DATA = {"build": "maker-esp32 382a5d4", "starter": "# ============================================\n# W13 起始程式：板子 ↔ 網頁（USB 線，一行一筆）\n# ============================================\n# 這支程式存成板子上的 main.py，開機就開始跑：\n#   板子 → 網頁：每 0.2 秒送一行 JSON，例如\n#     {\"knob\":2048,\"light\":900,\"a\":0,\"b\":1,\"key\":\"\",\"temp\":25,\"hum\":60}\n#     knob＝旋鈕、light＝光感測器（0～4095，這 0.2 秒讀 16 次的平均）、a/b＝1 表示按著、\n#     key 先留空（跟第 15 課的網頁遊戲相容）、temp／hum＝溫溼度（每 2 秒量一次）\n#   網頁 → 板子：一行一個指令（跟第 11、15 課一樣）\n#     red on / red off、yellow on / yellow off、green on / green off、\n#     rgb 255 0 0（0～255）、beep、off\n#   板子收到指令回一行 OK 開頭的字（不是 JSON，網頁的控制面板會略過）\n#\n# 想加功能（期末作品 v0）：\n#   ① 要給網頁看新的數字 → 改 read_state()，在字典裡加一個新欄位\n#   ② 要讓網頁多一個按鈕 → 改 run_command()，加一個新指令\n#   ③ 要板子自己做事（例如太暗就開燈）→ 改 auto_rules()\n# 停止：網頁 IDE 按「停止」，或序列埠送 Ctrl-C\n# ============================================\n\nfrom machine import Pin, PWM, ADC, SoftI2C\nimport time\nimport sys\nimport select\nimport json\nimport dht\nimport neopixel\n\n# ---- 板子上的零件（Circus ESP32 EZ Start Kit+，零件都焊好了，不用接線）----\n# ⚠️ 括號裡是板面印的標號，跟程式要寫的 GPIO 編號不一樣：板面 IO4 是紅燈，程式要寫 Pin(16)\nled_red = Pin(16, Pin.OUT)              # 紅燈（板面 IO4）：value(1) 亮、value(0) 熄\nled_yellow = Pin(12, Pin.OUT)           # 黃燈（IO5）\nled_green = Pin(13, Pin.OUT)            # 綠燈（IO6）\nnp = neopixel.NeoPixel(Pin(26), 3)      # 彩色燈 3 顆（IO16）\nbuzzer = PWM(Pin(14), freq=1000, duty=0)  # 蜂鳴器（IO0）：duty(512) 響、duty(0) 停\nbtn_a = Pin(5, Pin.IN, Pin.PULL_UP)     # 按鈕 A（IO11）：按下是 0\nbtn_b = Pin(36, Pin.IN)                 # 按鈕 B（IO15）：按下是 0\nlight_sensor = ADC(Pin(39))             # 光感測器（IO1）：read() 是 0～4095\nlight_sensor.atten(ADC.ATTN_11DB)\nknob = ADC(Pin(34))                     # 旋鈕（IO2）：read() 是 0～4095\nknob.atten(ADC.ATTN_11DB)\ndht_sensor = dht.DHT11(Pin(15))         # 溫溼度（IO7）：兩次至少隔 2 秒\nrelay = Pin(25, Pin.OUT, value=0)       # 繼電器（IO13）：開機先關\n\n# OLED 螢幕（SDA 21、SCL 22）要板子上的 lib/ssd1306.py；沒回應也不影響其他零件\noled = None\ntry:\n    from lib import ssd1306\n    oled = ssd1306.SSD1306_I2C(128, 64, SoftI2C(sda=Pin(21), scl=Pin(22)))\nexcept Exception:                       # 螢幕沒回應（OSError）或板子上沒有 lib（ImportError）\n    print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\ndef np_fill(r, g, b):\n    \"\"\"3 顆彩色燈一起換成同一個顏色（0～255）\"\"\"\n    for i in range(3):\n        np[i] = (r, g, b)\n    np.write()\n\n\ndef all_leds_off():\n    for led in (led_red, led_yellow, led_green):\n        led.value(0)\n    np_fill(0, 0, 0)\n\n# ---- 你可以改的數字 ----\nSEND_MS = 200        # 多久送一次狀態給網頁（毫秒）\nDHT_MS = 2000        # 多久量一次溫溼度（DHT11 兩次至少隔 2 秒）\nBEEP_FREQ = 880      # beep 的音高（Hz）\nBEEP_MS = 150        # beep 嗶多久（毫秒）\nLIGHT_N = 16         # 光感測器：每 0.2 秒裡分散讀幾次取平均（讀數本來就會跳，平均後比較穩）\n\nbeep_off_at = None   # 什麼時候要關掉蜂鳴器（不用 sleep 卡住程式）\ntemp = None          # 最近一次量到的溫度（還沒量到就是 None）\nhum = None\nlight_sum = 0        # 這 0.2 秒裡光感讀數的總和\nlight_n = 0          # 這 0.2 秒裡讀了幾次\n\n\ndef beep(freq=BEEP_FREQ, ms=BEEP_MS):\n    \"\"\"開始嗶，時間到了主迴圈會關掉\"\"\"\n    global beep_off_at\n    buzzer.freq(freq)\n    buzzer.duty(512)\n    beep_off_at = time.ticks_add(time.ticks_ms(), ms)\n\n\ndef sample_light():\n    \"\"\"主迴圈每一圈呼叫：這 0.2 秒還沒讀滿 LIGHT_N 次就再讀一次、加進總和\"\"\"\n    global light_sum, light_n\n    if light_n \u003c LIGHT_N:\n        light_sum += light_sensor.read()\n        light_n += 1\n\n\ndef light_average():\n    \"\"\"送資料時呼叫：回傳這 0.2 秒的平均，然後歸零重新累計\"\"\"\n    global light_sum, light_n\n    if light_n == 0:\n        return light_sensor.read()\n    avg = light_sum // light_n\n    light_sum = 0\n    light_n = 0\n    return avg\n\n\ndef read_state():\n    \"\"\"① 要送給網頁的資料：一個字典，一個欄位一個數字\"\"\"\n    s = {\n        \"knob\": knob.read(),\n        \"light\": light_average(),\n        \"a\": 1 if btn_a.value() == 0 else 0,\n        \"b\": 1 if btn_b.value() == 0 else 0,\n        \"key\": \"\",\n    }\n    if temp is not None:\n        s[\"temp\"] = temp\n        s[\"hum\"] = hum\n    return s\n\n\ndef run_command(words):\n    \"\"\"② 網頁送來的指令（已經切成一個一個字、轉成小寫）。回傳要回給網頁的一行字\"\"\"\n    cmd = words[0]\n    leds = {\"red\": led_red, \"yellow\": led_yellow, \"green\": led_green}\n    if cmd in leds and len(words) > 1:\n        leds[cmd].value(1 if words[1] == \"on\" else 0)\n        return \"OK \" + cmd + \" \" + words[1]\n    if cmd == \"rgb\" and len(words) == 4:\n        r, g, b = [max(0, min(255, int(v))) for v in words[1:]]\n        np_fill(r, g, b)\n        return \"OK rgb\"\n    if cmd == \"beep\":\n        beep()\n        return \"OK beep\"\n    if cmd == \"off\":\n        for led in leds.values():\n            led.value(0)\n        np_fill(0, 0, 0)\n        return \"OK all off\"\n    return \"? try: red on / green on / rgb 255 0 0 / beep / off\"\n\n\ndef auto_rules(s):\n    \"\"\"③ 板子自己做的事（每 0.2 秒看一次狀態 s）。現在什麼都不做\"\"\"\n    pass\n\n\n# ---- 下面是「怎麼跟網頁講話」，不太需要改 ----\npoller = select.poll()\npoller.register(sys.stdin, select.POLLIN)\nline_buf = \"\"\n\n\ndef read_commands():\n    \"\"\"把這一圈進來的字讀完；讀到換行就是一個完整指令（不等待，沒有字就馬上回來）\"\"\"\n    global line_buf\n    got = []\n    for _ in range(128):\n        if not poller.poll(0):\n            break\n        ch = sys.stdin.read(1)\n        if not ch:\n            break\n        if ch == \"\\n\" or ch == \"\\r\":\n            if line_buf.strip():\n                got.append(line_buf.strip())\n            line_buf = \"\"\n        elif len(line_buf) \u003c 60:\n            line_buf += ch\n    return got\n\n\ndef read_dht():\n    global temp, hum\n    try:\n        dht_sensor.measure()\n        temp = dht_sensor.temperature()\n        hum = dht_sensor.humidity()\n    except OSError:\n        pass                      # 偶爾讀失敗很正常，下次再量\n\n\ndef show_oled():\n    \"\"\"OLED 顯示一個標題（英文）。OLED 沒回應（線鬆、壞掉）時只印一次提醒，其他功能照常跑\"\"\"\n    global oled\n    if oled is None:\n        return\n    try:\n        oled.fill(0)\n        oled.text(\"W13 starter\", 0, 0, 1)\n        oled.text(\"USB \u003c-> web\", 0, 16, 1)\n        oled.show()\n    except OSError:\n        oled = None\n        print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\nprint(\"W13 起始程式：開始送資料（每 0.2 秒一行）\")\nshow_oled()\n\nsent_at = time.ticks_ms()\ndht_at = time.ticks_add(time.ticks_ms(), -DHT_MS)\n\ntry:\n    while True:\n        now = time.ticks_ms()\n\n        for text in read_commands():\n            try:\n                print(run_command(text.lower().split()))\n            except Exception as e:        # 打錯字（例如 rgb a b c）不要讓整支程式停掉\n                print(\"? \" + str(e))\n\n        sample_light()                    # 每圈讀一次光感（約每 10 毫秒），送資料時取平均\n\n        if time.ticks_diff(now, dht_at) >= DHT_MS:\n            read_dht()\n            dht_at = now\n\n        if time.ticks_diff(now, sent_at) >= SEND_MS:\n            s = read_state()\n            auto_rules(s)\n            print(json.dumps(s))\n            sent_at = now\n\n        if beep_off_at is not None and time.ticks_diff(now, beep_off_at) >= 0:\n            buzzer.duty(0)\n            beep_off_at = None\n\n        time.sleep_ms(10)\nfinally:\n    buzzer.duty(0)\n    all_leds_off()\n", "examples": [{"name": "範例一：紅燈閃 5 次（按「執行一次」）", "code": "# 範例一：紅燈閃 5 次（按「執行一次」就好，不用存成 main.py）\nfrom machine import Pin\nimport time\n\nled_red = Pin(16, Pin.OUT)   # 紅燈是 GPIO 16（板面印的是 IO4，不一樣）\n\nfor i in range(5):\n    led_red.value(1)\n    print(\"第\", i + 1, \"次：紅燈亮\")\n    time.sleep_ms(300)\n    led_red.value(0)\n    time.sleep_ms(300)\n\nprint(\"閃完了\")\n"}, {"name": "範例二：W13 起始程式（存成 main.py，配預設面板）", "code": "# ============================================\n# W13 起始程式：板子 ↔ 網頁（USB 線，一行一筆）\n# ============================================\n# 這支程式存成板子上的 main.py，開機就開始跑：\n#   板子 → 網頁：每 0.2 秒送一行 JSON，例如\n#     {\"knob\":2048,\"light\":900,\"a\":0,\"b\":1,\"key\":\"\",\"temp\":25,\"hum\":60}\n#     knob＝旋鈕、light＝光感測器（0～4095，這 0.2 秒讀 16 次的平均）、a/b＝1 表示按著、\n#     key 先留空（跟第 15 課的網頁遊戲相容）、temp／hum＝溫溼度（每 2 秒量一次）\n#   網頁 → 板子：一行一個指令（跟第 11、15 課一樣）\n#     red on / red off、yellow on / yellow off、green on / green off、\n#     rgb 255 0 0（0～255）、beep、off\n#   板子收到指令回一行 OK 開頭的字（不是 JSON，網頁的控制面板會略過）\n#\n# 想加功能（期末作品 v0）：\n#   ① 要給網頁看新的數字 → 改 read_state()，在字典裡加一個新欄位\n#   ② 要讓網頁多一個按鈕 → 改 run_command()，加一個新指令\n#   ③ 要板子自己做事（例如太暗就開燈）→ 改 auto_rules()\n# 停止：網頁 IDE 按「停止」，或序列埠送 Ctrl-C\n# ============================================\n\nfrom machine import Pin, PWM, ADC, SoftI2C\nimport time\nimport sys\nimport select\nimport json\nimport dht\nimport neopixel\n\n# ---- 板子上的零件（Circus ESP32 EZ Start Kit+，零件都焊好了，不用接線）----\n# ⚠️ 括號裡是板面印的標號，跟程式要寫的 GPIO 編號不一樣：板面 IO4 是紅燈，程式要寫 Pin(16)\nled_red = Pin(16, Pin.OUT)              # 紅燈（板面 IO4）：value(1) 亮、value(0) 熄\nled_yellow = Pin(12, Pin.OUT)           # 黃燈（IO5）\nled_green = Pin(13, Pin.OUT)            # 綠燈（IO6）\nnp = neopixel.NeoPixel(Pin(26), 3)      # 彩色燈 3 顆（IO16）\nbuzzer = PWM(Pin(14), freq=1000, duty=0)  # 蜂鳴器（IO0）：duty(512) 響、duty(0) 停\nbtn_a = Pin(5, Pin.IN, Pin.PULL_UP)     # 按鈕 A（IO11）：按下是 0\nbtn_b = Pin(36, Pin.IN)                 # 按鈕 B（IO15）：按下是 0\nlight_sensor = ADC(Pin(39))             # 光感測器（IO1）：read() 是 0～4095\nlight_sensor.atten(ADC.ATTN_11DB)\nknob = ADC(Pin(34))                     # 旋鈕（IO2）：read() 是 0～4095\nknob.atten(ADC.ATTN_11DB)\ndht_sensor = dht.DHT11(Pin(15))         # 溫溼度（IO7）：兩次至少隔 2 秒\nrelay = Pin(25, Pin.OUT, value=0)       # 繼電器（IO13）：開機先關\n\n# OLED 螢幕（SDA 21、SCL 22）要板子上的 lib/ssd1306.py；沒回應也不影響其他零件\noled = None\ntry:\n    from lib import ssd1306\n    oled = ssd1306.SSD1306_I2C(128, 64, SoftI2C(sda=Pin(21), scl=Pin(22)))\nexcept Exception:                       # 螢幕沒回應（OSError）或板子上沒有 lib（ImportError）\n    print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\ndef np_fill(r, g, b):\n    \"\"\"3 顆彩色燈一起換成同一個顏色（0～255）\"\"\"\n    for i in range(3):\n        np[i] = (r, g, b)\n    np.write()\n\n\ndef all_leds_off():\n    for led in (led_red, led_yellow, led_green):\n        led.value(0)\n    np_fill(0, 0, 0)\n\n# ---- 你可以改的數字 ----\nSEND_MS = 200        # 多久送一次狀態給網頁（毫秒）\nDHT_MS = 2000        # 多久量一次溫溼度（DHT11 兩次至少隔 2 秒）\nBEEP_FREQ = 880      # beep 的音高（Hz）\nBEEP_MS = 150        # beep 嗶多久（毫秒）\nLIGHT_N = 16         # 光感測器：每 0.2 秒裡分散讀幾次取平均（讀數本來就會跳，平均後比較穩）\n\nbeep_off_at = None   # 什麼時候要關掉蜂鳴器（不用 sleep 卡住程式）\ntemp = None          # 最近一次量到的溫度（還沒量到就是 None）\nhum = None\nlight_sum = 0        # 這 0.2 秒裡光感讀數的總和\nlight_n = 0          # 這 0.2 秒裡讀了幾次\n\n\ndef beep(freq=BEEP_FREQ, ms=BEEP_MS):\n    \"\"\"開始嗶，時間到了主迴圈會關掉\"\"\"\n    global beep_off_at\n    buzzer.freq(freq)\n    buzzer.duty(512)\n    beep_off_at = time.ticks_add(time.ticks_ms(), ms)\n\n\ndef sample_light():\n    \"\"\"主迴圈每一圈呼叫：這 0.2 秒還沒讀滿 LIGHT_N 次就再讀一次、加進總和\"\"\"\n    global light_sum, light_n\n    if light_n \u003c LIGHT_N:\n        light_sum += light_sensor.read()\n        light_n += 1\n\n\ndef light_average():\n    \"\"\"送資料時呼叫：回傳這 0.2 秒的平均，然後歸零重新累計\"\"\"\n    global light_sum, light_n\n    if light_n == 0:\n        return light_sensor.read()\n    avg = light_sum // light_n\n    light_sum = 0\n    light_n = 0\n    return avg\n\n\ndef read_state():\n    \"\"\"① 要送給網頁的資料：一個字典，一個欄位一個數字\"\"\"\n    s = {\n        \"knob\": knob.read(),\n        \"light\": light_average(),\n        \"a\": 1 if btn_a.value() == 0 else 0,\n        \"b\": 1 if btn_b.value() == 0 else 0,\n        \"key\": \"\",\n    }\n    if temp is not None:\n        s[\"temp\"] = temp\n        s[\"hum\"] = hum\n    return s\n\n\ndef run_command(words):\n    \"\"\"② 網頁送來的指令（已經切成一個一個字、轉成小寫）。回傳要回給網頁的一行字\"\"\"\n    cmd = words[0]\n    leds = {\"red\": led_red, \"yellow\": led_yellow, \"green\": led_green}\n    if cmd in leds and len(words) > 1:\n        leds[cmd].value(1 if words[1] == \"on\" else 0)\n        return \"OK \" + cmd + \" \" + words[1]\n    if cmd == \"rgb\" and len(words) == 4:\n        r, g, b = [max(0, min(255, int(v))) for v in words[1:]]\n        np_fill(r, g, b)\n        return \"OK rgb\"\n    if cmd == \"beep\":\n        beep()\n        return \"OK beep\"\n    if cmd == \"off\":\n        for led in leds.values():\n            led.value(0)\n        np_fill(0, 0, 0)\n        return \"OK all off\"\n    return \"? try: red on / green on / rgb 255 0 0 / beep / off\"\n\n\ndef auto_rules(s):\n    \"\"\"③ 板子自己做的事（每 0.2 秒看一次狀態 s）。現在什麼都不做\"\"\"\n    pass\n\n\n# ---- 下面是「怎麼跟網頁講話」，不太需要改 ----\npoller = select.poll()\npoller.register(sys.stdin, select.POLLIN)\nline_buf = \"\"\n\n\ndef read_commands():\n    \"\"\"把這一圈進來的字讀完；讀到換行就是一個完整指令（不等待，沒有字就馬上回來）\"\"\"\n    global line_buf\n    got = []\n    for _ in range(128):\n        if not poller.poll(0):\n            break\n        ch = sys.stdin.read(1)\n        if not ch:\n            break\n        if ch == \"\\n\" or ch == \"\\r\":\n            if line_buf.strip():\n                got.append(line_buf.strip())\n            line_buf = \"\"\n        elif len(line_buf) \u003c 60:\n            line_buf += ch\n    return got\n\n\ndef read_dht():\n    global temp, hum\n    try:\n        dht_sensor.measure()\n        temp = dht_sensor.temperature()\n        hum = dht_sensor.humidity()\n    except OSError:\n        pass                      # 偶爾讀失敗很正常，下次再量\n\n\ndef show_oled():\n    \"\"\"OLED 顯示一個標題（英文）。OLED 沒回應（線鬆、壞掉）時只印一次提醒，其他功能照常跑\"\"\"\n    global oled\n    if oled is None:\n        return\n    try:\n        oled.fill(0)\n        oled.text(\"W13 starter\", 0, 0, 1)\n        oled.text(\"USB \u003c-> web\", 0, 16, 1)\n        oled.show()\n    except OSError:\n        oled = None\n        print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\nprint(\"W13 起始程式：開始送資料（每 0.2 秒一行）\")\nshow_oled()\n\nsent_at = time.ticks_ms()\ndht_at = time.ticks_add(time.ticks_ms(), -DHT_MS)\n\ntry:\n    while True:\n        now = time.ticks_ms()\n\n        for text in read_commands():\n            try:\n                print(run_command(text.lower().split()))\n            except Exception as e:        # 打錯字（例如 rgb a b c）不要讓整支程式停掉\n                print(\"? \" + str(e))\n\n        sample_light()                    # 每圈讀一次光感（約每 10 毫秒），送資料時取平均\n\n        if time.ticks_diff(now, dht_at) >= DHT_MS:\n            read_dht()\n            dht_at = now\n\n        if time.ticks_diff(now, sent_at) >= SEND_MS:\n            s = read_state()\n            auto_rules(s)\n            print(json.dumps(s))\n            sent_at = now\n\n        if beep_off_at is not None and time.ticks_diff(now, beep_off_at) >= 0:\n            buzzer.duty(0)\n            beep_off_at = None\n\n        time.sleep_ms(10)\nfinally:\n    buzzer.duty(0)\n    all_leds_off()\n"}, {"name": "範例三：故意寫錯一個字（看錯誤訊息）", "code": "# 範例三：故意寫錯一個字（程式沒有建 led_purple），看錯誤訊息長什麼樣子\nfrom machine import Pin\n\nled_red = Pin(16, Pin.OUT)\nled_red.value(1)\nprint(\"紅燈亮了，下一行會出錯\")\nled_purple.value(1)\nprint(\"這一行不會印出來\")\n"}, {"name": "範例四：參考答案「按 A 鍵嗶一聲，網頁上顯示總共按了幾次」", "code": "# ============================================\n# 範例四（參考答案）：按 A 鍵嗶一聲，網頁上顯示總共按了幾次\n# 是從「範例二：W13 起始程式」改的。跟 AI 說同一句話之後，拿 AI 給的程式跟這支對照：\n#   改了哪幾個地方？（這支改了 5 個地方，每個都標了 ★）\n#   AI 寫的不必一模一樣，但要做到：剛按下去才算一次、按著不放不會一直加、網頁看得到 count。\n# ============================================\n# 這支程式存成板子上的 main.py，開機就開始跑：\n#   板子 → 網頁：每 0.2 秒送一行 JSON，例如\n#     {\"knob\":2048,\"light\":900,\"a\":0,\"b\":1,\"key\":\"\",\"temp\":25,\"hum\":60}\n#     knob＝旋鈕、light＝光感測器（0～4095，這 0.2 秒讀 16 次的平均）、a/b＝1 表示按著、\n#     key 先留空（跟第 15 課的網頁遊戲相容）、temp／hum＝溫溼度（每 2 秒量一次）\n#   網頁 → 板子：一行一個指令（跟第 11、15 課一樣）\n#     red on / red off、yellow on / yellow off、green on / green off、\n#     rgb 255 0 0（0～255）、beep、off\n#   板子收到指令回一行 OK 開頭的字（不是 JSON，網頁的控制面板會略過）\n#\n# 想加功能（期末作品 v0）：\n#   ① 要給網頁看新的數字 → 改 read_state()，在字典裡加一個新欄位\n#   ② 要讓網頁多一個按鈕 → 改 run_command()，加一個新指令\n#   ③ 要板子自己做事（例如太暗就開燈）→ 改 auto_rules()\n# 停止：網頁 IDE 按「停止」，或序列埠送 Ctrl-C\n# ============================================\n\nfrom machine import Pin, PWM, ADC, SoftI2C\nimport time\nimport sys\nimport select\nimport json\nimport dht\nimport neopixel\n\n# ---- 板子上的零件（Circus ESP32 EZ Start Kit+，零件都焊好了，不用接線）----\n# ⚠️ 括號裡是板面印的標號，跟程式要寫的 GPIO 編號不一樣：板面 IO4 是紅燈，程式要寫 Pin(16)\nled_red = Pin(16, Pin.OUT)              # 紅燈（板面 IO4）：value(1) 亮、value(0) 熄\nled_yellow = Pin(12, Pin.OUT)           # 黃燈（IO5）\nled_green = Pin(13, Pin.OUT)            # 綠燈（IO6）\nnp = neopixel.NeoPixel(Pin(26), 3)      # 彩色燈 3 顆（IO16）\nbuzzer = PWM(Pin(14), freq=1000, duty=0)  # 蜂鳴器（IO0）：duty(512) 響、duty(0) 停\nbtn_a = Pin(5, Pin.IN, Pin.PULL_UP)     # 按鈕 A（IO11）：按下是 0\nbtn_b = Pin(36, Pin.IN)                 # 按鈕 B（IO15）：按下是 0\nlight_sensor = ADC(Pin(39))             # 光感測器（IO1）：read() 是 0～4095\nlight_sensor.atten(ADC.ATTN_11DB)\nknob = ADC(Pin(34))                     # 旋鈕（IO2）：read() 是 0～4095\nknob.atten(ADC.ATTN_11DB)\ndht_sensor = dht.DHT11(Pin(15))         # 溫溼度（IO7）：兩次至少隔 2 秒\nrelay = Pin(25, Pin.OUT, value=0)       # 繼電器（IO13）：開機先關\n\n# OLED 螢幕（SDA 21、SCL 22）要板子上的 lib/ssd1306.py；沒回應也不影響其他零件\noled = None\ntry:\n    from lib import ssd1306\n    oled = ssd1306.SSD1306_I2C(128, 64, SoftI2C(sda=Pin(21), scl=Pin(22)))\nexcept Exception:                       # 螢幕沒回應（OSError）或板子上沒有 lib（ImportError）\n    print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\ndef np_fill(r, g, b):\n    \"\"\"3 顆彩色燈一起換成同一個顏色（0～255）\"\"\"\n    for i in range(3):\n        np[i] = (r, g, b)\n    np.write()\n\n\ndef all_leds_off():\n    for led in (led_red, led_yellow, led_green):\n        led.value(0)\n    np_fill(0, 0, 0)\n\n# ---- 你可以改的數字 ----\nSEND_MS = 200        # 多久送一次狀態給網頁（毫秒）\nDHT_MS = 2000        # 多久量一次溫溼度（DHT11 兩次至少隔 2 秒）\nBEEP_FREQ = 880      # beep 的音高（Hz）\nBEEP_MS = 150        # beep 嗶多久（毫秒）\nLIGHT_N = 16         # 光感測器：每 0.2 秒裡分散讀幾次取平均（讀數本來就會跳，平均後比較穩）\n\nbeep_off_at = None   # 什麼時候要關掉蜂鳴器（不用 sleep 卡住程式）\ntemp = None          # 最近一次量到的溫度（還沒量到就是 None）\nhum = None\nlight_sum = 0        # 這 0.2 秒裡光感讀數的總和\nlight_n = 0          # 這 0.2 秒裡讀了幾次\na_count = 0          # ★ 改這裡 1：A 鍵總共按了幾次\na_was_down = False   # ★ 上一圈 A 鍵是不是按著（用來抓「剛按下去」那一下）\n\n\ndef beep(freq=BEEP_FREQ, ms=BEEP_MS):\n    \"\"\"開始嗶，時間到了主迴圈會關掉\"\"\"\n    global beep_off_at\n    buzzer.freq(freq)\n    buzzer.duty(512)\n    beep_off_at = time.ticks_add(time.ticks_ms(), ms)\n\n\ndef sample_light():\n    \"\"\"主迴圈每一圈呼叫：這 0.2 秒還沒讀滿 LIGHT_N 次就再讀一次、加進總和\"\"\"\n    global light_sum, light_n\n    if light_n \u003c LIGHT_N:\n        light_sum += light_sensor.read()\n        light_n += 1\n\n\ndef light_average():\n    \"\"\"送資料時呼叫：回傳這 0.2 秒的平均，然後歸零重新累計\"\"\"\n    global light_sum, light_n\n    if light_n == 0:\n        return light_sensor.read()\n    avg = light_sum // light_n\n    light_sum = 0\n    light_n = 0\n    return avg\n\n\ndef read_state():\n    \"\"\"① 要送給網頁的資料：一個字典，一個欄位一個數字\"\"\"\n    s = {\n        \"knob\": knob.read(),\n        \"light\": light_average(),\n        \"a\": 1 if btn_a.value() == 0 else 0,\n        \"b\": 1 if btn_b.value() == 0 else 0,\n        \"count\": a_count,          # ★ 改這裡 2：把次數送給網頁\n        \"key\": \"\",\n    }\n    if temp is not None:\n        s[\"temp\"] = temp\n        s[\"hum\"] = hum\n    return s\n\n\ndef run_command(words):\n    \"\"\"② 網頁送來的指令（已經切成一個一個字、轉成小寫）。回傳要回給網頁的一行字\"\"\"\n    global a_count\n    cmd = words[0]\n    leds = {\"red\": led_red, \"yellow\": led_yellow, \"green\": led_green}\n    if cmd in leds and len(words) > 1:\n        leds[cmd].value(1 if words[1] == \"on\" else 0)\n        return \"OK \" + cmd + \" \" + words[1]\n    if cmd == \"rgb\" and len(words) == 4:\n        r, g, b = [max(0, min(255, int(v))) for v in words[1:]]\n        np_fill(r, g, b)\n        return \"OK rgb\"\n    if cmd == \"beep\":\n        beep()\n        return \"OK beep\"\n    if cmd == \"off\":\n        for led in leds.values():\n            led.value(0)\n        np_fill(0, 0, 0)\n        return \"OK all off\"\n    if cmd == \"reset\":             # ★ 改這裡 3：網頁按「次數歸零」\n        a_count = 0\n        return \"OK reset\"\n    return \"? try: red on / green on / rgb 255 0 0 / beep / off / reset\"\n\n\ndef watch_a():\n    \"\"\"★ 改這裡 4：主迴圈每一圈（約 10 毫秒）看一次 A 鍵。\n    只在「剛按下去」那一下算一次、嗶一聲；按著不放不會一直加。\n    （放在 auto_rules() 裡只有每 0.2 秒看一次，按太快會漏掉，所以每圈看）\"\"\"\n    global a_count, a_was_down\n    down = btn_a.value() == 0\n    if down and not a_was_down:\n        a_count += 1\n        beep()\n    a_was_down = down\n\n\ndef auto_rules(s):\n    \"\"\"③ 板子自己做的事（每 0.2 秒看一次狀態 s）。現在什麼都不做\"\"\"\n    pass\n\n\n# ---- 下面是「怎麼跟網頁講話」，不太需要改 ----\npoller = select.poll()\npoller.register(sys.stdin, select.POLLIN)\nline_buf = \"\"\n\n\ndef read_commands():\n    \"\"\"把這一圈進來的字讀完；讀到換行就是一個完整指令（不等待，沒有字就馬上回來）\"\"\"\n    global line_buf\n    got = []\n    for _ in range(128):\n        if not poller.poll(0):\n            break\n        ch = sys.stdin.read(1)\n        if not ch:\n            break\n        if ch == \"\\n\" or ch == \"\\r\":\n            if line_buf.strip():\n                got.append(line_buf.strip())\n            line_buf = \"\"\n        elif len(line_buf) \u003c 60:\n            line_buf += ch\n    return got\n\n\ndef read_dht():\n    global temp, hum\n    try:\n        dht_sensor.measure()\n        temp = dht_sensor.temperature()\n        hum = dht_sensor.humidity()\n    except OSError:\n        pass                      # 偶爾讀失敗很正常，下次再量\n\n\ndef show_oled():\n    \"\"\"OLED 顯示一個標題（英文）。OLED 沒回應（線鬆、壞掉）時只印一次提醒，其他功能照常跑\"\"\"\n    global oled\n    if oled is None:\n        return\n    try:\n        oled.fill(0)\n        oled.text(\"W13 starter\", 0, 0, 1)\n        oled.text(\"USB \u003c-> web\", 0, 16, 1)\n        oled.show()\n    except OSError:\n        oled = None\n        print(\"OLED 沒有回應，先不用螢幕（其他功能照常）\")\n\n\nprint(\"W13 起始程式：開始送資料（每 0.2 秒一行）\")\nshow_oled()\n\nsent_at = time.ticks_ms()\ndht_at = time.ticks_add(time.ticks_ms(), -DHT_MS)\n\ntry:\n    while True:\n        now = time.ticks_ms()\n\n        for text in read_commands():\n            try:\n                print(run_command(text.lower().split()))\n            except Exception as e:        # 打錯字（例如 rgb a b c）不要讓整支程式停掉\n                print(\"? \" + str(e))\n\n        sample_light()                    # 每圈讀一次光感（約每 10 毫秒），送資料時取平均\n        watch_a()                         # ★ 改這裡 5：每圈看一次 A 鍵\n\n        if time.ticks_diff(now, dht_at) >= DHT_MS:\n            read_dht()\n            dht_at = now\n\n        if time.ticks_diff(now, sent_at) >= SEND_MS:\n            s = read_state()\n            auto_rules(s)\n            print(json.dumps(s))\n            sent_at = now\n\n        if beep_off_at is not None and time.ticks_diff(now, beep_off_at) >= 0:\n            buzzer.duty(0)\n            beep_off_at = None\n\n        time.sleep_ms(10)\nfinally:\n    buzzer.duty(0)\n    all_leds_off()\n", "panel": {"title": "A 鍵計次", "readings": [{"field": "count", "label": "A 鍵按了幾次", "max": 50}, {"field": "a", "label": "A 鍵", "max": 1}, {"field": "light", "label": "光線", "max": 4095}], "buttons": [{"label": "次數歸零", "send": "reset"}, {"label": "嗶一聲", "send": "beep"}, {"label": "全部關", "send": "off"}], "sliders": []}}], "zhChars": "展示開始紅黃藍燈彩虹蜂鳴器音階感測溫度濕光線按鈕繼電完成準備讀取中呼吸亮控制旋調互動外遙模式等秒進條閃爍漸變歡迎全功能效果轉收信號部小星或接到重來色同時停第課選單上下執行你好世界三不也了些以們做偵可各合喀因圖在型基奏字學己形我手文曲會有本檔次歌沒混演為用的緣聲聽自英裡要試這遮邊關顆顏顯綠青紫白機連已網頁牙密碼址請斷傳送訊息一估健再出分列危名品埠填失子害對常序康後所打抓推敏敗料族普東板氣看程稍稱空群臺良花蓮資質通還鐘非左右確定鍵記存球數", "panelPage": "\u003c!doctype html>\n\u003chtml lang=\"zh-Hant\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>__TITLE__\u003c/title>\n\u003cstyle>\n:root{--bg:#f6f8f7;--card:#fff;--ink:#132525;--mist:#5e7676;--line:#d5e0de;--teal:#0e7c7b;--gold:#b7861f;--bad:#c0392b}\n@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--card:#172221;--ink:#e6f2f2;--mist:#9fbdbc;--line:#2c3b3a;--teal:#5cc3b8;--gold:#e0b553;--bad:#ff8a7a}}\n*{box-sizing:border-box}\nbody{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,\"Microsoft JhengHei\",\"PingFang TC\",sans-serif}\nmain{max-width:760px;margin:0 auto;padding:16px}\n.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}\nbutton{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}\nbutton.main{background:var(--teal);color:#fff;border-color:var(--teal)}\nbutton:disabled{opacity:.5;cursor:not-allowed}\n#status{font-size:14px;color:var(--mist)}\n#status.on{color:var(--teal)}#status.err{color:var(--bad)}\nsection{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}\n.pn-title{margin:0 0 10px;font-size:20px}\n.pn-readings{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}\n.pn-meter{border:1px solid var(--line);border-radius:10px;padding:8px}\n.pn-label{display:block;font-size:13px;color:var(--mist)}\n.pn-value{font-size:22px}\n.pn-bar{display:block;height:6px;background:var(--line);border-radius:3px;overflow:hidden}\n.pn-fill{display:block;height:100%;width:0;background:var(--teal)}\n.pn-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}\n.pn-slider,.pn-color{display:flex;align-items:center;gap:10px;margin:8px 0}\n.pn-slider input{flex:1}\n.pn-extra{font-size:13px;color:var(--mist);min-height:1em}\n#log{font:13px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;margin:0}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cmain>\n  \u003cdiv class=\"bar\">\n    \u003cbutton id=\"connect\" class=\"main\">連接板子\u003c/button>\n    \u003cbutton id=\"disconnect\" disabled>中斷連線\u003c/button>\n    \u003cspan id=\"status\">還沒連線。電腦版 Chrome 或 Edge 才能連（板子先存好配合的 main.py）。\u003c/span>\n  \u003c/div>\n  \u003csection id=\"panel\">\u003c/section>\n  \u003csection>\u003cp style=\"margin:0 0 6px;font-size:13px;color:var(--mist)\">板子說的話（不是 JSON 的行）\u003c/p>\u003cpre id=\"log\">\u003c/pre>\u003c/section>\n  \u003cp style=\"font-size:12px;color:var(--mist)\">這一頁是用 W13 網頁 IDE「下載成我的控制網頁」做出來的。只用 USB 線，不連網路、不用金鑰。\u003c/p>\n\u003c/main>\n\u003cscript>\n/*__SCRIPTS__*/\n\u003c/script>\n\u003cscript>\n(function () {\n  'use strict';\n  var CONFIG = /*__CONFIG__*/null;\n  var $ = function (id) { return document.getElementById(id); };\n  var link = null, tr = null;\n  var logLines = [];\n  function log(t) { logLines.push(t); if (logLines.length > 80) logLines.shift(); $('log').textContent = logLines.join('\\n'); $('log').scrollTop = 1e9; }\n  function status(kind, t) { $('status').className = kind; $('status').textContent = t; }\n  var view = W13Panel.render($('panel'), CONFIG, function (text) {\n    if (!link) { status('err', '還沒連線'); return Promise.resolve(false); }\n    log('> ' + text);\n    return link.sendLine(text);\n  });\n  if (!W13Serial.supported) { $('connect').disabled = true; status('err', '這個瀏覽器沒有 Web Serial：請用電腦版 Chrome 或 Edge。'); }\n  $('connect').addEventListener('click', async function () {\n    var port;\n    try { port = await navigator.serial.requestPort(); } catch (e) { status('', '沒有選連接埠。'); return; }\n    tr = new W13Serial.WebSerialTransport(port);\n    link = new W13Link.Link(tr, { onState: function (s) { view.update(s); }, onLine: function (l, m) { if (!m.json) log(l); } });\n    try { await tr.open(); } catch (e) { link = null; status('err', '打不開連接埠：VS Code 的序列埠監看、IDE 或別的網頁可能還連著，先關掉。'); return; }\n    tr.onClose = function () { link = null; status('err', '連線中斷了（線鬆了或板子重開）。再按「連接板子」。'); $('connect').disabled = false; $('disconnect').disabled = true; };\n    status('on', '已連線，等板子送資料…');\n    $('connect').disabled = true; $('disconnect').disabled = false;\n  });\n  $('disconnect').addEventListener('click', async function () {\n    if (tr) await tr.close();\n    link = null; tr = null;\n    status('', '已中斷連線。');\n    $('connect').disabled = !W13Serial.supported; $('disconnect').disabled = true;\n  });\n})();\n\u003c/script>\n\u003c/body>\n\u003c/html>\n", "scripts": {"link": "/* =====================================================================\n   link.js — 網頁 ↔ ESP32（MicroPython）的序列埠連線\n   ---------------------------------------------------------------------\n   兩種模式：\n   - monitor（監看）：板子送來的字一行一行顯示；看起來像 JSON 的那一行交給控制面板。\n   - repl（寫程式）：用 MicroPython 的 raw REPL 把程式送進板子。\n       Ctrl-C（\\x03）停住正在跑的程式 → Ctrl-A（\\x01）進 raw REPL\n       → Ctrl-D（\\x04，空白時）軟重開：清掉上一支程式留下的東西，main.py 不會跑\n       → 送程式（先試 raw-paste：\\x05 A \\x01；板子回 R\\x01＋兩個位元組的視窗大小，\n         之後每收一個視窗板子回 \\x01；不支援就退回一般 raw：每 256 位元組停 10 毫秒）\n       → \\x04 結束 → 板子回「輸出 \\x04 錯誤 \\x04 >」\n       → Ctrl-B（\\x02）回一般 REPL\n   協定依據：MicroPython 官方文件 docs.micropython.org/en/latest/reference/repl.html\n   （raw REPL／raw-paste 兩節）、mpremote 文件（run＝raw REPL 裡先軟重開、所以 main.py 不跑）。\n   這支檔案只靠一個 transport：{ write(Uint8Array) → Promise, onData: 函式 }。\n   瀏覽器用 Web Serial、模擬器與自動測試用假板子，三者共用這一份。\n   ===================================================================== */\n(function (root) {\n  'use strict';\n\n  const enc = (s) => new TextEncoder().encode(s);\n  const dec = (u8) => new TextDecoder().decode(u8);\n  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n  const RAW_PROMPT = 'raw REPL; CTRL-B to exit\\r\\n';\n\n  function concat(a, b) {\n    const c = new Uint8Array(a.length + b.length);\n    c.set(a, 0);\n    c.set(b, a.length);\n    return c;\n  }\n\n  function indexOf(hay, needle, from) {\n    from = from || 0;\n    outer: for (let i = from; i \u003c= hay.length - needle.length; i++) {\n      for (let j = 0; j \u003c needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;\n      return i;\n    }\n    return -1;\n  }\n\n  class TimeoutError extends Error {\n    constructor(what) { super('等不到板子回應：' + what); this.name = 'TimeoutError'; }\n  }\n  class BoardError extends Error {\n    constructor(code, msg, detail) { super(msg); this.name = 'BoardError'; this.code = code; this.detail = detail || ''; }\n  }\n\n  /* 一行一行切；看起來像 JSON 物件的另外交出去 */\n  class LineSplitter {\n    constructor(onLine) { this.d = new TextDecoder(); this.buf = ''; this.onLine = onLine; }\n    push(u8) {\n      this.buf += this.d.decode(u8, { stream: true });\n      let i;\n      while ((i = this.buf.indexOf('\\n')) >= 0) {\n        const line = this.buf.slice(0, i).replace(/\\r$/, '');\n        this.buf = this.buf.slice(i + 1);\n        this.onLine(line);\n      }\n      if (this.buf.length > 4000) { this.onLine(this.buf); this.buf = ''; }   // 太長沒換行：先印出來，免得越積越多\n    }\n  }\n\n  function parseStateLine(line) {\n    const t = String(line).trim();\n    if (!t.startsWith('{') || !t.endsWith('}')) return null;\n    try {\n      const o = JSON.parse(t);\n      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : null;\n    } catch (e) { return null; }\n  }\n\n  /* 把位元組寫成 Python 的 b'...'（跟 mpremote 一樣一段一段 f.write） */\n  function pyBytes(u8) {\n    let s = \"b'\";\n    for (const b of u8) {\n      if (b >= 32 && b \u003c= 126 && b !== 39 && b !== 92) s += String.fromCharCode(b);\n      else s += '\\\\x' + (b \u003c 16 ? '0' : '') + b.toString(16);\n    }\n    return s + \"'\";\n  }\n\n  function pyStr(s) {   // 給檔名用：只收英數、底線、點、斜線、減號\n    if (!/^[A-Za-z0-9_./-]+$/.test(s)) throw new BoardError('BAD_NAME', '檔名只能用英文、數字、底線、點：' + s);\n    return \"'\" + s + \"'\";\n  }\n\n  class Link {\n    /* hooks：onLine(一般文字行)、onState(JSON 物件)、onOut(程式輸出文字)、onErr(錯誤文字)、onInfo(給人看的進度) */\n    constructor(transport, hooks) {\n      this.t = transport;\n      this.h = hooks || {};\n      this.mode = 'monitor';\n      this.rx = new Uint8Array(0);\n      this._wake = null;\n      this.busy = false;\n      this.rawPaste = null;          // null＝還不知道；true／false＝試過了\n      this.chunkDelayMs = 10;\n      this.lines = new LineSplitter((l) => this._line(l));\n      this.outLines = new LineSplitter((l) => this._line(l, true));\n      transport.onData = (u8) => this.feed(u8);\n    }\n\n    _line(l, fromRun) {\n      const s = parseStateLine(l);\n      if (s && this.h.onState) this.h.onState(s);\n      if (this.h.onLine) this.h.onLine(l, { json: !!s, fromRun: !!fromRun });\n    }\n\n    _info(t) { if (this.h.onInfo) this.h.onInfo(t); }\n\n    feed(u8) {\n      if (!u8 || !u8.length) return;\n      if (this.mode === 'monitor') { this.lines.push(u8); return; }\n      this.rx = concat(this.rx, u8);\n      const w = this._wake;\n      this._wake = null;\n      if (w) w();\n    }\n\n    _waitData(ms) {\n      return new Promise((res) => {\n        const timer = setTimeout(() => { if (this._wake === done) this._wake = null; res(); }, ms);\n        const done = () => { clearTimeout(timer); res(); };\n        this._wake = done;\n      });\n    }\n\n    async write(bytes) {\n      const u8 = typeof bytes === 'string' ? enc(bytes) : Uint8Array.from(bytes);\n      await this.t.write(u8);\n    }\n\n    /* 讀到 needle 為止，回傳 needle 前面的位元組；onChunk 有給就邊讀邊交出去（跑程式時看得到即時輸出） */\n    async readUntil(needle, timeoutMs, onChunk, what) {\n      needle = typeof needle === 'string' ? enc(needle) : Uint8Array.from(needle);\n      const deadline = timeoutMs == null ? Infinity : Date.now() + timeoutMs;\n      const parts = [];\n      for (;;) {\n        const i = indexOf(this.rx, needle, 0);\n        if (i >= 0) {\n          const before = this.rx.slice(0, i);\n          this.rx = this.rx.slice(i + needle.length);\n          if (before.length) { parts.push(before); if (onChunk) onChunk(before); }\n          return parts.reduce(concat, new Uint8Array(0));\n        }\n        if (onChunk) {\n          const keep = needle.length - 1;\n          if (this.rx.length > keep) {\n            const out = this.rx.slice(0, this.rx.length - keep);\n            this.rx = this.rx.slice(this.rx.length - keep);\n            parts.push(out);\n            onChunk(out);\n          }\n        }\n        const left = deadline - Date.now();\n        if (left \u003c= 0) throw new TimeoutError(what || JSON.stringify(dec(needle)));\n        await this._waitData(Math.min(left, 500));\n      }\n    }\n\n    async readN(n, timeoutMs, what) {\n      const deadline = Date.now() + timeoutMs;\n      while (this.rx.length \u003c n) {\n        const left = deadline - Date.now();\n        if (left \u003c= 0) throw new TimeoutError(what || (n + ' 個位元組'));\n        await this._waitData(Math.min(left, 500));\n      }\n      const r = this.rx.slice(0, n);\n      this.rx = this.rx.slice(n);\n      return r;\n    }\n\n    /* 停住板子上正在跑的程式，進 raw REPL；softReset＝先清乾淨（main.py 不會跑） */\n    async enterRaw(softReset) {\n      if (softReset === undefined) softReset = true;\n      this.mode = 'repl';\n      this.rx = new Uint8Array(0);\n      let ok = false;\n      for (let attempt = 0; attempt \u003c 4 && !ok; attempt++) {\n        if (attempt) this._info('板子沒回應，再試一次（第 ' + (attempt + 1) + ' 次）…');\n        await this.write([13, 3, 3]);                       // Ctrl-C 兩次：停住正在跑的程式\n        await sleep(150 + attempt * 400);\n        this.rx = new Uint8Array(0);\n        await this.write([13, 1]);                          // Ctrl-A：進 raw REPL\n        try {\n          await this.readUntil(RAW_PROMPT + '>', 1500, null, 'raw REPL 的提示');\n          ok = true;\n        } catch (e) {\n          if (!(e instanceof TimeoutError)) throw e;\n        }\n      }\n      if (!ok) {\n        this.mode = 'monitor';\n        throw new BoardError('NO_RAW', '板子沒有回應 Ctrl-C／Ctrl-A。檢查：選對連接埠了嗎？VS Code 的 Serial monitor 關了嗎？按一下板子上的 EN（重開）再試。');\n      }\n      if (softReset) {\n        await this.write([4]);                              // 空白時按 Ctrl-D＝軟重開\n        await this.readUntil('soft reboot\\r\\n', 4000, null, '軟重開');\n        await this.readUntil(RAW_PROMPT, 6000, null, '軟重開後的 raw REPL');\n        await this.readUntil('>', 2000, null, 'raw REPL 的 >');\n      }\n    }\n\n    async _sendRaw(data) {\n      for (let i = 0; i \u003c data.length; i += 256) {\n        await this.t.write(data.slice(i, i + 256));\n        await sleep(this.chunkDelayMs);\n      }\n      await this.write([4]);\n      const r = await this.readN(2, 3000, '板子回 OK');\n      if (r[0] !== 79 || r[1] !== 75) {                     // 'OK'\n        throw new BoardError('NO_OK', '板子沒有回 OK（程式可能沒送完整）', dec(r));\n      }\n    }\n\n    async _sendPaste(data) {\n      const ws = await this.readN(2, 1500, 'raw-paste 視窗大小');\n      const inc = ws[0] | (ws[1] \u003c\u003c 8);\n      let remaining = inc;\n      let i = 0;\n      while (i \u003c data.length) {\n        while (remaining === 0 || this.rx.length) {\n          if (!this.rx.length) {\n            await this._waitData(3000);\n            if (!this.rx.length) throw new TimeoutError('raw-paste 流量控制');\n          }\n          const b = this.rx[0];\n          this.rx = this.rx.slice(1);\n          if (b === 1) remaining += inc;\n          else if (b === 4) {\n            await this.write([4]);\n            throw new BoardError('PASTE_ABORT', '板子中途不收了（程式太長或記憶體不夠）');\n          }\n        }\n        const n = Math.min(remaining, data.length - i);\n        await this.t.write(data.slice(i, i + n));\n        i += n;\n        remaining -= n;\n      }\n      await this.write([4]);\n      await this.readUntil([4], 5000, null, 'raw-paste 收完的回覆');\n    }\n\n    async _sendCode(data) {\n      this.sending = true;\n      try { await this._sendCode2(data); } finally { this.sending = false; }\n      if (this.stopRequested) { this.stopRequested = false; await this.write([3]); }\n    }\n\n    async _sendCode2(data) {\n      if (this.rawPaste !== false) {\n        await this.write([5, 65, 1]);                       // Ctrl-E A Ctrl-A：問板子能不能用 raw-paste\n        const r = await this.readN(2, 1500, 'raw-paste 回覆');\n        if (r[0] === 82 && r[1] === 1) { this.rawPaste = true; return this._sendPaste(data); }\n        this.rawPaste = false;\n        if (!(r[0] === 82 && r[1] === 0)) {\n          // 很舊的韌體：那三個字被當成程式，Ctrl-A 讓它重新進 raw REPL\n          await this.readUntil('REPL; CTRL-B to exit\\r\\n>', 1500, null, '舊韌體的 raw REPL');\n        }\n      }\n      return this._sendRaw(data);\n    }\n\n    /* 在 raw REPL 裡跑一段程式；follow＝等它跑完（out／err 邊跑邊交給 onOut／onErr） */\n    async exec(code, opt) {\n      opt = opt || {};\n      const data = typeof code === 'string' ? enc(code) : code;\n      await this._sendCode(data);\n      if (opt.follow === false) return null;\n      const out = await this.readUntil([4], opt.timeoutMs == null ? null : opt.timeoutMs, opt.onOut, '程式跑完');\n      const err = await this.readUntil([4], 5000, opt.onErr, '錯誤訊息');\n      await this.readUntil('>', 2000, null, 'raw REPL 的 >');\n      return { out: dec(out), err: dec(err) };\n    }\n\n    async exitRaw() {\n      this.mode = 'monitor';\n      this.rx = new Uint8Array(0);\n      this.lines = new LineSplitter((l) => this._line(l));\n      await this.write([2]);                                // Ctrl-B：回一般 REPL\n    }\n\n    /* Ctrl-C。程式還在送的時候不能夾 Ctrl-C 進去（會變成程式的一部分），等送完再送 */\n    async stop() {\n      if (this.sending) { this.stopRequested = true; return; }\n      await this.write([3]);\n    }\n\n    /* 送一行指令給板子上的程式。正在送程式（或還在 raw REPL 準備）時不送，免得混進程式裡 */\n    async sendLine(text) {\n      if (this.sending || (this.mode === 'repl' && !this.running)) return false;\n      await this.write(enc(String(text).replace(/[\\r\\n]+/g, ' ').trim() + '\\n'));\n      return true;\n    }\n\n    async _guard(fn) {\n      if (this.busy) throw new BoardError('BUSY', '上一個動作還沒做完，等一下');\n      this.busy = true;\n      try { return await fn(); } finally { this.busy = false; }\n    }\n\n    /* 「執行一次」：不存檔，跑完（或按停止）就回監看 */\n    runOnce(code) {\n      return this._guard(async () => {\n        this._info('停住板子上的程式、清乾淨…');\n        await this.enterRaw(true);\n        this._info('送程式（' + enc(code).length + ' 個位元組）…');\n        const fwd = (u8) => { this.outLines.push(u8); if (this.h.onOut) this.h.onOut(dec(u8)); };\n        const errs = [];\n        let r;\n        this.running = true;\n        try { r = await this.exec(code, { onOut: fwd, onErr: (u8) => errs.push(u8) }); } finally { this.running = false; }\n        if (r.err && this.h.onErr) this.h.onErr(r.err);\n        await this.exitRaw();\n        this._info(r.err ? '程式停了（有錯誤或被停止）' : '程式跑完了');\n        return r;\n      });\n    }\n\n    async _writeFile(path, bytes, onProgress) {\n      const p = pyStr(path);\n      const chk = (r, what) => { if (r.err) throw new BoardError('WRITE', what + '失敗', r.err); };\n      chk(await this.exec('#w13:open\\nf=open(' + p + \",'wb')\\nw=f.write\"), '開檔');\n      const CH = 512;\n      for (let i = 0; i \u003c bytes.length; i += CH) {\n        chk(await this.exec('#w13:chunk\\nw(' + pyBytes(bytes.slice(i, i + CH)) + ')'), '寫入');\n        if (onProgress) onProgress(Math.min(1, (i + CH) / bytes.length));\n      }\n      chk(await this.exec('#w13:close\\nf.close()'), '關檔');\n      // 換一條路回讀：問板子檔案多大，跟送出去的位元組數比\n      const r = await this.exec('#w13:size\\nimport os\\nprint(os.stat(' + p + ')[6])');\n      const n = parseInt(String(r.out).trim(), 10);\n      if (r.err || n !== bytes.length) {\n        throw new BoardError('VERIFY', '存完回讀大小不對：送了 ' + bytes.length + '，板子上是 ' + (isNaN(n) ? '讀不到' : n), r.err);\n      }\n      return n;\n    }\n\n    /* 「存成 main.py 並重開」 */\n    saveMain(code, onProgress) {\n      return this._guard(async () => {\n        const bytes = enc(code);\n        this._info('停住板子上的程式、清乾淨…');\n        await this.enterRaw(true);\n        this._info('寫進 main.py（' + bytes.length + ' 個位元組）…');\n        const n = await this._writeFile('main.py', bytes, onProgress);\n        this._info('回讀：板子上的 main.py 是 ' + n + ' 個位元組，跟送出去的一樣。重開板子…');\n        await this.exec('#w13:reset\\nimport machine\\nmachine.reset()', { follow: false });\n        this.mode = 'monitor';\n        this.rx = new Uint8Array(0);\n        this.lines = new LineSplitter((l) => this._line(l));\n        return n;\n      });\n    }\n\n    /* 「板子體檢」：lib 裡有哪些檔、韌體版本 */\n    checkBoard() {\n      return this._guard(async () => {\n        await this.enterRaw(true);\n        const code = '#w13:check\\nimport os, sys\\ntry:\\n print(sorted(os.listdir(\\'lib\\')))\\nexcept OSError:\\n print([])\\n' +\n          \"print(sys.implementation.version[:3])\\nprint('main.py' in os.listdir())\";\n        const r = await this.exec(code);\n        await this.exitRaw();\n        const lines = r.out.trim().split(/\\r?\\n/);\n        const libs = (lines[0] || '').replace(/[\\[\\]' ]/g, '').split(',').filter(Boolean);\n        const ver = (lines[1] || '').replace(/[() ]/g, '').split(',').filter(Boolean).join('.');\n        return { libs: libs, version: ver, hasMain: /True/.test(lines[2] || ''), raw: r.out, err: r.err };\n      });\n    }\n\n    /* 「補上 lib」：把 ezkit 等檔案寫進板子的 lib/ */\n    putLibs(files, onProgress) {\n      return this._guard(async () => {\n        await this.enterRaw(true);\n        await this.exec(\"#w13:mkdir\\nimport os\\ntry:\\n os.mkdir('lib')\\nexcept OSError:\\n pass\");\n        const names = Object.keys(files);\n        const done = [];\n        for (let k = 0; k \u003c names.length; k++) {\n          this._info('寫 lib/' + names[k] + '（' + (k + 1) + '/' + names.length + '）…');\n          const n = await this._writeFile('lib/' + names[k], enc(files[names[k]]),\n            (f) => onProgress && onProgress((k + f) / names.length));\n          done.push([names[k], n]);\n        }\n        await this.exitRaw();\n        return done;\n      });\n    }\n  }\n\n  const api = { Link, LineSplitter, parseStateLine, pyBytes, TimeoutError, BoardError, RAW_PROMPT, enc, dec, sleep };\n  root.W13Link = api;\n  if (typeof module !== 'undefined' && module.exports) module.exports = api;\n})(typeof window !== 'undefined' ? window : globalThis);\n", "webserial": "/* =====================================================================\n   webserial.js — 瀏覽器的 Web Serial（只有電腦版 Chrome、Edge 有）\n   做法照第 15 課 web/game.html：115200、打開後把 DTR／RTS 放掉（盡量不讓板子重開）、\n   一個讀取迴圈、寫入排隊。給 link.js 用的 transport。\n   ===================================================================== */\n(function (root) {\n  'use strict';\n\n  class WebSerialTransport {\n    constructor(port) {\n      this.port = port;\n      this.onData = null;\n      this.onClose = null;\n      this.reading = false;\n      this.reader = null;\n      this.chain = Promise.resolve();\n    }\n\n    async open() {\n      await this.port.open({ baudRate: 115200 });\n      try { await this.port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) { /* 不支援就算了 */ }\n      this.reading = true;\n      this._loop();\n    }\n\n    async _loop() {\n      let broken = null;\n      while (this.reading && this.port.readable) {\n        this.reader = this.port.readable.getReader();\n        try {\n          for (;;) {\n            const r = await this.reader.read();\n            if (r.done) break;\n            if (r.value && this.onData) this.onData(r.value);\n          }\n        } catch (e) {\n          if (this.reading) { this.reading = false; broken = e; }\n        } finally {\n          try { this.reader.releaseLock(); } catch (e) { /* 已經放掉了 */ }\n          this.reader = null;\n        }\n      }\n      if (broken) {\n        try { await this.port.close(); } catch (e) { /* 關不掉也沒關係 */ }\n        if (this.onClose) this.onClose(broken);\n      }\n    }\n\n    write(u8) {\n      const p = this.chain.then(async () => {\n        if (!this.port.writable) throw new Error('連接埠已經關了');\n        const w = this.port.writable.getWriter();\n        try { await w.write(u8); } finally { w.releaseLock(); }\n      });\n      this.chain = p.catch(() => {});\n      return p;\n    }\n\n    async close() {\n      this.reading = false;\n      try { if (this.reader) await this.reader.cancel(); } catch (e) { /* */ }\n      try { await this.chain; } catch (e) { /* */ }\n      try { await this.port.close(); } catch (e) { /* */ }\n    }\n  }\n\n  const api = { WebSerialTransport, supported: typeof navigator !== 'undefined' && 'serial' in navigator };\n  root.W13Serial = api;\n  if (typeof module !== 'undefined' && module.exports) module.exports = api;\n})(typeof window !== 'undefined' ? window : globalThis);\n", "panel": "/* =====================================================================\n   panel.js — 控制面板：讀數（板子送來的 JSON 欄位）＋按鈕／滑桿／顏色（送一行指令給板子）\n   設定長這樣（AI 也照這個格式給）：\n   {\"title\":\"我的裝置\",\n    \"readings\":[{\"field\":\"knob\",\"label\":\"旋鈕\",\"max\":4095}],\n    \"buttons\":[{\"label\":\"紅燈開\",\"send\":\"red on\"}],\n    \"sliders\":[{\"label\":\"亮度\",\"send\":\"bright {v}\",\"min\":0,\"max\":1023}],\n    \"colors\":[{\"label\":\"彩色燈\",\"send\":\"rgb {r} {g} {b}\"}]}\n   所有文字都用 textContent 放進畫面（AI 給的設定不會被當成網頁程式執行）。\n   ===================================================================== */\n(function (root) {\n  'use strict';\n\n  const DEFAULT_PANEL = {\n    title: 'W13 起始面板',\n    readings: [\n      { field: 'knob', label: '旋鈕', max: 4095 },\n      { field: 'light', label: '光線', max: 4095 },\n      { field: 'temp', label: '溫度', unit: '°C', max: 50 },\n      { field: 'hum', label: '濕度', unit: '%', max: 100 },\n      { field: 'a', label: 'A 鍵', max: 1 },\n      { field: 'b', label: 'B 鍵', max: 1 },\n    ],\n    buttons: [\n      { label: '紅燈開', send: 'red on' }, { label: '紅燈關', send: 'red off' },\n      { label: '黃燈開', send: 'yellow on' }, { label: '黃燈關', send: 'yellow off' },\n      { label: '綠燈開', send: 'green on' }, { label: '綠燈關', send: 'green off' },\n      { label: '嗶一聲', send: 'beep' }, { label: '全部關', send: 'off' },\n    ],\n    sliders: [],\n    colors: [{ label: '彩色燈', send: 'rgb {r} {g} {b}' }],\n  };\n\n  const s = (v, n) => String(v == null ? '' : v).replace(/[\\r\\n]+/g, ' ').slice(0, n || 40);\n  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);\n\n  /* 把（可能是 AI 給的）設定整理乾淨；回傳 {panel, problems} */\n  function normalize(p) {\n    const problems = [];\n    if (!p || typeof p !== 'object') return { panel: JSON.parse(JSON.stringify(DEFAULT_PANEL)), problems: ['不是面板設定，改用預設面板'] };\n    const arr = (k) => (Array.isArray(p[k]) ? p[k].slice(0, 16) : []);\n    const out = {\n      title: s(p.title || '我的控制面板', 30),\n      readings: arr('readings').filter((r) => r && /^[A-Za-z_][A-Za-z0-9_]{0,20}$/.test(r.field)).map((r) => ({\n        field: r.field, label: s(r.label || r.field, 20), unit: s(r.unit, 6), min: num(r.min, 0), max: num(r.max, 100),\n      })),\n      buttons: arr('buttons').filter((b) => b && b.send).map((b) => ({ label: s(b.label || b.send, 20), send: s(b.send, 58) })),\n      sliders: arr('sliders').filter((b) => b && b.send).map((b) => ({ label: s(b.label || b.send, 20), send: s(b.send, 50), min: num(b.min, 0), max: num(b.max, 100) })),\n      colors: arr('colors').filter((b) => b && b.send).map((b) => ({ label: s(b.label || '顏色', 20), send: s(b.send, 50) })),\n    };\n    if (Array.isArray(p.readings) && out.readings.length \u003c p.readings.length) problems.push('有讀數的欄位名稱不合格（要英文開頭、只有英數與底線），略過了');\n    for (const b of out.sliders) if (!b.send.includes('{v}')) problems.push('滑桿「' + b.label + '」的指令裡沒有 {v}，值送不出去');\n    for (const b of out.colors) if (!/\\{r\\}/.test(b.send)) problems.push('顏色「' + b.label + '」的指令裡沒有 {r} {g} {b}');\n    if (!out.readings.length && !out.buttons.length && !out.sliders.length && !out.colors.length) problems.push('面板是空的');\n    return { panel: out, problems };\n  }\n\n  function el(tag, cls, text) {\n    const e = document.createElement(tag);\n    if (cls) e.className = cls;\n    if (text != null) e.textContent = text;\n    return e;\n  }\n\n  /* 畫面板。send(text) 要回傳 Promise\u003cboolean>（送出去了沒） */\n  function render(container, config, send, onSent) {\n    const { panel } = normalize(config);\n    container.textContent = '';\n    container.appendChild(el('h3', 'pn-title', panel.title));\n    const meters = {};\n    if (panel.readings.length) {\n      const box = el('div', 'pn-readings');\n      for (const r of panel.readings) {\n        const card = el('div', 'pn-meter');\n        card.appendChild(el('span', 'pn-label', r.label));\n        const v = el('b', 'pn-value', '—');\n        card.appendChild(v);\n        const bar = el('i', 'pn-bar');\n        const fill = el('i', 'pn-fill');\n        bar.appendChild(fill);\n        card.appendChild(bar);\n        box.appendChild(card);\n        meters[r.field] = { r, v, fill };\n      }\n      container.appendChild(box);\n    }\n    const extra = el('p', 'pn-extra', '');\n    container.appendChild(extra);\n    const fire = async (text) => {\n      const ok = await send(text);\n      if (onSent) onSent(text, ok);\n    };\n    if (panel.buttons.length) {\n      const row = el('div', 'pn-buttons');\n      for (const b of panel.buttons) {\n        const btn = el('button', 'pn-btn', b.label);\n        btn.type = 'button';\n        btn.title = '送出：' + b.send;\n        btn.addEventListener('click', () => fire(b.send));\n        row.appendChild(btn);\n      }\n      container.appendChild(row);\n    }\n    for (const sl of panel.sliders) {\n      const row = el('label', 'pn-slider');\n      row.appendChild(el('span', 'pn-label', sl.label));\n      const inp = el('input');\n      inp.type = 'range'; inp.min = sl.min; inp.max = sl.max; inp.value = sl.min;\n      const val = el('output', 'pn-out', String(sl.min));\n      inp.addEventListener('input', () => { val.textContent = inp.value; });\n      inp.addEventListener('change', () => fire(sl.send.replace(/\\{v\\}/g, inp.value)));   // 放開才送，免得一秒送幾十行\n      row.appendChild(inp); row.appendChild(val);\n      container.appendChild(row);\n    }\n    for (const c of panel.colors) {\n      const row = el('label', 'pn-color');\n      row.appendChild(el('span', 'pn-label', c.label));\n      const inp = el('input');\n      inp.type = 'color'; inp.value = '#000000';\n      inp.addEventListener('change', () => {\n        const h = inp.value;\n        const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);\n        fire(c.send.replace(/\\{r\\}/g, r).replace(/\\{g\\}/g, g).replace(/\\{b\\}/g, b));\n      });\n      row.appendChild(inp);\n      container.appendChild(row);\n    }\n    return {\n      panel,\n      update(state) {\n        const others = [];\n        for (const k in state) {\n          const m = meters[k];\n          const v = state[k];\n          if (!m) { if (others.length \u003c 8) others.push(k + '＝' + s(v, 12)); continue; }\n          m.v.textContent = (typeof v === 'number' ? (Math.round(v * 10) / 10) : s(v, 12)) + (m.r.unit ? ' ' + m.r.unit : '');\n          if (typeof v === 'number') {\n            const pct = Math.max(0, Math.min(100, ((v - m.r.min) / ((m.r.max - m.r.min) || 1)) * 100));\n            m.fill.style.width = pct + '%';\n          }\n        }\n        extra.textContent = others.length ? '面板沒放的欄位：' + others.join('、') : '';\n      },\n    };\n  }\n\n  const api = { DEFAULT_PANEL, normalize, render };\n  root.W13Panel = api;\n  if (typeof module !== 'undefined' && module.exports) module.exports = api;\n})(typeof window !== 'undefined' ? window : globalThis);\n"}};</script>
+<script>
+/* =====================================================================
+   link.js — 網頁 ↔ ESP32（MicroPython）的序列埠連線
+   ---------------------------------------------------------------------
+   兩種模式：
+   - monitor（監看）：板子送來的字一行一行顯示；看起來像 JSON 的那一行交給控制面板。
+   - repl（寫程式）：用 MicroPython 的 raw REPL 把程式送進板子。
+       Ctrl-C（\x03）停住正在跑的程式 → Ctrl-A（\x01）進 raw REPL
+       → Ctrl-D（\x04，空白時）軟重開：清掉上一支程式留下的東西，main.py 不會跑
+       → 送程式（先試 raw-paste：\x05 A \x01；板子回 R\x01＋兩個位元組的視窗大小，
+         之後每收一個視窗板子回 \x01；不支援就退回一般 raw：每 256 位元組停 10 毫秒）
+       → \x04 結束 → 板子回「輸出 \x04 錯誤 \x04 >」
+       → Ctrl-B（\x02）回一般 REPL
+   協定依據：MicroPython 官方文件 docs.micropython.org/en/latest/reference/repl.html
+   （raw REPL／raw-paste 兩節）、mpremote 文件（run＝raw REPL 裡先軟重開、所以 main.py 不跑）。
+   這支檔案只靠一個 transport：{ write(Uint8Array) → Promise, onData: 函式 }。
+   瀏覽器用 Web Serial、模擬器與自動測試用假板子，三者共用這一份。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  const enc = (s) => new TextEncoder().encode(s);
+  const dec = (u8) => new TextDecoder().decode(u8);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const RAW_PROMPT = 'raw REPL; CTRL-B to exit\r\n';
+
+  function concat(a, b) {
+    const c = new Uint8Array(a.length + b.length);
+    c.set(a, 0);
+    c.set(b, a.length);
+    return c;
+  }
+
+  function indexOf(hay, needle, from) {
+    from = from || 0;
+    outer: for (let i = from; i <= hay.length - needle.length; i++) {
+      for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+      return i;
+    }
+    return -1;
+  }
+
+  class TimeoutError extends Error {
+    constructor(what) { super('等不到板子回應：' + what); this.name = 'TimeoutError'; }
+  }
+  class BoardError extends Error {
+    constructor(code, msg, detail) { super(msg); this.name = 'BoardError'; this.code = code; this.detail = detail || ''; }
+  }
+
+  /* 一行一行切；看起來像 JSON 物件的另外交出去 */
+  class LineSplitter {
+    constructor(onLine) { this.d = new TextDecoder(); this.buf = ''; this.onLine = onLine; }
+    push(u8) {
+      this.buf += this.d.decode(u8, { stream: true });
+      let i;
+      while ((i = this.buf.indexOf('\n')) >= 0) {
+        const line = this.buf.slice(0, i).replace(/\r$/, '');
+        this.buf = this.buf.slice(i + 1);
+        this.onLine(line);
+      }
+      if (this.buf.length > 4000) { this.onLine(this.buf); this.buf = ''; }   // 太長沒換行：先印出來，免得越積越多
+    }
+  }
+
+  function parseStateLine(line) {
+    const t = String(line).trim();
+    if (!t.startsWith('{') || !t.endsWith('}')) return null;
+    try {
+      const o = JSON.parse(t);
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  /* 把位元組寫成 Python 的 b'...'（跟 mpremote 一樣一段一段 f.write） */
+  function pyBytes(u8) {
+    let s = "b'";
+    for (const b of u8) {
+      if (b >= 32 && b <= 126 && b !== 39 && b !== 92) s += String.fromCharCode(b);
+      else s += '\\x' + (b < 16 ? '0' : '') + b.toString(16);
+    }
+    return s + "'";
+  }
+
+  function pyStr(s) {   // 給檔名用：只收英數、底線、點、斜線、減號
+    if (!/^[A-Za-z0-9_./-]+$/.test(s)) throw new BoardError('BAD_NAME', '檔名只能用英文、數字、底線、點：' + s);
+    return "'" + s + "'";
+  }
+
+  class Link {
+    /* hooks：onLine(一般文字行)、onState(JSON 物件)、onOut(程式輸出文字)、onErr(錯誤文字)、onInfo(給人看的進度) */
+    constructor(transport, hooks) {
+      this.t = transport;
+      this.h = hooks || {};
+      this.mode = 'monitor';
+      this.rx = new Uint8Array(0);
+      this._wake = null;
+      this.busy = false;
+      this.rawPaste = null;          // null＝還不知道；true／false＝試過了
+      this.chunkDelayMs = 10;
+      this.lines = new LineSplitter((l) => this._line(l));
+      this.outLines = new LineSplitter((l) => this._line(l, true));
+      transport.onData = (u8) => this.feed(u8);
+    }
+
+    _line(l, fromRun) {
+      const s = parseStateLine(l);
+      if (s && this.h.onState) this.h.onState(s);
+      if (this.h.onLine) this.h.onLine(l, { json: !!s, fromRun: !!fromRun });
+    }
+
+    _info(t) { if (this.h.onInfo) this.h.onInfo(t); }
+
+    feed(u8) {
+      if (!u8 || !u8.length) return;
+      if (this.mode === 'monitor') { this.lines.push(u8); return; }
+      this.rx = concat(this.rx, u8);
+      const w = this._wake;
+      this._wake = null;
+      if (w) w();
+    }
+
+    _waitData(ms) {
+      return new Promise((res) => {
+        const timer = setTimeout(() => { if (this._wake === done) this._wake = null; res(); }, ms);
+        const done = () => { clearTimeout(timer); res(); };
+        this._wake = done;
+      });
+    }
+
+    async write(bytes) {
+      const u8 = typeof bytes === 'string' ? enc(bytes) : Uint8Array.from(bytes);
+      await this.t.write(u8);
+    }
+
+    /* 讀到 needle 為止，回傳 needle 前面的位元組；onChunk 有給就邊讀邊交出去（跑程式時看得到即時輸出） */
+    async readUntil(needle, timeoutMs, onChunk, what) {
+      needle = typeof needle === 'string' ? enc(needle) : Uint8Array.from(needle);
+      const deadline = timeoutMs == null ? Infinity : Date.now() + timeoutMs;
+      const parts = [];
+      for (;;) {
+        const i = indexOf(this.rx, needle, 0);
+        if (i >= 0) {
+          const before = this.rx.slice(0, i);
+          this.rx = this.rx.slice(i + needle.length);
+          if (before.length) { parts.push(before); if (onChunk) onChunk(before); }
+          return parts.reduce(concat, new Uint8Array(0));
+        }
+        if (onChunk) {
+          const keep = needle.length - 1;
+          if (this.rx.length > keep) {
+            const out = this.rx.slice(0, this.rx.length - keep);
+            this.rx = this.rx.slice(this.rx.length - keep);
+            parts.push(out);
+            onChunk(out);
+          }
+        }
+        const left = deadline - Date.now();
+        if (left <= 0) throw new TimeoutError(what || JSON.stringify(dec(needle)));
+        await this._waitData(Math.min(left, 500));
+      }
+    }
+
+    async readN(n, timeoutMs, what) {
+      const deadline = Date.now() + timeoutMs;
+      while (this.rx.length < n) {
+        const left = deadline - Date.now();
+        if (left <= 0) throw new TimeoutError(what || (n + ' 個位元組'));
+        await this._waitData(Math.min(left, 500));
+      }
+      const r = this.rx.slice(0, n);
+      this.rx = this.rx.slice(n);
+      return r;
+    }
+
+    /* 停住板子上正在跑的程式，進 raw REPL；softReset＝先清乾淨（main.py 不會跑） */
+    async enterRaw(softReset) {
+      if (softReset === undefined) softReset = true;
+      this.mode = 'repl';
+      this.rx = new Uint8Array(0);
+      let ok = false;
+      for (let attempt = 0; attempt < 4 && !ok; attempt++) {
+        if (attempt) this._info('板子沒回應，再試一次（第 ' + (attempt + 1) + ' 次）…');
+        await this.write([13, 3, 3]);                       // Ctrl-C 兩次：停住正在跑的程式
+        await sleep(150 + attempt * 400);
+        this.rx = new Uint8Array(0);
+        await this.write([13, 1]);                          // Ctrl-A：進 raw REPL
+        try {
+          await this.readUntil(RAW_PROMPT + '>', 1500, null, 'raw REPL 的提示');
+          ok = true;
+        } catch (e) {
+          if (!(e instanceof TimeoutError)) throw e;
+        }
+      }
+      if (!ok) {
+        this.mode = 'monitor';
+        throw new BoardError('NO_RAW', '板子沒有回應 Ctrl-C／Ctrl-A。檢查：選對連接埠了嗎？VS Code 的 Serial monitor 關了嗎？按一下板子上的 EN（重開）再試。');
+      }
+      if (softReset) {
+        await this.write([4]);                              // 空白時按 Ctrl-D＝軟重開
+        await this.readUntil('soft reboot\r\n', 4000, null, '軟重開');
+        await this.readUntil(RAW_PROMPT, 6000, null, '軟重開後的 raw REPL');
+        await this.readUntil('>', 2000, null, 'raw REPL 的 >');
+      }
+    }
+
+    async _sendRaw(data) {
+      for (let i = 0; i < data.length; i += 256) {
+        await this.t.write(data.slice(i, i + 256));
+        await sleep(this.chunkDelayMs);
+      }
+      await this.write([4]);
+      const r = await this.readN(2, 3000, '板子回 OK');
+      if (r[0] !== 79 || r[1] !== 75) {                     // 'OK'
+        throw new BoardError('NO_OK', '板子沒有回 OK（程式可能沒送完整）', dec(r));
+      }
+    }
+
+    async _sendPaste(data) {
+      const ws = await this.readN(2, 1500, 'raw-paste 視窗大小');
+      const inc = ws[0] | (ws[1] << 8);
+      let remaining = inc;
+      let i = 0;
+      while (i < data.length) {
+        while (remaining === 0 || this.rx.length) {
+          if (!this.rx.length) {
+            await this._waitData(3000);
+            if (!this.rx.length) throw new TimeoutError('raw-paste 流量控制');
+          }
+          const b = this.rx[0];
+          this.rx = this.rx.slice(1);
+          if (b === 1) remaining += inc;
+          else if (b === 4) {
+            await this.write([4]);
+            throw new BoardError('PASTE_ABORT', '板子中途不收了（程式太長或記憶體不夠）');
+          }
+        }
+        const n = Math.min(remaining, data.length - i);
+        await this.t.write(data.slice(i, i + n));
+        i += n;
+        remaining -= n;
+      }
+      await this.write([4]);
+      await this.readUntil([4], 5000, null, 'raw-paste 收完的回覆');
+    }
+
+    async _sendCode(data) {
+      this.sending = true;
+      try { await this._sendCode2(data); } finally { this.sending = false; }
+      if (this.stopRequested) { this.stopRequested = false; await this.write([3]); }
+    }
+
+    async _sendCode2(data) {
+      if (this.rawPaste !== false) {
+        await this.write([5, 65, 1]);                       // Ctrl-E A Ctrl-A：問板子能不能用 raw-paste
+        const r = await this.readN(2, 1500, 'raw-paste 回覆');
+        if (r[0] === 82 && r[1] === 1) { this.rawPaste = true; return this._sendPaste(data); }
+        this.rawPaste = false;
+        if (!(r[0] === 82 && r[1] === 0)) {
+          // 很舊的韌體：那三個字被當成程式，Ctrl-A 讓它重新進 raw REPL
+          await this.readUntil('REPL; CTRL-B to exit\r\n>', 1500, null, '舊韌體的 raw REPL');
+        }
+      }
+      return this._sendRaw(data);
+    }
+
+    /* 在 raw REPL 裡跑一段程式；follow＝等它跑完（out／err 邊跑邊交給 onOut／onErr） */
+    async exec(code, opt) {
+      opt = opt || {};
+      const data = typeof code === 'string' ? enc(code) : code;
+      await this._sendCode(data);
+      if (opt.follow === false) return null;
+      const out = await this.readUntil([4], opt.timeoutMs == null ? null : opt.timeoutMs, opt.onOut, '程式跑完');
+      const err = await this.readUntil([4], 5000, opt.onErr, '錯誤訊息');
+      await this.readUntil('>', 2000, null, 'raw REPL 的 >');
+      return { out: dec(out), err: dec(err) };
+    }
+
+    async exitRaw() {
+      this.mode = 'monitor';
+      this.rx = new Uint8Array(0);
+      this.lines = new LineSplitter((l) => this._line(l));
+      await this.write([2]);                                // Ctrl-B：回一般 REPL
+    }
+
+    /* Ctrl-C。程式還在送的時候不能夾 Ctrl-C 進去（會變成程式的一部分），等送完再送 */
+    async stop() {
+      if (this.sending) { this.stopRequested = true; return; }
+      await this.write([3]);
+    }
+
+    /* 送一行指令給板子上的程式。正在送程式（或還在 raw REPL 準備）時不送，免得混進程式裡 */
+    async sendLine(text) {
+      if (this.sending || (this.mode === 'repl' && !this.running)) return false;
+      await this.write(enc(String(text).replace(/[\r\n]+/g, ' ').trim() + '\n'));
+      return true;
+    }
+
+    async _guard(fn) {
+      if (this.busy) throw new BoardError('BUSY', '上一個動作還沒做完，等一下');
+      this.busy = true;
+      try { return await fn(); } finally { this.busy = false; }
+    }
+
+    /* 「執行一次」：不存檔，跑完（或按停止）就回監看 */
+    runOnce(code) {
+      return this._guard(async () => {
+        this._info('停住板子上的程式、清乾淨…');
+        await this.enterRaw(true);
+        this._info('送程式（' + enc(code).length + ' 個位元組）…');
+        const fwd = (u8) => { this.outLines.push(u8); if (this.h.onOut) this.h.onOut(dec(u8)); };
+        const errs = [];
+        let r;
+        this.running = true;
+        try { r = await this.exec(code, { onOut: fwd, onErr: (u8) => errs.push(u8) }); } finally { this.running = false; }
+        if (r.err && this.h.onErr) this.h.onErr(r.err);
+        await this.exitRaw();
+        this._info(r.err ? '程式停了（有錯誤或被停止）' : '程式跑完了');
+        return r;
+      });
+    }
+
+    async _writeFile(path, bytes, onProgress) {
+      const p = pyStr(path);
+      const chk = (r, what) => { if (r.err) throw new BoardError('WRITE', what + '失敗', r.err); };
+      chk(await this.exec('#w13:open\nf=open(' + p + ",'wb')\nw=f.write"), '開檔');
+      const CH = 512;
+      for (let i = 0; i < bytes.length; i += CH) {
+        chk(await this.exec('#w13:chunk\nw(' + pyBytes(bytes.slice(i, i + CH)) + ')'), '寫入');
+        if (onProgress) onProgress(Math.min(1, (i + CH) / bytes.length));
+      }
+      chk(await this.exec('#w13:close\nf.close()'), '關檔');
+      // 換一條路回讀：問板子檔案多大，跟送出去的位元組數比
+      const r = await this.exec('#w13:size\nimport os\nprint(os.stat(' + p + ')[6])');
+      const n = parseInt(String(r.out).trim(), 10);
+      if (r.err || n !== bytes.length) {
+        throw new BoardError('VERIFY', '存完回讀大小不對：送了 ' + bytes.length + '，板子上是 ' + (isNaN(n) ? '讀不到' : n), r.err);
+      }
+      return n;
+    }
+
+    /* 「存成 main.py 並重開」 */
+    saveMain(code, onProgress) {
+      return this._guard(async () => {
+        const bytes = enc(code);
+        this._info('停住板子上的程式、清乾淨…');
+        await this.enterRaw(true);
+        this._info('寫進 main.py（' + bytes.length + ' 個位元組）…');
+        const n = await this._writeFile('main.py', bytes, onProgress);
+        this._info('回讀：板子上的 main.py 是 ' + n + ' 個位元組，跟送出去的一樣。重開板子…');
+        await this.exec('#w13:reset\nimport machine\nmachine.reset()', { follow: false });
+        this.mode = 'monitor';
+        this.rx = new Uint8Array(0);
+        this.lines = new LineSplitter((l) => this._line(l));
+        return n;
+      });
+    }
+
+    /* 「板子體檢」：lib 裡有哪些檔、韌體版本 */
+    checkBoard() {
+      return this._guard(async () => {
+        await this.enterRaw(true);
+        const code = '#w13:check\nimport os, sys\ntry:\n print(sorted(os.listdir(\'lib\')))\nexcept OSError:\n print([])\n' +
+          "print(sys.implementation.version[:3])\nprint('main.py' in os.listdir())";
+        const r = await this.exec(code);
+        await this.exitRaw();
+        const lines = r.out.trim().split(/\r?\n/);
+        const libs = (lines[0] || '').replace(/[\[\]' ]/g, '').split(',').filter(Boolean);
+        const ver = (lines[1] || '').replace(/[() ]/g, '').split(',').filter(Boolean).join('.');
+        return { libs: libs, version: ver, hasMain: /True/.test(lines[2] || ''), raw: r.out, err: r.err };
+      });
+    }
+
+    /* 「補上 lib」：把 ezkit 等檔案寫進板子的 lib/ */
+    putLibs(files, onProgress) {
+      return this._guard(async () => {
+        await this.enterRaw(true);
+        await this.exec("#w13:mkdir\nimport os\ntry:\n os.mkdir('lib')\nexcept OSError:\n pass");
+        const names = Object.keys(files);
+        const done = [];
+        for (let k = 0; k < names.length; k++) {
+          this._info('寫 lib/' + names[k] + '（' + (k + 1) + '/' + names.length + '）…');
+          const n = await this._writeFile('lib/' + names[k], enc(files[names[k]]),
+            (f) => onProgress && onProgress((k + f) / names.length));
+          done.push([names[k], n]);
+        }
+        await this.exitRaw();
+        return done;
+      });
+    }
+  }
+
+  const api = { Link, LineSplitter, parseStateLine, pyBytes, TimeoutError, BoardError, RAW_PROMPT, enc, dec, sleep };
+  root.W13Link = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   webserial.js — 瀏覽器的 Web Serial（只有電腦版 Chrome、Edge 有）
+   做法照第 15 課 web/game.html：115200、打開後把 DTR／RTS 放掉（盡量不讓板子重開）、
+   一個讀取迴圈、寫入排隊。給 link.js 用的 transport。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  class WebSerialTransport {
+    constructor(port) {
+      this.port = port;
+      this.onData = null;
+      this.onClose = null;
+      this.reading = false;
+      this.reader = null;
+      this.chain = Promise.resolve();
+    }
+
+    async open() {
+      await this.port.open({ baudRate: 115200 });
+      try { await this.port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (e) { /* 不支援就算了 */ }
+      this.reading = true;
+      this._loop();
+    }
+
+    async _loop() {
+      let broken = null;
+      while (this.reading && this.port.readable) {
+        this.reader = this.port.readable.getReader();
+        try {
+          for (;;) {
+            const r = await this.reader.read();
+            if (r.done) break;
+            if (r.value && this.onData) this.onData(r.value);
+          }
+        } catch (e) {
+          if (this.reading) { this.reading = false; broken = e; }
+        } finally {
+          try { this.reader.releaseLock(); } catch (e) { /* 已經放掉了 */ }
+          this.reader = null;
+        }
+      }
+      if (broken) {
+        try { await this.port.close(); } catch (e) { /* 關不掉也沒關係 */ }
+        if (this.onClose) this.onClose(broken);
+      }
+    }
+
+    write(u8) {
+      const p = this.chain.then(async () => {
+        if (!this.port.writable) throw new Error('連接埠已經關了');
+        const w = this.port.writable.getWriter();
+        try { await w.write(u8); } finally { w.releaseLock(); }
+      });
+      this.chain = p.catch(() => {});
+      return p;
+    }
+
+    async close() {
+      this.reading = false;
+      try { if (this.reader) await this.reader.cancel(); } catch (e) { /* */ }
+      try { await this.chain; } catch (e) { /* */ }
+      try { await this.port.close(); } catch (e) { /* */ }
+    }
+  }
+
+  const api = { WebSerialTransport, supported: typeof navigator !== 'undefined' && 'serial' in navigator };
+  root.W13Serial = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   lint.js — 「體檢」：把 AI（或自己）寫的程式送進板子之前，先抓常見的坑
+   ---------------------------------------------------------------------
+   紅＝很可能會壞（燈不亮、當機、USB 斷線、外流密碼）；黃＝可能不是你要的，看一下再決定。
+   這不是完整的 Python 檢查器：沒抓到不代表沒問題，最後還是要上板子看。
+   腳位事實出處：maker-esp32 的 AGENTS.md 腳位表、lib/ezkit.py（382a5d4）、原廠腳位對照圖。
+   11/28 決定這週不用 ezkit：零件在起始程式最上面用 machine 自己建，所以改抓「用了沒建的名字」。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  // 板子上焊好零件的腳：GPIO → [零件, 板面標號, 名字（舊 ezkit 時代的名字，只用在 ezkit 那條提醒）]
+  const USED = {
+    16: ['紅燈', 'IO4', 'led_red'], 12: ['黃燈', 'IO5', 'led_yellow'], 13: ['綠燈', 'IO6', 'led_blue'],
+    26: ['彩色燈', 'IO16', 'np'], 14: ['蜂鳴器', 'IO0', 'buzzer'], 5: ['按鈕 A', 'IO11', 'btn_a'],
+    36: ['按鈕 B', 'IO15', 'btn_b'], 39: ['光感測器', 'IO1', 'light_sensor'], 34: ['旋鈕', 'IO2', 'potentiometer'],
+    15: ['溫溼度 DHT11', 'IO7', 'dht_sensor'], 33: ['紅外線接收', 'IO3', 'ir_pin'], 25: ['繼電器', 'IO13', 'relay'],
+    21: ['OLED（SDA）', 'IO18', 'oled／i2c'], 22: ['OLED（SCL）', 'IO17', 'oled／i2c'],
+  };
+  // 板面標號 IOn → 真正的 GPIO（只列有零件的）
+  const LABEL = { 4: 16, 5: 12, 6: 13, 16: 26, 0: 14, 11: 5, 15: 36, 1: 39, 2: 34, 7: 15, 3: 33, 13: 25, 18: 21, 17: 22 };
+  const FREE = { 27: 'IO14', 4: 'IO12', 32: 'IO9', 17: 'IO10', 35: 'IO8' };
+  const INPUT_ONLY = [34, 35, 36, 39];
+  // 起始程式建好的名字＋舊 ezkit 的名字：用了卻沒建（也沒 import）就會 NameError
+  const BOARD_NAMES = ['led_red', 'led_yellow', 'led_green', 'np', 'np_fill', 'buzzer', 'btn_a', 'btn_b', 'light_sensor',
+    'knob', 'dht_sensor', 'relay', 'oled', 'all_leds_off',
+    'led_blue', 'potentiometer', 'ir_pin', 'oled_zh', 'draw_text', 'led_red_pwm', 'led_yellow_pwm', 'led_blue_pwm'];
+  function isDefined(src, nm) {
+    const w = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('\\bdef\\s+' + w + '\\b').test(src) ||
+      new RegExp('(^|[\\s,(])' + w + '\\s*(,[^=\\n]*)?=(?!=)', 'm').test(src) ||
+      new RegExp(',\\s*' + w + '\\s*=(?!=)').test(src) ||
+      new RegExp('^\\s*(from\\s+\\S+\\s+)?import\\s+[^\\n]*\\b' + w + '\\b', 'm').test(src) ||
+      new RegExp('\\bas\\s+' + w + '\\b').test(src) ||
+      new RegExp('\\bfor\\s+' + w + '\\b').test(src);
+  }
+
+  function lineOf(code, idx) { return code.slice(0, idx).split('\n').length; }
+
+  function stripComments(code) {   // 把 # 後面換成空白（字串裡的 # 不管，夠用）
+    return code.split('\n').map((l) => {
+      let q = null;
+      for (let i = 0; i < l.length; i++) {
+        const c = l[i];
+        if (q) { if (c === q && l[i - 1] !== '\\') q = null; }
+        else if (c === '"' || c === "'") q = c;
+        else if (c === '#') return l.slice(0, i) + ' '.repeat(l.length - i);
+      }
+      return l;
+    }).join('\n');
+  }
+
+  /* zhChars：OLED 字型認得的中文字（建置時從 zhfont.py 抽出來） */
+  function lint(code, zhChars) {
+    const out = [];
+    const add = (level, line, msg) => out.push({ level, line, msg });
+    const src = stripComments(code);
+    const usesEz = /from\s+lib\.ezkit\s+import/.test(src) || /import\s+lib\.ezkit/.test(src);
+
+    // 1. 腳位
+    const pinRe = /\b(Pin|PWM|ADC)\s*\(\s*(?:Pin\s*\(\s*)?(\d+)/g;
+    const asPwm = {}, asPin = {};
+    let m;
+    while ((m = pinRe.exec(src))) {
+      const n = parseInt(m[2], 10);
+      const ln = lineOf(src, m.index);
+      const isPwm = m[0].startsWith('PWM');
+      (isPwm ? asPwm : asPin)[n] = ln;
+      if (n === 1 || n === 3) { add('red', ln, 'GPIO ' + n + ' 是 USB 序列埠的線，拿來用會讓網頁跟板子斷線。'); continue; }
+      if (n >= 6 && n <= 11) { add('red', ln, 'GPIO ' + n + ' 接著板子內部的記憶體，用了會當機。' + (LABEL[n] ? '（板面標的 IO' + n + ' 是' + USED[LABEL[n]][0] + '，程式裡要寫 GPIO ' + LABEL[n] + '。）' : '')); continue; }
+      if (usesEz && USED[n]) {
+        const u = USED[n];
+        add('red', ln, 'GPIO ' + n + ' 是' + u[0] + '，ezkit 已經設定好了，直接用 ' + u[2] + '；再建一次 Pin／PWM 會互搶，燈或聲音就不聽話。');
+        continue;
+      }
+      if (LABEL[n] !== undefined && !USED[n] && LABEL[n] !== n) {
+        add('yellow', ln, 'Pin(' + n + ') 是 GPIO ' + n + (FREE[n] ? '（空腳，板面 ' + FREE[n] + '）' : '') + '。板面印著 IO' + n + ' 的是' + USED[LABEL[n]][0] + '，它其實是 GPIO ' + LABEL[n] + '。你要的是哪一個？');
+      }
+      if (n === 0 || n === 2 || n === 12 || n === 15) {
+        if (!USED[n]) add('yellow', ln, 'GPIO ' + n + ' 會影響開機（開機時要固定高低），外接零件盡量改用 GPIO 27、32、17。');
+      }
+    }
+    for (const n in asPwm) {
+      if (asPin[n] !== undefined && /Pin\s*\(\s*\d+\s*,\s*Pin\.OUT/.test(src)) {
+        const re = new RegExp('Pin\\s*\\(\\s*' + n + '\\s*,\\s*Pin\\.OUT');
+        if (re.test(src)) add('red', asPwm[n], '同一隻腳 GPIO ' + n + ' 同時當開關（Pin.OUT）又當 PWM：後建的會把腳搶走，on() 就不會亮。選一種用法。');
+      }
+    }
+    const pull = /Pin\s*\(\s*(34|35|36|39)\s*,[^)]*PULL_UP/g;
+    while ((m = pull.exec(src))) add('red', lineOf(src, m.index), 'GPIO ' + m[1] + ' 只能當輸入、沒有內建上拉電阻，PULL_UP 沒有用。');
+
+    // 2. 這週不用 ezkit；用了零件的名字卻沒建
+    if (usesEz) {
+      add('yellow', lineOf(src, src.search(/lib\.ezkit/)), '這週不用 lib.ezkit：照起始程式最上面「板子上的零件」那段，用 machine 的 Pin／PWM／ADC 自己建零件（AI 給的若有 ezkit，請它改）。');
+    } else {
+      const noStr = src.replace(/"[^"\n]*"|'[^'\n]*'/g, '""');
+      const missing = BOARD_NAMES.filter((nm) => new RegExp('\\b' + nm + '\\b').test(noStr) && !isDefined(noStr, nm));
+      for (const nm of missing.slice(0, 3)) {
+        const i = noStr.search(new RegExp('\\b' + nm + '\\b'));
+        add('red', lineOf(src, i), '用了 ' + nm + '，但程式裡沒有建它（會出現 NameError）。照起始程式最上面「板子上的零件」那段，把建 ' + nm + ' 的那一行抄過來。');
+      }
+    }
+    // 同一隻腳建兩次（Pin.OUT＋PWM 的情況下面另外抓、而且是紅的）
+    const seen = {};
+    const pinRe2 = /\b(Pin|PWM|ADC)\s*\(\s*(?:Pin\s*\(\s*)?(\d+)/g;
+    while ((m = pinRe2.exec(src))) {
+      const n = m[2];
+      if (seen[n] !== undefined && !(asPwm[n] !== undefined && asPin[n] !== undefined)) add('yellow', lineOf(src, m.index), 'GPIO ' + n + ' 在第 ' + seen[n] + ' 行已經建過一次，又建了一次：通常只要建一次，之後用同一個名字。');
+      seen[n] = lineOf(src, m.index);
+    }
+
+    // 3. 迴圈與等待
+    const hasLoop = /while\s+True\s*:/.test(src);
+    const loopAt = src.search(/while\s+True\s*:/);
+    if (hasLoop && !/sleep(_ms|_us)?\s*\(/.test(src.slice(loopAt))) {
+      add('yellow', lineOf(src, loopAt), 'while True 迴圈裡沒有休息（time.sleep_ms(10)）：板子會忙到網頁送的指令來不及處理。');
+    }
+    const longSleep = /time\.sleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)/g;
+    while ((m = longSleep.exec(src))) {
+      if (parseFloat(m[1]) >= 1 && hasLoop && /select|stdin|read_commands/.test(src)) {
+        add('yellow', lineOf(src, m.index), 'time.sleep(' + m[1] + ') 會讓板子整整 ' + m[1] + ' 秒不理網頁；要等的話用 time.ticks_ms() 判斷時間到了沒。');
+      }
+    }
+    if (hasLoop && !/finally\s*:/.test(src) && /buzzer|led_|np\b|np_fill|relay/.test(src)) {
+      add('yellow', lineOf(src, loopAt), '程式被停止時燈和蜂鳴器會停在當下的樣子；加 try／finally，在 finally 裡關燈、buzzer.duty(0)。');
+    }
+    if (/buzzer\.duty\s*\(\s*[1-9]/.test(src) && !/buzzer\.duty\s*\(\s*0\s*\)/.test(src)) {
+      add('yellow', lineOf(src, src.search(/buzzer\.duty\s*\(\s*[1-9]/)), '蜂鳴器開了卻沒有 buzzer.duty(0)：停程式後會一直叫。');
+    }
+
+    // 4. 跟網頁講話的格式
+    const pd = src.search(/print\s*\(\s*\{/);
+    if (pd >= 0) add('yellow', lineOf(src, pd), '直接 print 字典會印成單引號，網頁讀不懂；改成 print(json.dumps(字典))。');
+    if (/json\.dumps/.test(src) && !/import\s+json|import\s+ujson/.test(src)) add('red', lineOf(src, src.search(/json\.dumps/)), '用了 json.dumps 但沒有 import json。');
+    if (/sys\.stdin/.test(src) && !/select/.test(src) && hasLoop) add('yellow', lineOf(src, src.search(/sys\.stdin/)), '直接讀 sys.stdin 會卡住等網頁送字；照起始程式用 select.poll 不等待地讀。');
+
+    // 5. 紅外線
+    if (/irkeys|IRKeys/.test(src) && /oled\.show\s*\(/.test(src)) add('yellow', lineOf(src, src.search(/oled\.show\s*\(/)), '有用遙控器時，畫面更新要寫 ir.show(oled)，不要寫 oled.show()（會把遙控器訊號收壞）。');
+
+    // 6. 危險動作
+    const danger = [[/os\.(remove|unlink|rmdir)\s*\(/, 'red', '程式會刪掉板子上的檔案（可能把 lib 或記好的遙控器鍵刪掉）。真的要刪？'],
+      [/flash_erase|esp\.flash/, 'red', '程式會動到快閃記憶體，可能讓板子開不了機。'],
+      [/deepsleep\s*\(/, 'yellow', '深度睡眠時 USB 會斷，網頁要重新連。'],
+      [/import\s+network|WLAN\s*\(/, 'yellow', '這週走 USB 線，不需要 WiFi；用了 WiFi 也別把密碼寫在程式裡。']];
+    for (const [re, lv, msg] of danger) { const i = src.search(re); if (i >= 0) add(lv, lineOf(src, i), msg); }
+
+    // 7. 金鑰、密碼（看原始碼，含註解）
+    const secret = [/AIza[0-9A-Za-z_-]{20,}/, /\bsk-[A-Za-z0-9_-]{16,}/, /\bgsk_[A-Za-z0-9]{16,}/, /\bsk-or-[A-Za-z0-9_-]{16,}/,
+      /(PASSWORD|PASS|TOKEN|API_KEY|KEY)\s*=\s*["'][^"']{4,}["']/i];
+    for (const re of secret) {
+      const i = code.search(re);
+      if (i >= 0) { add('red', lineOf(code, i), '這一行像金鑰或密碼。程式會存進板子、也可能被交出去；把它拿掉。'); break; }
+    }
+
+    // 8. OLED 中文字型
+    if (zhChars) {
+      const set = new Set(Array.from(zhChars));
+      const bad = new Set();
+      const dt = /(?:draw_text\s*\([^,]+,[^,]+,[^,]+,|oled_zh\s*\()\s*([^)]*)\)/g;
+      while ((m = dt.exec(src))) {
+        for (const s of m[1].match(/"[^"]*"|'[^']*'/g) || []) {
+          for (const ch of s) if (ch.charCodeAt(0) > 127 && !set.has(ch)) bad.add(ch);
+        }
+      }
+      if (bad.size) add('yellow', lineOf(src, src.search(/draw_text|oled_zh/)), 'OLED 的中文字型沒有這些字，會變方塊：' + Array.from(bad).slice(0, 12).join('') + '（換成有的字，或改用英文 oled.text）。');
+    }
+
+    // 9. 基本語法感（括號）
+    let depth = 0;
+    for (const ch of src.replace(/"[^"\n]*"|'[^'\n]*'/g, '')) { if ('([{'.includes(ch)) depth++; else if (')]}'.includes(ch)) depth--; }
+    if (depth !== 0) add('red', 1, '括號數目對不起來（少了或多了 ' + Math.abs(depth) + ' 個），程式可能沒貼完整。');
+    if (/\t/.test(code) && /^ +\S/m.test(code)) add('yellow', 1, '縮排同時用了 Tab 和空白，Python 會報 IndentationError；統一用 4 個空白。');
+
+    out.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === 'red' ? -1 : 1));
+    return out;
+  }
+
+  const api = { lint, USED, LABEL, FREE, INPUT_ONLY };
+  root.W13Lint = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   ai.js — 跟 AI 要程式
+   ---------------------------------------------------------------------
+   兩條路：
+   A. 用金鑰：老師發的 OpenAI 金鑰，網頁直接呼叫 api.openai.com；
+      也可以換成 Google Gemini，或其他「OpenAI 相容」服務（Groq、OpenRouter）。
+      金鑰預設只放在這一頁的記憶體裡（一個變數），不存檔、不放網址、關掉分頁就沒了（勾選才放 sessionStorage）。
+   B. 貼上模式（備案）：不用金鑰。把「提示詞」複製到任何聊天 AI，再把它的回答貼回來。
+   瀏覽器能不能直接呼叫（CORS）：2026-11-27 晚用 curl 對各家網址送預檢（Origin: null，就是直接開 HTML 檔時的來源），
+   各家都回 Access-Control-Allow-Origin（細節見 w13/內容規格.md §〇 D）。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  /* 11/28 決定：不用 ezkit，只用 MicroPython 內建的 machine 模組＋我們這組板子的腳位表。
+     理由：模型熟內建 MicroPython、不認識我們自己寫的 lib；程式裡看得到每個零件怎麼建，學生出錯也找得到。 */
+  const BOARD_FACTS = [
+    '| 零件 | 起始程式裡的名字＝怎麼建的 | 怎麼用 | ESP32 GPIO | 板面印的標號 |',
+    '|---|---|---|---|---|',
+    '| 紅燈 | led_red = Pin(16, Pin.OUT) | value(1) 亮、value(0) 熄 | 16 | IO4 |',
+    '| 黃燈 | led_yellow = Pin(12, Pin.OUT) | 同上 | 12 | IO5 |',
+    '| 綠燈 | led_green = Pin(13, Pin.OUT) | 同上 | 13 | IO6 |',
+    '| 彩色燈 ×3 | np = neopixel.NeoPixel(Pin(26), 3) | np_fill(r, g, b)；或 np[i] = (r, g, b) 後 np.write()（0~255） | 26 | IO16 |',
+    '| 蜂鳴器 | buzzer = PWM(Pin(14), freq=1000, duty=0) | buzzer.freq(880); buzzer.duty(512) 響；buzzer.duty(0) 停（結束一定要停） | 14 | IO0 |',
+    '| 按鈕 A | btn_a = Pin(5, Pin.IN, Pin.PULL_UP) | value()：按下是 0 | 5 | IO11 |',
+    '| 按鈕 B | btn_b = Pin(36, Pin.IN) | value()：按下是 0（GPIO 36 只能輸入、不能加 PULL_UP） | 36 | IO15 |',
+    '| 光感測器 | light_sensor = ADC(Pin(39))，atten(ADC.ATTN_11DB) | read()：0~4095，單讀一次會跳，起始程式已經取平均 | 39 | IO1 |',
+    '| 旋鈕 | knob = ADC(Pin(34))，atten(ADC.ATTN_11DB) | read()：0~4095 | 34 | IO2 |',
+    '| 溫溼度 DHT11 | dht_sensor = dht.DHT11(Pin(15)) | measure() 後 temperature()、humidity()；兩次至少隔 2 秒；包 try/except OSError | 15 | IO7 |',
+    '| 繼電器 | relay = Pin(25, Pin.OUT, value=0) | value(1)／value(0)（只接低電壓） | 25 | IO13 |',
+    '| 紅外線接收 | 起始程式沒有建 | 這週不用 | 33 | IO3 |',
+    '| OLED 128×64 | oled（要板子上的 lib/ssd1306.py；沒回應時是 None） | 用之前先判斷 if oled:；oled.fill(0)、oled.text("English", x, y, 1)、oled.show()；只寫英文；包 try/except OSError | SDA 21、SCL 22 | IO18、IO17 |',
+  ].join('\n');
+
+  function systemPrompt(starter, zhChars) {
+    return [
+      '你是「創客入門」課的 MicroPython 助教。學生多數不是資訊科系。學生會用網頁 IDE 把你寫的程式直接存進 ESP32 的 main.py。',
+      '板子：Circus ESP32 EZ Start Kit+，MicroPython v1.28 以上。零件都焊在擴充板上，學生不用接線。',
+      '',
+      '【只用 MicroPython 內建的東西】用 machine 模組（Pin、PWM、ADC、SoftI2C）和內建的 time、sys、select、json、dht、neopixel。',
+      '不要 import lib.ezkit 或其他自製函式庫：這週不用它們，學生要看得懂程式裡每個零件是怎麼建的。唯一的例外是 OLED 要用板子上的 lib/ssd1306.py（起始程式已經寫好，照抄）。',
+      '起始程式最上面已經把下表的零件都建好了，直接用那些名字；同一隻腳不要再建第二次（例如又 Pin(16, Pin.OUT) 又 PWM(Pin(16))），後建的會把腳搶走，燈就不聽話。',
+      BOARD_FACTS,
+      '⚠️ 板面印的 IOxx 不是 GPIO 編號：板面 IO4 是紅燈，但紅燈是 GPIO 16；Pin(4) 是另一隻空腳。程式裡一律寫上表的 GPIO。',
+      '要調某顆燈的亮度：把起始程式裡那一行改成 PWM，例如 led_red = PWM(Pin(16), freq=1000, duty=0)，用 led_red.duty(0~1023)；整支程式裡那顆燈的開、關也都改用 duty（開＝duty(1023)、關＝duty(0)），all_leds_off() 跟著改。',
+      '空腳（要外接零件才用）：GPIO 27、4、32、17（可輸入輸出）、35（只能輸入）。GPIO 34、35、36、39 只能輸入、不能寫 Pin.PULL_UP。GPIO 1、3 是 USB 序列埠的線，6～11 接著記憶體，絕對不要用。',
+      '',
+      '【程式怎麼跟網頁講話】USB 序列埠，115200。',
+      '- 板子 → 網頁：每 0.2 秒 print(json.dumps(字典)) 一行，例如 {"knob": 2048, "light": 900, "a": 0, "b": 1, "key": ""}。要給網頁看新資料就在字典加新欄位（英文小寫、值是數字或短字串）。不要直接 print 字典。',
+      '- 網頁 → 板子：一行一個文字指令（例如 red on、rgb 255 0 0、beep）。照起始程式的 read_commands() 用 select.poll 不等待地讀 sys.stdin。收到指令回一行 OK 開頭的文字（不是 JSON）。',
+      '- 主迴圈不能用很長的 time.sleep()：用 time.ticks_ms() 判斷時間到了沒，每圈 time.sleep_ms(10)。程式要能被 Ctrl-C 停下；用 try/finally，finally 裡關燈、buzzer.duty(0)。',
+      '',
+      '【起始程式】以下面這支為底修改，保留最上面建零件那段、read_commands() 與主迴圈的寫法；學生要的功能通常改 read_state()、run_command()、auto_rules() 三個地方就夠。要「每次按下按鈕」這種一按就要反應的，在主迴圈每圈檢查（auto_rules() 每 0.2 秒才跑一次，按太快會漏掉）：',
+      '```python',
+      starter,
+      '```',
+      '',
+      '【回答格式】一定照這個順序：',
+      '1. 先用 2～4 句白話說你改了什麼、學生要怎麼試（按哪個按鈕、轉哪個旋鈕、應該看到什麼）。',
+      '2. 一個 ```python 區塊：完整的 main.py（不是片段），註解用繁體中文。',
+      '3. 如果網頁需要新的按鈕或讀數，再給一個 ```json 區塊（控制面板設定），格式：',
+      '{"panel":{"title":"我的裝置","readings":[{"field":"knob","label":"旋鈕","max":4095}],"buttons":[{"label":"紅燈開","send":"red on"}],"sliders":[{"label":"亮度","send":"bright {v}","min":0,"max":1023}]}}',
+      '   label 用 10 個字以內的短名字（例如「夜燈模式」），超過 20 個字會被截掉。',
+      '   buttons 的 send 與 sliders 的 send（{v} 會換成滑桿的值）必須是你在 run_command() 裡真的有處理的指令；readings 的 field 必須是 read_state() 真的有送的欄位。',
+      '4. 最後「請自己檢查」2～3 點：用到哪些零件與 GPIO、哪裡可能會停住、怎麼確認有效。',
+      '寫完自己對一次：程式裡每個用到的名字都有建（或在起始程式裡）、沒有 import lib.ezkit、沒有同一隻腳建兩次。',
+      '板子上沒有的零件（例如伺服馬達、超音波）不要假裝有：說清楚要外接什麼、接哪隻空腳，並寫「還沒在板子上測過」。',
+      '不要寫 WiFi、網路、金鑰、密碼。用繁體中文、台灣用語。',
+    ].join('\n');
+  }
+
+  function userPrompt(request, currentCode) {
+    return '【目前板子上的程式】\n```python\n' + (currentCode || '（還沒有，請用起始程式）') + '\n```\n\n【我想要】\n' + request;
+  }
+
+  /* 貼上模式：一整段給學生複製 */
+  function pasteText(starter, zhChars, request, currentCode) {
+    return systemPrompt(starter, zhChars) + '\n\n' + userPrompt(request, currentCode);
+  }
+
+  /* 從 AI 的回答拿出程式與面板設定 */
+  function extract(text) {
+    text = String(text || '').replace(/\r\n/g, '\n');
+    const blocks = [];
+    const re = /```([A-Za-z0-9_+-]*)[^\n]*\n([\s\S]*?)```/g;
+    let m;
+    while ((m = re.exec(text))) blocks.push({ lang: m[1].toLowerCase(), body: m[2].replace(/\s+$/, '') + '\n' });
+    let code = null;
+    const py = blocks.filter((b) => /^(python|py|micropython|mpy)$/.test(b.lang));
+    if (py.length) code = py.sort((a, b) => b.body.length - a.body.length)[0].body;
+    else {
+      const anyPy = blocks.find((b) => !b.lang && /(import |def |while |print\()/.test(b.body));
+      if (anyPy) code = anyPy.body;
+      else if (!blocks.length && /(^|\n)(from |import )/.test(text)) code = text.trim() + '\n';   // 只貼了程式本身
+    }
+    let panel = null;
+    for (const b of blocks) {
+      if (b.lang && b.lang !== 'json') continue;
+      try {
+        const o = JSON.parse(b.body);
+        if (o && o.panel) { panel = o.panel; break; }
+      } catch (e) { /* 不是面板設定 */ }
+    }
+    // 程式與面板區塊拿掉的地方留一句話，不然學生只看到一段空白、以為 AI 沒給程式
+    let words = text.replace(re, (blk) => (/^```\s*json/i.test(blk) ? '（控制面板設定 → 已經換到下面「4 控制面板」）' : '（程式 → 已經放進右邊「2 程式」那一格）'))
+      .replace(/\n{3,}/g, '\n\n').trim();
+    if (words.length > 1200) words = words.slice(0, 1200) + '…';
+    return { code, panel, words };
+  }
+
+  function friendlyError(status, body) {
+    const b = String(body || '');
+    if (status === 400 && /API key not valid|API_KEY_INVALID/i.test(b)) return '金鑰不對（貼錯、多了空白，或被刪掉了）。';
+    if (status === 401) return '金鑰不對（貼錯、多了空白，或老師已經換掉這把金鑰）。';
+    if (status === 403) return '這把金鑰不能用這個服務或這個模型（或這個地區不能用）：問老師，或改用貼上模式。';
+    if (status === 404) return '找不到這個模型名稱（模型可能改名了）：按「列出模型」挑一個。';
+    if (status === 429) {
+      if (/insufficient_quota|quota|billing/i.test(b)) return '這把金鑰的額度用完了（到了老師設的上限）：改用貼上模式，並告訴老師。';
+      return '送太快了：等一分鐘再按，或改用貼上模式。';
+    }
+    if (status >= 500) return 'AI 服務那邊出問題，等一下再試，或改用貼上模式。';
+    return '呼叫失敗（' + status + '）。';
+  }
+
+  async function callGemini(o, fetchImpl) {
+    const f = fetchImpl || fetch;
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(o.model) + ':generateContent';
+    let res;
+    try {
+      res = await f(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': o.key },   // 金鑰放標頭，不放網址
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: o.system }] },
+          contents: [{ role: 'user', parts: [{ text: o.user }] }],
+          generationConfig: { temperature: 0.3 },
+        }),
+      });
+    } catch (e) { throw new Error('連不上 AI（教室可能斷網，或網址被擋）：改用貼上模式。'); }
+    const body = await res.text();
+    if (!res.ok) throw new Error(friendlyError(res.status, body));
+    const j = JSON.parse(body);
+    const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+    const text = parts.map((p) => p.text || '').join('');
+    if (!text) throw new Error('AI 沒有回答內容（可能被安全規則擋下）：換個說法再試。');
+    return text;
+  }
+
+  async function listGemini(key, fetchImpl) {
+    const f = fetchImpl || fetch;
+    const res = await f('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': key } });
+    const body = await res.text();
+    if (!res.ok) throw new Error(friendlyError(res.status, body));
+    return (JSON.parse(body).models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => m.name.replace(/^models\//, ''));
+  }
+
+  /* OpenAI 本家（native）：Chat Completions，規則放 developer 角色、不帶 temperature
+     （官方 API reference 2026-11-27：developer 取代 system；新模型的參數支援不一定一樣，所以不帶）。
+     其他 OpenAI 相容服務（Groq、OpenRouter）：system 角色＋temperature 0.3。 */
+  async function callOpenAI(o, fetchImpl) {
+    const f = fetchImpl || fetch;
+    const base = String(o.base || '').replace(/\/+$/, '');
+    const payload = o.native
+      ? { model: o.model, messages: [{ role: 'developer', content: o.system }, { role: 'user', content: o.user }] }
+      : { model: o.model, temperature: 0.3, messages: [{ role: 'system', content: o.system }, { role: 'user', content: o.user }] };
+    let res;
+    try {
+      res = await f(base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.key },
+        body: JSON.stringify(payload),
+      });
+    } catch (e) { throw new Error('連不上 AI（教室可能斷網，或網址打錯）：改用貼上模式。'); }
+    const body = await res.text();
+    if (!res.ok) throw new Error(friendlyError(res.status, body));
+    const j = JSON.parse(body);
+    const text = (((j.choices || [])[0] || {}).message || {}).content || '';
+    if (!text) throw new Error('AI 沒有回答內容：換個說法再試。');
+    return text;
+  }
+
+  async function listOpenAI(base, key, fetchImpl) {
+    const f = fetchImpl || fetch;
+    const res = await f(String(base).replace(/\/+$/, '') + '/models', { headers: { Authorization: 'Bearer ' + key } });
+    const body = await res.text();
+    if (!res.ok) throw new Error(friendlyError(res.status, body));
+    return (JSON.parse(body).data || []).map((m) => m.id).sort();
+  }
+
+  /* 第一個＝預設。OpenAI 模型名稱出處：developers.openai.com/api/docs/models（2026-11-27 查；
+     gpt-6.2-sol「Balances intelligence and cost; for everyday work, including coding」，$2／$10 每百萬詞元） */
+  /* 下拉選單的 OpenAI 模型（第一個＝預設）。11/28 實測：同一份提示詞，兩題（A 鍵計次、夜燈＋按鈕）用假硬體跑、
+     luna／5.4-mini／terra／sol 都過；gpt-5.4-nano 計次題漏掉短按、夜燈題寫出語法錯，所以不列。
+     價格＝官方模型頁每百萬詞元（輸入／輸出），2026-11-28 查；「每次約」以一次約 7,300 輸入＋3,000 輸出、1 美元約 32 元估，⚠️只是估計。 */
+  const OPENAI_MODELS = [
+    { id: 'gpt-6-luna', label: 'gpt-6-luna（最便宜，每次約 0.1 元，先用這個）' },
+    { id: 'gpt-5.4-mini', label: 'gpt-5.4-mini（最快，每次約 0.6 元）' },
+    { id: 'gpt-6.1-terra', label: 'gpt-6.1-terra（每次約 0.7 元）' },
+    { id: 'gpt-6.2-sol', label: 'gpt-6.2-sol（最聰明，每次約 1.4 元；便宜的寫不出來再換）' },
+  ];
+  const PRESETS = {
+    openai: { label: 'OpenAI（老師給的金鑰）', kind: 'openai', native: true, base: 'https://api.openai.com/v1', model: OPENAI_MODELS[0].id },
+    gemini: { label: 'Google Gemini（有免費額度）', kind: 'gemini', model: 'gemini-3.8-flash' },
+    groq: { label: 'Groq（OpenAI 相容）', kind: 'openai', base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b' },
+    openrouter: { label: 'OpenRouter（OpenAI 相容）', kind: 'openai', base: 'https://openrouter.ai/api/v1', model: '' },
+    custom: { label: '其他 OpenAI 相容服務', kind: 'openai', base: '', model: '' },
+  };
+
+  const api = { systemPrompt, userPrompt, pasteText, extract, callGemini, listGemini, callOpenAI, listOpenAI, friendlyError, PRESETS, OPENAI_MODELS, BOARD_FACTS };
+  root.W13AI = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   panel.js — 控制面板：讀數（板子送來的 JSON 欄位）＋按鈕／滑桿／顏色（送一行指令給板子）
+   設定長這樣（AI 也照這個格式給）：
+   {"title":"我的裝置",
+    "readings":[{"field":"knob","label":"旋鈕","max":4095}],
+    "buttons":[{"label":"紅燈開","send":"red on"}],
+    "sliders":[{"label":"亮度","send":"bright {v}","min":0,"max":1023}],
+    "colors":[{"label":"彩色燈","send":"rgb {r} {g} {b}"}]}
+   所有文字都用 textContent 放進畫面（AI 給的設定不會被當成網頁程式執行）。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  const DEFAULT_PANEL = {
+    title: 'W13 起始面板',
+    readings: [
+      { field: 'knob', label: '旋鈕', max: 4095 },
+      { field: 'light', label: '光線', max: 4095 },
+      { field: 'temp', label: '溫度', unit: '°C', max: 50 },
+      { field: 'hum', label: '濕度', unit: '%', max: 100 },
+      { field: 'a', label: 'A 鍵', max: 1 },
+      { field: 'b', label: 'B 鍵', max: 1 },
+    ],
+    buttons: [
+      { label: '紅燈開', send: 'red on' }, { label: '紅燈關', send: 'red off' },
+      { label: '黃燈開', send: 'yellow on' }, { label: '黃燈關', send: 'yellow off' },
+      { label: '綠燈開', send: 'green on' }, { label: '綠燈關', send: 'green off' },
+      { label: '嗶一聲', send: 'beep' }, { label: '全部關', send: 'off' },
+    ],
+    sliders: [],
+    colors: [{ label: '彩色燈', send: 'rgb {r} {g} {b}' }],
+  };
+
+  const s = (v, n) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').slice(0, n || 40);
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
+
+  /* 把（可能是 AI 給的）設定整理乾淨；回傳 {panel, problems} */
+  function normalize(p) {
+    const problems = [];
+    if (!p || typeof p !== 'object') return { panel: JSON.parse(JSON.stringify(DEFAULT_PANEL)), problems: ['不是面板設定，改用預設面板'] };
+    const arr = (k) => (Array.isArray(p[k]) ? p[k].slice(0, 16) : []);
+    const out = {
+      title: s(p.title || '我的控制面板', 30),
+      readings: arr('readings').filter((r) => r && /^[A-Za-z_][A-Za-z0-9_]{0,20}$/.test(r.field)).map((r) => ({
+        field: r.field, label: s(r.label || r.field, 20), unit: s(r.unit, 6), min: num(r.min, 0), max: num(r.max, 100),
+      })),
+      buttons: arr('buttons').filter((b) => b && b.send).map((b) => ({ label: s(b.label || b.send, 20), send: s(b.send, 58) })),
+      sliders: arr('sliders').filter((b) => b && b.send).map((b) => ({ label: s(b.label || b.send, 20), send: s(b.send, 50), min: num(b.min, 0), max: num(b.max, 100) })),
+      colors: arr('colors').filter((b) => b && b.send).map((b) => ({ label: s(b.label || '顏色', 20), send: s(b.send, 50) })),
+    };
+    if (Array.isArray(p.readings) && out.readings.length < p.readings.length) problems.push('有讀數的欄位名稱不合格（要英文開頭、只有英數與底線），略過了');
+    for (const b of out.sliders) if (!b.send.includes('{v}')) problems.push('滑桿「' + b.label + '」的指令裡沒有 {v}，值送不出去');
+    for (const b of out.colors) if (!/\{r\}/.test(b.send)) problems.push('顏色「' + b.label + '」的指令裡沒有 {r} {g} {b}');
+    if (!out.readings.length && !out.buttons.length && !out.sliders.length && !out.colors.length) problems.push('面板是空的');
+    return { panel: out, problems };
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* 畫面板。send(text) 要回傳 Promise<boolean>（送出去了沒） */
+  function render(container, config, send, onSent) {
+    const { panel } = normalize(config);
+    container.textContent = '';
+    container.appendChild(el('h3', 'pn-title', panel.title));
+    const meters = {};
+    if (panel.readings.length) {
+      const box = el('div', 'pn-readings');
+      for (const r of panel.readings) {
+        const card = el('div', 'pn-meter');
+        card.appendChild(el('span', 'pn-label', r.label));
+        const v = el('b', 'pn-value', '—');
+        card.appendChild(v);
+        const bar = el('i', 'pn-bar');
+        const fill = el('i', 'pn-fill');
+        bar.appendChild(fill);
+        card.appendChild(bar);
+        box.appendChild(card);
+        meters[r.field] = { r, v, fill };
+      }
+      container.appendChild(box);
+    }
+    const extra = el('p', 'pn-extra', '');
+    container.appendChild(extra);
+    const fire = async (text) => {
+      const ok = await send(text);
+      if (onSent) onSent(text, ok);
+    };
+    if (panel.buttons.length) {
+      const row = el('div', 'pn-buttons');
+      for (const b of panel.buttons) {
+        const btn = el('button', 'pn-btn', b.label);
+        btn.type = 'button';
+        btn.title = '送出：' + b.send;
+        btn.addEventListener('click', () => fire(b.send));
+        row.appendChild(btn);
+      }
+      container.appendChild(row);
+    }
+    for (const sl of panel.sliders) {
+      const row = el('label', 'pn-slider');
+      row.appendChild(el('span', 'pn-label', sl.label));
+      const inp = el('input');
+      inp.type = 'range'; inp.min = sl.min; inp.max = sl.max; inp.value = sl.min;
+      const val = el('output', 'pn-out', String(sl.min));
+      inp.addEventListener('input', () => { val.textContent = inp.value; });
+      inp.addEventListener('change', () => fire(sl.send.replace(/\{v\}/g, inp.value)));   // 放開才送，免得一秒送幾十行
+      row.appendChild(inp); row.appendChild(val);
+      container.appendChild(row);
+    }
+    for (const c of panel.colors) {
+      const row = el('label', 'pn-color');
+      row.appendChild(el('span', 'pn-label', c.label));
+      const inp = el('input');
+      inp.type = 'color'; inp.value = '#000000';
+      inp.addEventListener('change', () => {
+        const h = inp.value;
+        const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
+        fire(c.send.replace(/\{r\}/g, r).replace(/\{g\}/g, g).replace(/\{b\}/g, b));
+      });
+      row.appendChild(inp);
+      container.appendChild(row);
+    }
+    return {
+      panel,
+      update(state) {
+        const others = [];
+        for (const k in state) {
+          const m = meters[k];
+          const v = state[k];
+          if (!m) { if (others.length < 8) others.push(k + '＝' + s(v, 12)); continue; }
+          m.v.textContent = (typeof v === 'number' ? (Math.round(v * 10) / 10) : s(v, 12)) + (m.r.unit ? ' ' + m.r.unit : '');
+          if (typeof v === 'number') {
+            const pct = Math.max(0, Math.min(100, ((v - m.r.min) / ((m.r.max - m.r.min) || 1)) * 100));
+            m.fill.style.width = pct + '%';
+          }
+        }
+        extra.textContent = others.length ? '面板沒放的欄位：' + others.join('、') : '';
+      },
+    };
+  }
+
+  const api = { DEFAULT_PANEL, normalize, render };
+  root.W13Panel = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   fakeboard.js — 假的 ESP32（模擬器與自動測試共用）
+   ---------------------------------------------------------------------
+   ⚠️ 它「不會」真的執行你的 Python。它只做三件事：
+   1. 照 MicroPython 的規矩回應 Ctrl-C／Ctrl-A／Ctrl-B／Ctrl-D 與 raw-paste（讓 IDE 的流程能完整走一遍）；
+   2. 認得 IDE 自己送的幾段小程式（開頭有 #w13: 記號）：寫檔、回讀大小、體檢、重開；
+   3. 收到「會一直跑的程式」（有 while True）就假裝成 W13 起始程式：每 0.2 秒送一行 JSON、
+      照第 11／15 課的指令表亮燈嗶聲並回 OK。其他程式只回一句「模擬器沒有真的執行」。
+   回應字樣照 2026-11-27 晚 msi 接 COM6 真板實跑的輸出（MicroPython v1.28.0）。
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  const enc = (s) => new TextEncoder().encode(s);
+  const dec = (u8) => new TextDecoder().decode(u8);
+  const BANNER = 'MicroPython v1.28.0 on 2026-04-06; Generic ESP32 module with ESP32\r\nType "help()" for more information.\r\n';
+  const RAW = 'raw REPL; CTRL-B to exit\r\n';
+  const later = (typeof setImmediate === 'function') ? setImmediate : (fn) => setTimeout(fn, 0);
+  const STARTER_HELLO = 'W13 起始程式：開始送資料（每 0.2 秒一行）';
+
+  function parsePyBytes(lit) {     // 只解 IDE 自己產的 b'...'：可見字元、\xNN、\\、\'
+    const out = [];
+    let i = 0;
+    while (i < lit.length) {
+      const c = lit[i];
+      if (c === '\\') {
+        const n = lit[i + 1];
+        if (n === 'x') { out.push(parseInt(lit.substr(i + 2, 2), 16)); i += 4; continue; }
+        if (n === '\\' || n === "'") { out.push(n.charCodeAt(0)); i += 2; continue; }
+        if (n === 'n') { out.push(10); i += 2; continue; }
+        if (n === 'r') { out.push(13); i += 2; continue; }
+        if (n === 't') { out.push(9); i += 2; continue; }
+        out.push(92); i += 1; continue;
+      }
+      out.push(c.charCodeAt(0));
+      i += 1;
+    }
+    return Uint8Array.from(out);
+  }
+
+  class FakeBoard {
+    /* opt.paste：'yes'（預設）／'no'（回 R\x00）／'old'（不懂 raw-paste）；opt.window：raw-paste 視窗；
+       opt.files：板上檔案 {路徑: 字串}；opt.bootNoise：重開時先吐一段亂碼（像真板開機的 ROM 訊息） */
+    constructor(opt) {
+      opt = opt || {};
+      this.paste = opt.paste || 'yes';
+      this.window = opt.window || 256;          // 真板（v1.28.0）回 R、1、0x00 0x01＝視窗 256 位元組
+      this.files = {};
+      const f = opt.files || { 'boot.py': '# boot.py\n', 'lib/ezkit.py': '# ezkit\n', 'lib/ssd1306.py': '#\n', 'lib/zhfont.py': '#\n', 'lib/irkeys.py': '#\n', 'main.py': '# 第 10 課\nwhile True:\n    pass\n' };
+      for (const k in f) this.files[k] = typeof f[k] === 'string' ? enc(f[k]) : f[k];
+      this.bootNoise = !!opt.bootNoise;
+      this.tick = opt.tickMs || 200;
+      this.inputs = { knob: 2048, light: 1500, a: 0, b: 0, temp: 25, hum: 60 };
+      this.out = { red: 0, yellow: 0, green: 0, rgb: [0, 0, 0], beeps: 0 };
+      this.onOutput = null;        // (Uint8Array) => void
+      this.onChange = null;        // 燈號變了 → 畫面更新
+      this.state = 'friendly';
+      this.buf = [];
+      this.cmd = '';
+      this.timer = null;
+      this.pasteCount = 0;
+      this.execLog = [];           // 測試用：收到的每段程式
+      this.extraFields = [];       // 模擬器：控制面板要的其他欄位，送亂數
+    }
+
+    emit(s) {
+      const u8 = typeof s === 'string' ? enc(s) : s;
+      later(() => { if (this.onOutput) this.onOutput(u8); });
+    }
+
+    receive(u8) { for (const b of u8) this._byte(b); }
+
+    _changed() { if (this.onChange) this.onChange(this.out); }
+
+    /* ---- 會一直跑的程式：假裝成 W13 起始程式 ---- */
+    _startProgram(where) {
+      this.state = where;              // 'program'（開機跑 main.py）或 'exec'（執行一次）
+      this.cmd = '';
+      this.emit(STARTER_HELLO + '\r\n');
+      this.timer = setInterval(() => this._sendState(), this.tick);
+    }
+
+    _sendState() {
+      const s = { knob: this.inputs.knob | 0, light: this.inputs.light | 0, a: this.inputs.a ? 1 : 0, b: this.inputs.b ? 1 : 0, key: '', temp: this.inputs.temp, hum: this.inputs.hum };
+      for (const f of this.extraFields) if (!(f in s)) s[f] = Math.round(Math.random() * 100);
+      // MicroPython 的 json.dumps 冒號、逗號後面有空白（真板輸出）
+      this.emit(JSON.stringify(s).replace(/,"/g, ', "').replace(/":/g, '": ') + '\r\n');
+    }
+
+    _stopProgram() { if (this.timer) clearInterval(this.timer); this.timer = null; }
+
+    _command(text) {
+      const w = text.trim().toLowerCase().split(/\s+/);
+      const leds = { red: 'red', yellow: 'yellow', green: 'green', blue: 'green' };
+      let reply;
+      if (leds[w[0]] && w.length > 1) { this.out[leds[w[0]]] = w[1] === 'on' ? 1 : 0; reply = 'OK ' + w[0] + ' ' + w[1]; }
+      else if (w[0] === 'rgb' && w.length === 4) {
+        const v = w.slice(1).map((x) => parseInt(x, 10));
+        if (v.some(isNaN)) reply = "? invalid syntax for integer with base 10: '" + w.slice(1).find((x) => isNaN(parseInt(x, 10))) + "'";
+        else { this.out.rgb = v.map((x) => Math.max(0, Math.min(255, x))); reply = 'OK rgb'; }
+      } else if (w[0] === 'beep') { this.out.beeps += 1; reply = 'OK beep'; }
+      else if (w[0] === 'off') { this.out.red = this.out.yellow = this.out.green = 0; this.out.rgb = [0, 0, 0]; reply = 'OK all off'; }
+      else reply = '? try: red on / green on / rgb 255 0 0 / beep / off';
+      this._changed();
+      this.emit(reply + '\r\n');
+    }
+
+    _boot(fromReset) {
+      this._stopProgram();
+      this.state = 'booting';
+      setTimeout(() => {
+        if (fromReset && this.bootNoise) this.emit(Uint8Array.from([0xff, 0x00, 0x3f, 0x0d, 0x0a, 0x9c, 0x2a]));
+        if (fromReset) this.emit("ets Jul 29 2019 12:21:46\r\n\r\nrst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\n");
+        const main = this.files['main.py'] ? dec(this.files['main.py']) : '';
+        if (/while\s+True/.test(main)) this._startProgram('program');
+        else { this.state = 'friendly'; this.emit(BANNER + '>>> '); }
+      }, fromReset ? 150 : 20);
+    }
+
+    _finish(out, err) {
+      this.state = 'raw';
+      this.emit((out || '') + '\x04' + (err || '') + '\x04>');
+    }
+
+    _execute(bytes) {
+      const code = dec(bytes);
+      this.execLog.push(code);
+      const head = code.split('\n')[0];
+      let m;
+      if (head === '#w13:open') {
+        m = code.match(/open\('([^']+)'/);
+        this.openPath = m[1]; this.openData = [];
+        return this._finish('', '');
+      }
+      if (head === '#w13:chunk') {
+        m = code.match(/w\(b'([\s\S]*)'\)\s*$/);
+        if (!this.openPath) return this._finish('', 'Traceback (most recent call last):\r\nNameError: name \'w\' isn\'t defined\r\n');
+        this.openData.push(parsePyBytes(m[1]));
+        return this._finish('', '');
+      }
+      if (head === '#w13:close') {
+        const total = this.openData.reduce((n, a) => n + a.length, 0);
+        const all = new Uint8Array(total);
+        let o = 0;
+        for (const a of this.openData) { all.set(a, o); o += a.length; }
+        this.files[this.openPath] = all;
+        this.openPath = null;
+        return this._finish('', '');
+      }
+      if (head === '#w13:size') {
+        m = code.match(/stat\('([^']+)'\)/);
+        const f = this.files[m[1]];
+        if (!f) return this._finish('', 'Traceback (most recent call last):\r\n  File "<stdin>", line 3, in <module>\r\nOSError: [Errno 2] ENOENT\r\n');
+        return this._finish(f.length + '\r\n', '');
+      }
+      if (head === '#w13:check') {
+        const libs = Object.keys(this.files).filter((k) => k.startsWith('lib/')).map((k) => "'" + k.slice(4) + "'").sort();
+        return this._finish('[' + libs.join(', ') + ']\r\n(1, 28, 0)\r\n' + ('main.py' in this.files ? 'True' : 'False') + '\r\n', '');
+      }
+      if (head === '#w13:mkdir') return this._finish('', '');
+      if (head === '#w13:reset') { this._boot(true); return; }    // 真板：machine.reset() 之後什麼都不回，直接重開
+      // ---- 學生的程式 ----
+      if (/1\s*\/\s*0/.test(code)) {
+        return this._finish('', 'Traceback (most recent call last):\r\n  File "<stdin>", line 1, in <module>\r\nZeroDivisionError: divide by zero\r\n');
+      }
+      if (/while\s+True/.test(code)) { this._startProgram('exec'); return; }
+      const n = code.split('\n').length;
+      this._finish('（模擬器）收到你的程式 ' + n + ' 行，但模擬器不會真的執行 Python；真正的結果要接板子看。\r\n', '');
+    }
+
+    _byte(b) {
+      switch (this.state) {
+        case 'booting':
+          return;
+        case 'program':
+        case 'exec':
+          if (b === 3) {
+            this._stopProgram();
+            const tb = 'Traceback (most recent call last):\r\n  File "' + (this.state === 'program' ? 'main.py' : '<stdin>') + '", line 170, in <module>\r\nKeyboardInterrupt: \r\n';
+            if (this.state === 'program') { this.state = 'friendly'; this.emit(tb + BANNER + '>>> '); }
+            else this._finish('', tb);
+            return;
+          }
+          if (b === 10 || b === 13) { if (this.cmd.trim()) this._command(this.cmd); this.cmd = ''; return; }
+          if (this.cmd.length < 60) this.cmd += String.fromCharCode(b);
+          return;
+        case 'friendly':
+          if (b === 1) { this.state = 'raw'; this.buf = []; this.emit('\r\n' + RAW + '>'); return; }
+          if (b === 3) { this.emit('\r\n>>> '); this.buf = []; return; }
+          if (b === 4) { this.emit('MPY: soft reboot\r\n'); this._boot(false); return; }
+          if (b === 13) { this.emit('\r\n>>> '); return; }
+          this.emit(Uint8Array.from([b]));          // 一般 REPL 會回顯
+          return;
+        case 'raw':
+          // raw-paste 的開頭：Ctrl-E、A、Ctrl-A（要先判斷，不然 Ctrl-A 會被當成「重新進 raw REPL」）
+          if (this.paste !== 'old' && this.buf.length === 2 && this.buf[0] === 5 && this.buf[1] === 65 && b === 1) {
+            this.buf = [];
+            if (this.paste === 'no') { this.emit(Uint8Array.from([82, 0])); return; }
+            this.state = 'paste';
+            this.pasteCount = 0;
+            this.emit(Uint8Array.from([82, 1, this.window & 255, this.window >> 8]));
+            return;
+          }
+          if (b === 1) { this.buf = []; this.emit('\r\n' + RAW + '>'); return; }
+          if (b === 2) { this.state = 'friendly'; this.buf = []; this.emit('\r\n' + BANNER + '>>> '); return; }
+          if (b === 3) { this.buf = []; return; }
+          if (b === 4) {
+            if (!this.buf.length) {                 // 空白時 Ctrl-D＝軟重開，留在 raw REPL，main.py 不跑
+              this.emit('OK\r\nMPY: soft reboot\r\n' + RAW + '>');
+              return;
+            }
+            const code = Uint8Array.from(this.buf);
+            this.buf = [];
+            this.emit('OK');
+            this.state = 'running';
+            later(() => this._execute(code));
+            return;
+          }
+          this.buf.push(b);
+          return;
+        case 'paste':
+          if (b === 4) {
+            const code = Uint8Array.from(this.buf);
+            this.buf = [];
+            this.emit('\x04');
+            this.state = 'running';
+            later(() => this._execute(code));
+            return;
+          }
+          this.buf.push(b);
+          this.pasteCount += 1;
+          if (this.pasteCount >= this.window) { this.pasteCount -= this.window; this.emit('\x01'); }
+          return;
+        default:
+          return;   // running：正在編譯，暫時不收
+      }
+    }
+  }
+
+  /* 給 Link 用的 transport */
+  function simTransport(board) {
+    const t = {
+      onData: null,
+      write(u8) { later(() => board.receive(u8)); return Promise.resolve(); },
+      close() { board._stopProgram(); return Promise.resolve(); },
+    };
+    board.onOutput = (u8) => { if (t.onData) t.onData(u8); };
+    return t;
+  }
+
+  const api = { FakeBoard, simTransport, parsePyBytes, STARTER_HELLO };
+  root.W13Fake = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* =====================================================================
+   app.js — 把 link／lint／ai／panel／fakeboard 接到畫面上
+   W13_DATA 由 build_ide.py 放進來：starter、examples、libs、zhChars、panelPage、scripts
+   ===================================================================== */
+(function () {
+  'use strict';
+  const D = window.W13_DATA;
+  const $ = (id) => document.getElementById(id);
+  const AI = window.W13AI, LN = window.W13Link, LT = window.W13Lint, PN = window.W13Panel, FK = window.W13Fake, WS = window.W13Serial;
+
+  let link = null, transport = null, sim = null;
+  let apiKey = '';                 // 只放記憶體
+  const history = [];
+  let panelView = null;
+  let panelConfig = JSON.parse(JSON.stringify(PN.DEFAULT_PANEL));
+
+  /* ---------- 序列埠監看 ---------- */
+  const LOG_MAX = 400;
+  function log(text, cls) {
+    const box = $('log');
+    const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    const span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = text + '\n';
+    box.appendChild(span);
+    while (box.childNodes.length > LOG_MAX) box.removeChild(box.firstChild);
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+  let jsonCount = 0;
+  const hooks = {
+    onLine: (l, m) => {
+      if (m.json) { jsonCount++; if ($('showJson').checked) log(l, 'json'); return; }
+      if (l.trim() === '' || l === '>>> ') return;
+      log(l, /Traceback|Error|錯誤/.test(l) ? 'err' : '');
+    },
+    onState: (s) => { if (panelView) panelView.update(s); },
+    onErr: (t) => { for (const l of t.split(/\r?\n/)) if (l.trim()) log(l, 'err'); explainError(t); },
+    onInfo: (t) => log('（' + t + '）', 'info'),
+  };
+
+  function explainError(t) {
+    // 只拿「學生自己的程式」那幾層的行號（<stdin>＝按「執行一次」、main.py＝存在板子上的）；
+    // lib/ 裡的行號是板子內建函式庫的，叫學生去看自己程式第 105 行只會讓人找不到（11/28 實測）
+    const frames = [...t.matchAll(/File "([^"]+)", line (\d+)/g)].map(f => ({ file: f[1], line: +f[2] }));
+    const mine = frames.filter(f => f.file === '<stdin>' || f.file === 'main.py');
+    const inLib = frames.length > 0 && /^lib\//.test(frames[frames.length - 1].file);
+    const last = (t.trim().split(/\r?\n/).pop() || '');
+    let tip = '';
+    const oledDead = /ENODEV|ETIMEDOUT/.test(last) && frames.some(f => /ssd1306|ezkit/.test(f.file));
+    if (oledDead) {
+      tip = 'OLED 螢幕沒回應（不是你的邏輯寫錯）。建 oled 的那幾行要包 try/except，沒回應就讓 oled = None，其他零件照常（照起始程式的寫法）。'
+        + '要用螢幕的話：① 拔掉 USB 線再插回去，再按一次「連接板子」；② 還是一樣就請老師看螢幕有沒有鬆。';
+      log('→ ' + tip, 'info');
+      return;
+    }
+    if (/KeyboardInterrupt/.test(last)) tip = '這是你按了「停止」，不是錯誤。';
+    else if (/NameError/.test(last)) tip = '用了一個程式裡沒建的名字（打錯字，或忘了在最上面建那個零件，例如 led_red = Pin(16, Pin.OUT)）。';
+    else if (/SyntaxError|IndentationError/.test(last)) tip = '語法錯：括號、冒號或縮排不對。';
+    else if (/ImportError|no module/i.test(last)) tip = '板子上沒有這個模組：這週只用 MicroPython 內建的（machine、time、dht、neopixel…），請 AI 不要 import 別的函式庫；OLED 的 lib.ssd1306 要照起始程式包在 try 裡。';
+    else if (/ENODEV|ETIMEDOUT/.test(last)) tip = '某個零件沒回應（常見是 OLED 接觸不良）：程式要包 try/except OSError，壞一個零件不要整支停掉。';
+    else if (/OSError/.test(last)) tip = '跟硬體或檔案有關的錯（例如溫溼度讀太快）。';
+    else if (/MemoryError/.test(last)) tip = '程式或資料太大，板子記憶體不夠。';
+    else if (/ZeroDivisionError/.test(last)) tip = '除以 0 了。';
+    else if (/TypeError/.test(last)) tip = '資料的種類不對（例如把文字當數字算），或函式少給、多給了東西。';
+    else if (/ValueError/.test(last)) tip = '值不對（例如把「abc」轉成數字）。';
+    else if (/AttributeError/.test(last)) tip = '這個東西沒有這個功能（名字打錯，或那個零件不是這樣用）。';
+    if (mine.length && !/KeyboardInterrupt/.test(last)) {      // 按「停止」不是錯，不叫學生去看哪一行
+      const n = mine[mine.length - 1].line;
+      tip += inLib ? ' 錯是在板子內建的 lib 裡發生的，你的程式是在第 ' + n + ' 行呼叫到它。' : ' 去看程式第 ' + n + ' 行。';
+      markLine(n);
+    }
+    if (tip.trim()) log('→ ' + tip.trim(), 'info');
+  }
+
+  /* ---------- 連線 ---------- */
+  function setStatus(kind, text) { $('status').className = kind; $('status').textContent = text; }
+  function setConnected(on) {
+    $('btnConnect').disabled = on || !WS.supported;
+    $('btnSim').disabled = on;
+    $('btnDisconnect').disabled = !on;
+  }
+  function makeLink(t) { link = new LN.Link(t, hooks); }
+
+  async function connectReal() {
+    let port;
+    // 之前在這個網址允許過、而且只有一塊：直接連（拔插 USB 後重連不用再選；11/28 加）
+    try { const ok = await navigator.serial.getPorts(); if (ok.length === 1) { port = ok[0]; log('（用上次選過的那塊板子；要換別塊，先按「中斷連線」再到 Chrome 網址列左邊的設定取消這個網站的序列埠權限）', 'info'); } } catch (e) { /* 舊瀏覽器沒有 getPorts，照舊跳視窗 */ }
+    if (!port) { try { port = await navigator.serial.requestPort(); } catch (e) { setStatus('', '沒有選連接埠'); return; } }
+    transport = new WS.WebSerialTransport(port);
+    makeLink(transport);
+    try { await transport.open(); } catch (e) {
+      link = null; transport = null;
+      setStatus('err', '打不開連接埠');
+      log('打不開連接埠：VS Code 的序列埠監看、另一個分頁的 IDE 或第 15 課的遊戲網頁可能還連著，先關掉再試。', 'err');
+      return;
+    }
+    transport.onClose = () => { link = null; transport = null; setConnected(false); setStatus('err', '連線中斷'); log('連線中斷了（USB 線鬆了、板子重開或被拔掉）。插好後再按「連接板子」。', 'err'); };
+    setConnected(true);
+    setStatus('on', '已連線（真的板子）');
+    log('已連線。板子現在跑的程式說的話會出現在這裡。', 'info');
+  }
+
+  function connectSim() {
+    sim = new FK.FakeBoard({ files: { 'boot.py': '# boot.py\n', 'lib/ezkit.py': '#\n', 'lib/irkeys.py': '#\n', 'lib/ssd1306.py': '#\n', 'lib/zhfont.py': '#\n', 'main.py': D.starter } });
+    sim.extraFields = panelConfig.readings ? panelConfig.readings.map((r) => r.field) : [];
+    transport = FK.simTransport(sim);
+    makeLink(transport);
+    sim.onChange = drawSim;
+    $('simCard').style.display = 'block';
+    setConnected(true);
+    setStatus('sim', '模擬器（假的板子）');
+    log('模擬器開好了：板子上的 main.py 是 W13 起始程式。', 'info');
+    sim._boot(true);
+    drawSim(sim.out);
+  }
+
+  async function disconnect() {
+    if (sim) { sim._stopProgram(); sim = null; $('simCard').style.display = 'none'; }
+    if (transport && transport.close) await transport.close();
+    link = null; transport = null;
+    setConnected(false);
+    setStatus('', '已中斷連線');
+  }
+
+  function need() {
+    if (!link) { log('還沒連線：先按「連接板子」或「用模擬器」。', 'err'); return false; }
+    if (link.busy) { log('上一個動作還沒做完，等一下。', 'err'); return false; }
+    return true;
+  }
+
+  async function act(fn) {
+    try { return await fn(); } catch (e) {
+      log((e.message || String(e)) + (e.detail ? '｜' + String(e.detail).trim() : ''), 'err');
+      if (e.detail) explainError(String(e.detail));
+    } finally { $('prog').style.display = 'none'; }
+  }
+
+  /* ---------- 程式框 ---------- */
+  function setCode(code, why) {
+    const cur = $('code').value;
+    if (cur && cur !== code) { history.push(cur); if (history.length > 20) history.shift(); }
+    $('code').value = code;
+    $('btnUndo').disabled = !history.length;
+    gutter();
+    runLint(true);
+    if (why) log('（程式框換成：' + why + '）', 'info');
+  }
+  function gutter() {
+    const n = $('code').value.split('\n').length;
+    let s = '';
+    for (let i = 1; i <= n; i++) s += i + '\n';
+    $('gutter').textContent = s;
+    $('gutter').scrollTop = $('code').scrollTop;
+  }
+  function markLine(n) {
+    const ta = $('code');
+    const lines = ta.value.split('\n');
+    if (n < 1 || n > lines.length) return;
+    let start = 0;
+    for (let i = 0; i < n - 1; i++) start += lines[i].length + 1;
+    ta.focus();
+    ta.setSelectionRange(start, start + lines[n - 1].length);
+    ta.scrollTop = Math.max(0, (n - 4) * 19.5);
+    gutter();
+  }
+  function runLint(quiet) {
+    const res = LT.lint($('code').value, D.zhChars);
+    const ul = $('lint');
+    ul.textContent = '';
+    if (!res.length) {
+      const li = document.createElement('li');
+      li.className = 'ok';
+      li.textContent = '體檢沒抓到常見的坑（不代表一定對，還是要上板子看）。';
+      ul.appendChild(li);
+    }
+    for (const r of res) {
+      const li = document.createElement('li');
+      li.className = r.level;
+      li.textContent = (r.level === 'red' ? '紅　' : '黃　') + '第 ' + r.line + ' 行：' + r.msg;
+      li.addEventListener('click', () => markLine(r.line));
+      ul.appendChild(li);
+    }
+    if (!quiet) log('（體檢：紅 ' + res.filter((x) => x.level === 'red').length + '、黃 ' + res.filter((x) => x.level === 'yellow').length + '）', 'info');
+    return res;
+  }
+  function okToSend() {
+    const reds = runLint(true).filter((x) => x.level === 'red');
+    if (!reds.length) return true;
+    return window.confirm('體檢有 ' + reds.length + ' 個紅色問題（例如：' + reds[0].msg.slice(0, 40) + '…）。確定還要送進板子？');
+  }
+
+  /* ---------- AI ---------- */
+  function currentService() { return AI.PRESETS[$('aiService').value]; }
+
+  /* ---------- 金鑰：預設只放記憶體；勾「記住到關閉這個分頁為止」才放 sessionStorage ----------
+     不用 localStorage：直接開檔（file://）的網頁在 Chrome 共用同一份 localStorage，
+     別的本機 HTML 檔也讀得到；sessionStorage 只屬於這個分頁，關分頁就清掉。 */
+  const KEY_SLOT = 'w13-ai-key';
+  const MASK = '••••••••（已記在這一頁）';
+  function store(v) {
+    try { if (v && $('aiRemember').checked) sessionStorage.setItem(KEY_SLOT, v); else sessionStorage.removeItem(KEY_SLOT); } catch (e) { /* 瀏覽器不給存就算了 */ }
+  }
+  function setKey(v) {
+    apiKey = v || '';
+    $('aiKey').value = apiKey ? MASK : '';
+    store(apiKey);
+  }
+  function takeKeyFromBox() {
+    const v = $('aiKey').value.trim();
+    if (v && v !== MASK) setKey(v);
+  }
+  async function askAI() {
+    const req = $('request').value.trim();
+    if (!req) { $('askState').textContent = '先寫你要什麼'; return; }
+    takeKeyFromBox();
+    if (!apiKey) { $('askState').textContent = '先貼老師給的金鑰，或改用貼上模式'; return; }
+    const sv = currentService();
+    const o = { key: apiKey, native: !!sv.native, model: $('aiModel').value.trim() || sv.model, base: $('aiBase').value.trim() || sv.base,
+      system: AI.systemPrompt(D.starter, D.zhChars), user: AI.userPrompt(req, $('code').value) };
+    $('btnAsk').disabled = true;
+    $('askState').textContent = 'AI 在想…（10～60 秒）';
+    try {
+      const text = sv.kind === 'gemini' ? await AI.callGemini(o) : await AI.callOpenAI(o);
+      useAnswer(text);
+      $('askState').textContent = '拿到了';
+    } catch (e) { $('askState').textContent = e.message; log('AI：' + e.message, 'err'); } finally { $('btnAsk').disabled = false; }
+  }
+  function flashCode() {           // 程式框閃一下、捲到看得到，學生才知道程式放在哪
+    const c = $('code');
+    c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    c.style.transition = 'box-shadow .3s'; c.style.boxShadow = '0 0 0 4px #f5a623';
+    setTimeout(() => { c.style.boxShadow = ''; }, 2000);
+  }
+  function useAnswer(text) {
+    const r = AI.extract(text);
+    const w = $('aiWords');
+    w.style.display = r.words ? 'block' : 'none';
+    w.textContent = r.words ? 'AI 說：\n' + r.words : '';
+    if (r.code) { setCode(r.code, 'AI 給的新程式（舊的按「回到上一版」拿回來）'); flashCode(); }
+    else log('AI 的回答裡找不到 ```python 程式區塊。請它「給完整的 main.py，放在 ```python 區塊裡」。', 'err');
+    if (r.panel) { applyPanel(r.panel); $('panelJson').value = JSON.stringify({ panel: panelConfig }, null, 1); log('（AI 給了新的控制面板，已經換上）', 'info'); }
+    return r;
+  }
+
+  /* ---------- 控制面板 ---------- */
+  function sendFromPanel(text) {
+    if (!link) { log('還沒連線，指令沒送出：' + text, 'err'); return Promise.resolve(false); }
+    return link.sendLine(text).then((ok) => {
+      if (ok) log('> ' + text, 'me'); else log('現在在送程式，指令沒送出：' + text, 'err');
+      return ok;
+    });
+  }
+  function applyPanel(p) {
+    const n = PN.normalize(p);
+    panelConfig = n.panel;
+    panelView = PN.render($('panel'), panelConfig, sendFromPanel);
+    if (sim) sim.extraFields = panelConfig.readings.map((r) => r.field);
+    $('panelState').textContent = n.problems.length ? '注意：' + n.problems.join('；') : '面板已更新';
+  }
+  function exportPanel() {
+    const cfg = JSON.stringify(panelConfig).replace(/</g, '\\u003c');
+    const scripts = [D.scripts.link, D.scripts.webserial, D.scripts.panel].join('\n').replace(/<\/script/gi, '<\\/script');
+    const html = D.panelPage.replace('__TITLE__', panelConfig.title.replace(/[<&>]/g, ''))
+      .replace('/*__SCRIPTS__*/', () => scripts).replace('/*__CONFIG__*/null', () => cfg);
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'my-panel.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    log('（下載了 my-panel.html：用 Chrome／Edge 打開，按「連接板子」。板子要先存好配合的 main.py。）', 'info');
+    return html;
+  }
+
+  /* ---------- 模擬器畫面 ---------- */
+  let beepTimer = null, lastBeeps = 0;
+  function drawSim(o) {
+    $('ledR').classList.toggle('on', !!o.red);
+    $('ledY').classList.toggle('on', !!o.yellow);
+    $('ledG').classList.toggle('on', !!o.green);
+    $('rgb').style.background = 'rgb(' + o.rgb.join(',') + ')';
+    if (o.beeps !== lastBeeps) {
+      lastBeeps = o.beeps;
+      $('beep').style.visibility = 'visible';
+      clearTimeout(beepTimer);
+      beepTimer = setTimeout(() => { $('beep').style.visibility = 'hidden'; }, 300);
+    }
+  }
+  function hold(btnId, key) {
+    const b = $(btnId);
+    const set = (v) => (e) => { e.preventDefault(); if (sim) sim.inputs[key] = v; };
+    b.addEventListener('pointerdown', set(1));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, set(0)));
+  }
+
+  /* ---------- 接按鈕 ---------- */
+  function init() {
+    if (!WS.supported) {
+      $('btnConnect').disabled = true;
+      $('supportHint').textContent = '這個瀏覽器沒有 Web Serial（只有電腦版 Chrome、Edge 有），連不了真的板子；可以先用模擬器練。';
+    }
+    for (const k in AI.PRESETS) { const o = document.createElement('option'); o.value = k; o.textContent = AI.PRESETS[k].label; $('aiService').appendChild(o); }
+    // 模型下拉選單（只在 OpenAI 本家時出現；選了就填進下面的模型名稱格，送出時用那一格）
+    for (const m of AI.OPENAI_MODELS) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.label; $('aiModelPick').appendChild(o); }
+    $('aiModelPick').addEventListener('change', () => { $('aiModel').value = $('aiModelPick').value; });
+    const syncService = () => {
+      const sv = currentService();
+      $('aiModel').value = sv.model; $('aiBase').value = sv.base || ''; $('aiBase').hidden = sv.kind !== 'openai';
+      $('modelRow').hidden = !sv.native;
+      if (sv.native) $('aiModelPick').value = sv.model;
+    };
+    $('aiService').addEventListener('change', syncService);
+    syncService();
+    D.examples.forEach((ex, i) => { const o = document.createElement('option'); o.value = i; o.textContent = ex.name; $('exampleSel').appendChild(o); });
+    const ideas = ['光線低於 800 就自動開黃燈，網頁上加一個開關夜燈模式的按鈕', '按 A 鍵嗶一聲，網頁上顯示總共按了幾次', '網頁上加一個滑桿調紅燈亮度', '溫度超過 28 度亮紅燈，否則亮綠燈'];
+    for (const t of ideas) { const b = document.createElement('button'); b.textContent = t.slice(0, 14) + '…'; b.title = t; b.addEventListener('click', () => { $('request').value = t; }); $('ideas').appendChild(b); }
+
+    const tab = (paste) => {
+      $('tabPaste').setAttribute('aria-selected', String(paste)); $('tabKey').setAttribute('aria-selected', String(!paste));
+      $('panePaste').hidden = !paste; $('paneKey').hidden = paste;
+    };
+    $('tabPaste').addEventListener('click', () => tab(true));
+    $('tabKey').addEventListener('click', () => tab(false));
+
+    $('btnConnect').addEventListener('click', connectReal);
+    $('btnSim').addEventListener('click', connectSim);
+    $('btnDisconnect').addEventListener('click', disconnect);
+
+    $('btnAsk').addEventListener('click', askAI);
+    $('aiKey').addEventListener('focus', () => { if ($('aiKey').value === MASK) $('aiKey').value = ''; });
+    $('aiKey').addEventListener('blur', () => { if (!$('aiKey').value && apiKey) $('aiKey').value = MASK; });
+    $('aiKey').addEventListener('change', takeKeyFromBox);
+    $('aiRemember').addEventListener('change', () => store(apiKey));
+    $('btnForget').addEventListener('click', () => { setKey(''); try { sessionStorage.removeItem(KEY_SLOT); } catch (e) { /* */ } $('askState').textContent = '金鑰忘掉了'; });
+    try { const saved = sessionStorage.getItem(KEY_SLOT); if (saved) { $('aiRemember').checked = true; setKey(saved); } } catch (e) { /* */ }
+    $('btnModels').addEventListener('click', async () => {
+      const sv = currentService();
+      takeKeyFromBox();
+      if (!apiKey) { $('askState').textContent = '先貼金鑰'; return; }
+      try {
+        if (sv.kind === 'gemini') { const ms = await AI.listGemini(apiKey); $('askState').textContent = '可用（節錄）：' + ms.filter((m) => /flash/.test(m)).slice(0, 8).join('、'); }
+        else { const ms = await AI.listOpenAI($('aiBase').value.trim() || sv.base, apiKey); $('askState').textContent = '可用（節錄）：' + ms.filter((m) => /^gpt-/.test(m) || !sv.native).slice(0, 12).join('、'); }
+      } catch (e) { $('askState').textContent = e.message; }
+    });
+    $('btnCopyPrompt').addEventListener('click', async () => {
+      const req = $('request').value.trim() || '（在這裡寫你要什麼）';
+      const text = AI.pasteText(D.starter, D.zhChars, req, $('code').value);
+      try { await navigator.clipboard.writeText(text); $('extractState').textContent = '複製好了（' + text.length + ' 字），去貼給 AI'; } catch (e) {
+        $('pasteBack').value = text; $('pasteBack').select(); $('extractState').textContent = '瀏覽器不讓自動複製：提示詞放在下面的框裡，按 Ctrl+C 複製後清掉';
+      }
+    });
+    $('btnExtract').addEventListener('click', () => {
+      const r = useAnswer($('pasteBack').value);
+      $('extractState').textContent = r.code ? '程式放進第 2 格了' + (r.panel ? '，面板也換了' : '') : '找不到程式區塊';
+    });
+
+    $('code').addEventListener('input', gutter);
+    $('code').addEventListener('scroll', () => { $('gutter').scrollTop = $('code').scrollTop; });
+    $('code').addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); gutter(); }
+    });
+    $('btnLoadEx').addEventListener('click', () => { const ex = D.examples[+$('exampleSel').value]; setCode(ex.code, ex.name); if (ex.panel) applyPanel(ex.panel); });
+    $('btnUndo').addEventListener('click', () => { if (!history.length) return; $('code').value = history.pop(); $('btnUndo').disabled = !history.length; gutter(); runLint(true); log('（回到上一版）', 'info'); });
+    $('btnLint').addEventListener('click', () => runLint(false));
+    $('btnRun').addEventListener('click', () => { if (!need() || !okToSend()) return; act(() => link.runOnce($('code').value)); });
+    $('btnStop').addEventListener('click', () => { if (link) { link.stop(); log('（送出 Ctrl-C：停止）', 'info'); } });
+    $('btnSave').addEventListener('click', () => {
+      if (!need() || !okToSend()) return;
+      $('prog').style.display = 'block';
+      act(async () => { await link.saveMain($('code').value, (f) => { $('prog').value = f; }); log('（板子重開中：之後它一開機就跑這支程式，拔掉電腦也一樣）', 'info'); });
+    });
+    $('btnCheckBoard').addEventListener('click', () => {
+      if (!need()) return;
+      act(async () => {
+        const r = await link.checkBoard();
+        // 11/28 起不用 ezkit、拿掉「補上 lib」：只有 OLED 用到 lib/ssd1306.py，沒有它程式照跑、只是螢幕不亮
+        const oled = r.libs.includes('ssd1306.py');
+        const msg = 'MicroPython ' + r.version + '；' + (oled ? '有 OLED 驅動（螢幕可以用）' : '沒有 OLED 驅動 lib/ssd1306.py：程式照樣能跑，只是螢幕不會亮（要用螢幕請找老師）');
+        $('boardInfo').textContent = msg;
+        log('（板子體檢：' + msg + '）', 'info');
+      });
+    });
+
+    $('btnSend').addEventListener('click', () => { const t = $('sendText').value.trim(); if (t) { sendFromPanel(t); $('sendText').value = ''; } });
+    $('sendText').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnSend').click(); });
+    $('btnClear').addEventListener('click', () => { $('log').textContent = ''; });
+
+    $('btnApplyPanel').addEventListener('click', () => {
+      try { const o = JSON.parse($('panelJson').value); applyPanel(o.panel || o); } catch (e) { $('panelState').textContent = '設定不是正確的 JSON：' + e.message; }
+    });
+    $('btnResetPanel').addEventListener('click', () => { applyPanel(PN.DEFAULT_PANEL); $('panelJson').value = JSON.stringify({ panel: panelConfig }, null, 1); });
+    $('btnExport').addEventListener('click', exportPanel);
+
+    $('simKnob').addEventListener('input', (e) => { if (sim) sim.inputs.knob = +e.target.value; });
+    $('simLight').addEventListener('input', (e) => { if (sim) sim.inputs.light = +e.target.value; });
+    $('simTemp').addEventListener('input', (e) => { if (sim) sim.inputs.temp = +e.target.value; });
+    hold('simA', 'a'); hold('simB', 'b');
+
+    applyPanel(PN.DEFAULT_PANEL);
+    $('panelJson').value = JSON.stringify({ panel: panelConfig }, null, 1);
+    setCode(D.examples[0].code);
+    history.length = 0; $('btnUndo').disabled = true;
+    log('W13 網頁 IDE（建置 ' + D.build + '）。先按「連接板子」或「用模擬器」。', 'info');
+  }
+
+  window.W13App = { useAnswer, exportPanel, setCode, runLint, get link() { return link; }, get sim() { return sim; } };
+  init();
+})();
+</script>
+<script>addEventListener("keydown",function(e){if(parent!==window&&/^(Escape|PageDown|PageUp)$/.test(e.key)){e.preventDefault();parent.postMessage({deckKey:e.key},"*")}},true)</script>
+</body>
+</html>

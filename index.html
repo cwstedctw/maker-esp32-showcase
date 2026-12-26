@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>創客入門 AI 模組成果</title>
+<meta name="robots" content="noindex">
+<!--
+  115-1 生成式 AI 融入專業課程・期末成果發表（116/1/7，15 分鐘）互動簡報
+  每一頁是一個 <section class="slide">；「待補」一律寫成 <span class="todo">待補：…</span>（按 P 全部藏起來）。
+  class="scr"＝只在螢幕上出現的字與按鈕；class="pdfonly"＝只在 PDF 出現的字（?pdf=1，見 build_pdf.py）。
+  data-part＝屬於中心要求的第幾部分（1、2、3；沒有就不寫）。data-title＝總覽格子上顯示的標題。
+-->
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ════════ S01 封面（深底）════════ -->
+<section class="slide dark cover" data-title="用一句話，指揮 AI 寫出 ESP32 的程式">
+  <img class="cover-img" src="assets/cover.jpg" alt="">
+  <div class="cover-shade"></div>
+  <div class="cover-text">
+    <div class="eyebrow">115-1 生成式 AI 融入專業課程・期末成果</div>
+    <h1 class="title big">用一句話，<br>指揮 AI 寫出<br>ESP32 的程式</h1>
+    <p class="sub">創客入門–智慧生活裝置實作｜陳文盛・通識教育中心</p>
+    <p class="small">模組《Vibe Coding 智慧裝置——從一句話到 ESP32 韌體》</p>
+  </div>
+  <img class="seal" src="assets/seal-white.webp" alt="國立東華大學">
+  <span class="org">封面圖：AI 生成</span>
+</section>
+
+<!-- ════════ S02 這學期改了什麼 ════════ -->
+<section class="slide" id="s02" data-title="這學期改了什麼">
+  <div class="kicker">從上學期到這學期</div>
+  <h2 class="title">這學期改了什麼</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="btn-row" role="group" aria-label="切換學期">
+      <button class="btn" data-sem="1142" aria-pressed="false">114-2</button>
+      <button class="btn" data-sem="1151" aria-pressed="true">115-1</button>
+    </div>
+    <div class="sem" data-sem="1142" hidden>
+      <div class="flow">
+        <div class="step ai">AI 當程式助教<small>回答問題</small></div><span class="arrow">→</span>
+        <div class="step st">學生一行一行<br>自己打程式</div>
+      </div>
+      <p class="flowcap">114-2：AI 是程式助教，學生還是一行一行自己打。</p>
+    </div>
+    <div class="sem" data-sem="1151">
+      <div class="flow">
+        <div class="step st">用中文<br>講需求</div><span class="arrow">→</span>
+        <div class="step ai">AI 出<br>候選程式</div><span class="arrow">→</span>
+        <div class="step st">自己<br>檢查</div><span class="arrow">→</span>
+        <div class="step st">上傳到<br>板子</div><span class="arrow">→</span>
+        <div class="step st">看<br>結果</div><span class="arrow">→</span>
+        <div class="step st">拍板</div>
+      </div>
+      <p class="flowcap">115-1（vibe coding）：學生用中文講需求，AI 出候選程式，學生自己檢查、<span class="nb">上傳到板子、</span>看結果、拍板。</p>
+    </div>
+    <div class="legend"><span><i style="border-color:var(--teal);background:var(--teal-050)"></i>學生做</span><span><i style="border-color:var(--gold);background:#FBF1DC"></i>AI 做</span></div>
+    <p class="quote">程式可以請 AI 寫，判斷與責任留在學生身上。</p>
+  </div>
+  <span class="src">出處：申請書</span>
+</section>
+
+<!-- ════════ S03 這門課與學生 ════════ -->
+<section class="slide" data-part="1" data-title="這門課與學生">
+  <div class="kicker">一｜課程模組設計與教學內容</div>
+  <h2 class="title">這門課與學生</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="two">
+      <ul class="facts">
+        <li><b>3 學分</b>通識課</li>
+        <li>週二 09:10–12:00｜理工二館 D301</li>
+        <li>期中後一人一套 ESP32 套件</li>
+        <li>選課 23 人，來自 10 個系所，一年級 11 人</li>
+      </ul>
+      <div>
+        <img class="photo" src="assets/kit.jpg" alt="課程用的 ESP32 擴充板：三顆燈、OLED、按鈕、旋鈕、感測器">
+        <p class="cap">ESP32：能連 WiFi、控制燈和馬達的小電腦板。圖為課程用的擴充板（EZ Start Kit+）</p>
+      </div>
+    </div>
+  </div>
+  <span class="src">出處：課程計畫、教務系統名冊（12/9 查）</span>
+</section>
+
+<!-- ════════ S04 四個教學目標（翻卡）════════ -->
+<section class="slide" data-part="1" data-title="模組的四個教學目標">
+  <div class="kicker">一｜課程模組設計與教學內容</div>
+  <h2 class="title">模組的四個教學目標</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="cards4">
+      <button class="flip" aria-pressed="false"><div class="flip-in">
+        <div class="face front"><span class="n">目標一</span><span class="t">跨過語法門檻</span></div>
+        <div class="face back"><p>沒學過程式的學生，也能用中文指揮 AI，做出 ESP32 的韌體（寫進板子的程式）</p></div>
+      </div></button>
+      <button class="flip" aria-pressed="false"><div class="flip-in">
+        <div class="face front"><span class="n">目標二</span><span class="t">從打字員變導演</span></div>
+        <div class="face back"><p>提規格、讀懂程式、查腳位<span class="nb">（接在幾號腳）</span>、上傳到板子、<span class="nb">看結果、拍板</span>，都由學生負責</p></div>
+      </div></button>
+      <button class="flip" aria-pressed="false"><div class="flip-in">
+        <div class="face front"><span class="n">目標三</span><span class="t">AI 給的是候選，不是答案</span></div>
+        <div class="face back"><p>AI 的錯不一定會報錯，要用腳位表、板子回傳的紀錄這些證據判斷，<span class="nb">不能只看「跑得動」</span></p></div>
+      </div></button>
+      <button class="flip" aria-pressed="false"><div class="flip-in">
+        <div class="face front"><span class="n">目標四</span><span class="t">想清楚哪些交給 AI</span></div>
+        <div class="face back"><p>把 AI 使用規範、責任歸屬、<span class="nb">學術誠信放進課程</span></p></div>
+      </div></button>
+    </div>
+  </div>
+  <span class="src"><span class="scr">點卡片翻面｜</span>出處：申請書</span>
+</section>
+
+<!-- ════════ S05 一學期怎麼走（時間軸）════════ -->
+<section class="slide" id="s05" data-part="1" data-title="一學期怎麼走">
+  <div class="kicker">一｜課程模組設計與教學內容</div>
+  <h2 class="title">一學期怎麼走</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="tl" role="group" aria-label="週次">
+      <button class="seg" data-k="w1" style="flex:.8"><b>W1</b>導覽</button>
+      <button class="seg" data-k="w2" style="flex:1.6"><b>W2–W7</b>Wokwi 打底</button>
+      <button class="seg" data-k="w9" style="flex:.9"><b>W9</b>期中</button>
+      <button class="seg ai on" data-k="ai" style="flex:1.9"><b>W10–W13</b>AI 模組</button>
+      <button class="seg" data-k="w15" style="flex:1.1"><b>W15</b>期末製作</button>
+      <button class="seg" data-k="w16" style="flex:.9"><b>W16</b>發表</button>
+    </div>
+    <div class="detail">
+      <div data-d="w1" hidden><h3>W1 課程導覽</h3><p>先講三條：能解釋自己的過程、會查證 AI 的輸出、守學術誠信</p></div>
+      <div data-d="w2" hidden><h3>W2–W7 Wokwi 與元件基礎</h3><p>先在 Wokwi（網頁上的電路模擬器）學元件，這段不領板。W8（10/27）不上課，準備期中</p></div>
+      <div data-d="w9" hidden><h3>W9（11/3）期中</h3><p>交 Wokwi 模擬作品</p></div>
+      <div data-d="ai"><h3>W10–W13 AI 模組：四個單元、每週 3 節</h3>
+        <ul>
+          <li>W10（11/10）領板、裝 Codex（OpenAI 的寫程式 AI）、第一次 vibe coding</li>
+          <li>W11（11/17）用手機遙控 ESP32：WiFi 網頁＋藍牙</li>
+          <li>W12（11/24）遙控器變遊戲手把</li>
+          <li>W13（12/1）網頁 IDE（用瀏覽器寫程式）；再自己做一頁「有 AI 的板子 app」</li>
+        </ul></div>
+      <div data-d="w15" hidden><h3>W15（12/15）不上課，做期末專題</h3><p>題目自己定，至少一項功能可以現場操作</p></div>
+      <div data-d="w16" hidden><h3>W16（12/22）期末成果發表</h3><p>W17 不上課</p></div>
+    </div>
+  </div>
+  <span class="src">出處：課程計畫、第 1 週課程介紹、e學苑 公告、W10–W13 各週教材</span>
+</section>
+
+<!-- ════════ S06 五條守則 ════════ -->
+<section class="slide" id="s06" data-part="1" data-title="AI 使用規範：五條守則">
+  <div class="kicker">一｜課程模組設計與教學內容</div>
+  <h2 class="title">AI 使用規範：五條守則</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="split">
+      <ul class="pick-list">
+        <li><button class="pick on" data-k="r1"><span class="num">①</span>AI 給的是候選，上板子看到結果才算</button></li>
+        <li><button class="pick" data-k="r2"><span class="num">②</span>上傳到板子那一下，由學生自己按</button></li>
+        <li><button class="pick" data-k="r3"><span class="num">③</span>金鑰、密碼、個資不進提示詞、不進 GitHub</button></li>
+        <li><button class="pick" data-k="r4"><span class="num">④</span>看得懂、改得動才算自己的</button></li>
+        <li><button class="pick" data-k="r5"><span class="num">⑤</span>誠實寫做到哪</button></li>
+      </ul>
+      <div class="panel say">
+        <span class="tag">課堂上怎麼做</span>
+        <div data-d="r1">寫程式的網頁會先自動體檢；沒抓到<span class="nb">問題</span>，也提醒：「不代表一定對，還是要上板子看」</div>
+        <div data-d="r2" hidden>給 AI 讀的規則檔 <span class="mono">AGENTS.md</span> 寫明：上傳由學生自己按</div>
+        <div data-d="r3" hidden>第 3 週學生頁寫：貼給 AI 之前先遮掉姓名、學號、密碼；期末作業說明寫：不要把任何金鑰、密碼、WiFi 密碼<span class="nb">推上 GitHub</span></div>
+        <div data-d="r4" hidden>期末現場問程式：「這一段程式在做<span class="nb">什麼」</span>「換一個零件要改<span class="nb">哪裡」</span></div>
+        <div data-d="r5" hidden>誠實寫做到哪就有分，只做到一半也交</div>
+      </div>
+    </div>
+    <p class="note" style="bottom:-6px">第 1 週課程介紹就先講三條：能解釋自己的過程、會查證 AI 的輸出、守學術誠信</p>
+  </div>
+  <span class="src">出處：期末作業說明、W3、W11、W13 教材、第 1 週課程介紹</span>
+</section>
+
+<!-- ════════ S07 四個單元（分頁）════════ -->
+<section class="slide" id="s07" data-part="2" data-title="模組四個單元">
+  <div class="kicker">二｜模組架構與教材規劃</div>
+  <h2 class="title">模組四個單元</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-k="w10" aria-selected="true">W10 領板＋第一次 vibe coding</button>
+      <button class="tab" role="tab" data-k="w11" aria-selected="false">W11 用手機遙控 ESP32</button>
+      <button class="tab" role="tab" data-k="w12" aria-selected="false">W12 遙控器變遊戲手把</button>
+      <button class="tab" role="tab" data-k="w13" aria-selected="false">W13 網頁 IDE</button>
+    </div>
+    <div class="tabpanel">
+      <dl class="rows" data-d="w10">
+        <dt>要做出什麼</dt><dd>一鍵裝好 VS Code（寫程式軟體）＋Codex，第一次把範例上傳到板子</dd>
+        <dt>AI 做什麼</dt><dd>Codex 指出要改哪三行、先備份、只改那三行，不自己上傳</dd>
+        <dt>學生自己要驗什麼</dt><dd>Codex 標「實板待測」：學生自己上傳，看板子上的燈對不對</dd>
+      </dl>
+      <dl class="rows" data-d="w11" hidden>
+        <dt>要做出什麼</dt><dd>手機開網頁按燈；板子上網抓空氣品質，顯示在小螢幕；藍牙開燈</dd>
+        <dt>AI 做什麼</dt><dd>用 Codex 改成自己的：改造卡挑一張，例如空氣太差就亮紅燈</dd>
+        <dt>學生自己要驗什麼</dt><dd>紅燈亮、網頁按鈕變紅；小螢幕和手機（Telegram）都收到空氣品質</dd>
+      </dl>
+      <dl class="rows" data-d="w12" hidden>
+        <dt>要做出什麼</dt><dd>板子記住遙控器的五個鍵；小螢幕接球遊戲；接 USB 玩網頁遊戲</dd>
+        <dt>AI 做什麼</dt><dd>照改造卡請 Codex 改一件事，例如球掉快一點、接到閃綠燈</dd>
+        <dt>學生自己要驗什麼</dt><dd>改完自己上傳、玩一次：球有沒有變快，接到有沒有閃綠燈</dd>
+      </dl>
+      <dl class="rows" data-d="w13" hidden>
+        <dt>要做出什麼</dt><dd>用網頁 IDE 把起始程式存進板子；再做一頁「有 AI 的板子 app」</dd>
+        <dt>AI 做什麼</dt><dd>老師示範一句話請 AI 寫板子的程式；學生跟 AI 助手從零做出 app 網頁</dd>
+        <dt>學生自己要驗什麼</dt><dd>寫進板子前回答「看懂三問」：用哪些腳位、怎麼停、網頁按了會怎樣</dd>
+      </dl>
+    </div>
+  </div>
+  <span class="src">出處：W10–W13 各週教材</span>
+</section>
+
+<!-- ════════ S08 每週教材長什麼樣（內嵌概念頁）════════ -->
+<section class="slide" id="s08" data-part="2" data-title="一週的教材長什麼樣：以 W12 為例">
+  <div class="kicker">二｜模組架構與教材規劃</div>
+  <h2 class="title">一週的教材長什麼樣：以 W12 為例</h2>
+  <hr class="rule">
+  <div class="body" style="display:grid;grid-template-columns:440px 1fr;gap:28px">
+    <ul class="matlist">
+      <li>學生操作頁<small>每一步四欄：做什麼／貼什麼或按什麼／應該看到／大約多久</small></li>
+      <li>互動概念頁<small>按一按，看原理怎麼動（右邊這一頁）</small></li>
+      <li>小抄</li>
+      <li>投影片</li>
+      <li>教師手記</li>
+    </ul>
+    <div>
+      <div class="embed" id="emb08" data-k2="1.4" style="height:356px">
+        <div class="wait">W12 互動概念頁<br>翻到這頁才載入</div>
+        <iframe data-src="demos/w12-concept.html#s1" title="W12 互動概念頁" loading="lazy" hidden></iframe>
+      </div>
+      <div class="embed-bar">
+        <button class="btn" data-zoom="emb08">放大</button>
+        <a class="btn" href="demos/w12-concept.html#s1" target="_blank" rel="noopener">新分頁開</a>
+      </div>
+      <p class="pdfonly" style="font-size:18px;color:var(--mist);margin-top:8px">圖：W12「互動概念頁」的畫面（原本是可以點的網頁）</p>
+    </div>
+  </div>
+  <span class="src">出處：W12 教材</span>
+</section>
+
+<!-- ════════ S09 工具與降低門檻 ════════ -->
+<section class="slide" id="s09" data-part="2" data-title="工具與降低門檻">
+  <div class="kicker">二｜模組架構與教材規劃</div>
+  <h2 class="title">工具與降低門檻</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="tiles">
+      <div class="tile"><h3>VS Code＋Codex</h3><p>老師開課程專案、限定模型、設每月上限；<span class="nb">學生各建一把金鑰（通行碼）</span></p></div>
+      <div class="tile"><h3>一鍵安裝（Windows），雙擊就好</h3><p><button class="btn" data-open="installLayer" style="margin-top:6px">看裝了哪些東西</button><span class="pdfonly">裝哪些東西見下方</span></p></div>
+      <div class="tile"><h3>課程公開程式庫（GitHub）</h3><p class="mono" style="font-size:22px"><a class="plain" href="https://github.com/cwstedctw/maker-esp32" target="_blank" rel="noopener">github.com/cwstedctw/maker-esp32</a></p></div>
+      <div class="tile"><h3>沒有板子也能練</h3><p>Wokwi 模擬器、網頁 IDE 的模擬器</p></div>
+    </div>
+    <div class="layer" id="installLayer" style="left:120px;right:120px;top:-10px">
+      <button class="x" data-close>關閉</button>
+      <h3>雙擊 <span class="mono">setup-vscode-codex.cmd</span> 會裝</h3>
+      <ul>
+        <li>VS Code、Python、uv</li>
+        <li>三個擴充功能：Codex、Python、Serial Monitor</li>
+        <li>上傳工具（mpremote、esptool）</li>
+      </ul>
+      <h3 style="margin-top:14px">不做的事</h3>
+      <ul><li>不裝 USB 驅動、不碰金鑰、不燒韌體</li></ul>
+    </div>
+  </div>
+  <span class="src">出處：W10 教材（一鍵安裝）</span>
+</section>
+
+<!-- ════════ S10 AI 常錯在哪：腳位 ════════ -->
+<section class="slide" id="s10" data-part="2" data-title="AI 常錯在哪：腳位">
+  <div class="kicker">二｜模組架構與教材規劃</div>
+  <h2 class="title">AI 常錯在哪：腳位（燈接在幾號腳）</h2>
+  <hr class="rule">
+  <div class="body pins">
+    <div>
+      <p class="ask">請 AI「讓紅燈閃」，它可能寫：</p>
+      <div class="pinbtns" role="group" aria-label="三種寫法">
+        <button class="btn" data-pin="2" aria-pressed="false">Pin(2)</button>
+        <button class="btn" data-pin="4" aria-pressed="false">Pin(4)</button>
+        <button class="btn" data-pin="16" aria-pressed="false">Pin(16)</button>
+      </div>
+      <div class="noerr">程式沒有報錯</div>
+      <p class="result" id="pinResult">按一個看看</p>
+      <p class="concl">板面寫 IO4，程式要寫 16</p>
+    </div>
+    <div>
+      <svg class="board" viewBox="0 0 600 400" role="img" aria-label="擴充板示意圖">
+        <rect x="4" y="4" width="592" height="392" rx="18" fill="#1E2A2A"/>
+        <text x="24" y="38" fill="#9FBDBC" font-size="20">示意圖（不是實際配置）</text>
+        <!-- ESP32 本體 -->
+        <rect x="40" y="70" width="230" height="150" rx="8" fill="#2E3B3B" stroke="#5E7676"/>
+        <text x="56" y="104" fill="#E6F2F2" font-size="22">ESP32 本體</text>
+        <circle class="led-o led-off" id="ledOnboard" cx="234" cy="190" r="12"/>
+        <text x="56" y="198" fill="#9FBDBC" font-size="18">本體小燈（GPIO 2）</text>
+        <!-- 空腳 -->
+        <rect class="pin4" id="pin4" x="40" y="250" width="250" height="56" rx="8" fill="#2E3B3B" stroke="#5E7676"/>
+        <text x="54" y="285" fill="#E6F2F2" font-size="19">GPIO 4：沒接元件的空腳</text>
+        <!-- 擴充板三顆燈 -->
+        <text x="312" y="104" fill="#E6F2F2" font-size="22">擴充板上的燈</text>
+        <circle class="led-r led-off" id="ledRed" cx="340" cy="190" r="26"/>
+        <circle class="led-y led-off" cx="436" cy="190" r="26"/>
+        <circle class="led-g led-off" cx="532" cy="190" r="26"/>
+        <text x="312" y="250" fill="#E6F2F2" font-size="22">紅</text>
+        <text x="408" y="250" fill="#E6F2F2" font-size="22">黃</text>
+        <text x="504" y="250" fill="#E6F2F2" font-size="22">綠</text>
+        <text x="312" y="276" fill="#D9A441" font-size="22">板面 IO4</text>
+        <text x="408" y="276" fill="#9FBDBC" font-size="22">IO5</text>
+        <text x="504" y="276" fill="#9FBDBC" font-size="22">IO6</text>
+        <text x="312" y="302" fill="#7FD8BE" font-size="22">GPIO 16</text>
+        <text x="408" y="302" fill="#9FBDBC" font-size="22">GPIO 12</text>
+        <text x="504" y="302" fill="#9FBDBC" font-size="22">GPIO 13</text>
+        <text x="24" y="372" fill="#9FBDBC" font-size="22">板面標的 IOxx 和程式裡的 GPIO 編號是兩套</text>
+      </svg>
+      <div class="embed-bar"><a class="btn" href="demos/w04-pin-xray.html" target="_blank" rel="noopener">打開腳位透視鏡（新分頁）</a></div>
+    </div>
+  </div>
+  <span class="src">出處：申請書（腳位對照）</span>
+</section>
+
+<!-- ════════ S11 現場 demo：網頁 IDE（深底）════════ -->
+<section class="slide dark" id="s11" data-part="2" data-title="現場 demo：網頁 IDE">
+  <div class="kicker">二｜模組架構與教材規劃</div>
+  <h2 class="title"><span class="scr">現場 demo：</span>網頁 IDE（用瀏覽器寫程式）</h2>
+  <div class="pdfonly" style="position:absolute;right:80px;top:126px;white-space:nowrap;font-size:18px;color:var(--dim)">圖是剛打開的畫面，右邊是範例；金鑰由老師當堂發</div>
+  <div class="chips">
+    <span class="chip">跟 AI 說</span><span class="arrow">→</span>
+    <span class="chip">體檢</span><span class="arrow">→</span>
+    <span class="chip">執行一次</span><span class="arrow">→</span>
+    <span class="chip">停止</span><span class="arrow">→</span>
+    <span class="chip">存成 main.py</span><span class="arrow">→</span>
+    <span class="chip">控制面板</span>
+  </div>
+  <div class="body" style="margin-top:16px">
+    <div class="embed" id="emb11" style="height:372px">
+      <div class="wait">W13 網頁 IDE<br>翻到這頁才載入</div>
+      <iframe data-src="demos/w13-ide.html" title="W13 網頁 IDE" allow="serial *" loading="lazy" hidden></iframe>
+    </div>
+    <div class="embed-bar">
+      <button class="btn" data-zoom="emb11">放大成全畫面</button>
+      <a class="btn" href="demos/w13-ide.html" target="_blank" rel="noopener">新分頁開</a>
+    </div>
+  </div>
+  <img class="seal" src="assets/seal-white.webp" alt="國立東華大學">
+</section>
+
+<!-- ════════ S12 評量方式 ════════ -->
+<section class="slide" id="s12" data-part="3" data-title="評量方式">
+  <div class="kicker">三｜學生學習評量與成果展現</div>
+  <h2 class="title">評量方式</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="bar" role="group" aria-label="評量比例">
+      <button class="b1" data-k="g1" style="flex:10"><b>10%</b>平時</button>
+      <button class="b2" data-k="g2" style="flex:20"><b>20%</b>作業</button>
+      <button class="b3" data-k="g3" style="flex:30"><b>30%</b>期中作品</button>
+      <button class="b4 on" data-k="g4" style="flex:40"><b>40%</b>期末作品</button>
+    </div>
+    <div class="detail" style="min-height:170px">
+      <div data-d="g1" hidden><h3>平時 10%</h3><p>出缺席與課堂學習紀錄</p></div>
+      <div data-d="g2" hidden><h3>作業 20%</h3><p>元件、模擬、程式修改或測試紀錄；不預設每週都有</p></div>
+      <div data-d="g3" hidden><h3>期中作品 30%</h3><p>W9 Wokwi 模擬作品</p></div>
+      <div data-d="g4"><h3>期末作品 40%：實體裝置、現場展示、口頭說明</h3>
+        <p>交三樣：投影片、公開程式庫（GitHub）連結、demo 影片連結</p>
+        <p>現場問一兩題，例如「這一段程式在做什麼」「換一個零件要改哪裡」</p></div>
+    </div>
+    <div class="facts-row"><span><b>沒有筆試</b></span></div>
+    <p class="reply">回應審查建議：期末簡報必寫「卡過什麼、怎麼解」，現場再問程式</p>
+  </div>
+  <span class="src">出處：課程計畫、期末作業說明、審查建議</span>
+</section>
+
+<!-- ════════ S13 期中作品 ════════ -->
+<section class="slide" data-part="3" data-title="期中作品：Wokwi 模擬">
+  <div class="kicker">三｜學生學習評量與成果展現</div>
+  <h2 class="title">期中作品：Wokwi 模擬</h2>
+  <hr class="rule">
+  <div class="body">
+    <p style="font-size:28px">題目：在 Wokwi（網頁上的電路模擬器）做一件作品，至少用一個課堂沒教過的零件。<br>交連結＋投影片，11/3 上台</p>
+    <div style="display:flex;align-items:flex-end;gap:48px;margin-top:30px">
+      <div class="bignum">12<small>件，沒停修的 12 人都交了</small></div>
+    </div>
+    <p class="hint" style="margin-top:12px">作品牆上有 11 件（另 1 件後來補交）<span class="scr">，其中 8 件可以直接開 Wokwi 模擬</span></p>
+  </div>
+  <span class="src">出處：期中作業說明、期中作品牆</span>
+</section>
+
+<!-- ════════ S14 期末作品展示牆（資料來自 works.js）════════ -->
+<section class="slide" id="s14" data-part="3" data-title="期末作品展示牆">
+  <div class="kicker">三｜學生學習評量與成果展現</div>
+  <h2 class="title">期末作品展示牆<small class="tnote">期末共 12 件，這裡放 8 件</small></h2>
+  <button class="btn film-open" id="filmOpen"><span class="tri" aria-hidden="true"></span>播影片（2 分 49 秒）</button>
+  <p class="film-note pdfonly">影片（2 分 49 秒）另附 MP4 檔</p>
+  <hr class="rule">
+  <div class="body">
+    <div class="works" id="worksGrid"><!-- deck.js 依 works.js／works.sample.js 產生卡片 --></div>
+    <div class="layer" id="workLayer">
+      <button class="x" data-close>關閉</button>
+      <div class="wk-grid">
+        <div class="player" id="wkPlayer"></div>
+        <div class="wk-text">
+          <h3 id="wkTitle"></h3>
+          <p id="wkOne"></p>
+          <dl>
+            <dt>裝置怎麼運作</dt><dd id="wkHow"></dd>
+            <dt>卡過什麼、怎麼解</dt><dd id="wkVer"></dd>
+            <dt id="wkAiT">AI 幫了什麼</dt><dd id="wkAi"></dd>
+          </dl>
+        </div>
+      </div>
+      <div class="btn-row wk-nav">
+        <button class="btn" id="wkPrev">上一件</button>
+        <button class="btn" id="wkNext">下一件</button>
+        <a class="btn" id="wkRepo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </div>
+  <span class="src"><span class="scr">按 V 播影片，點卡片看單件｜</span>出處：同學的期末簡報、公開程式庫、影片</span>
+  <!-- 三分鐘影片：蓋滿整頁，有聲音。data-ch＝每一段開始的秒數（開場、八件、收尾），換影片要一起改 -->
+  <div class="film" id="filmLayer" hidden data-ch="0,11.7,28.6,48.5,67,84.9,99.3,117.3,135.9,155.2">
+    <video id="film" src="assets/film.mp4" poster="assets/film-poster.jpg" controls preload="metadata" playsinline></video>
+    <button class="film-x" id="filmClose">關閉影片（Esc）</button>
+    <p class="film-err" id="filmErr" hidden>這台電腦沒有影片檔 <span class="mono">assets/film.mp4</span>。按 Esc 關掉，改點作品卡看短片。</p>
+  </div>
+</section>
+
+<!-- ════════ S15 學習成效與回饋 ════════ -->
+<section class="slide" data-part="3" data-title="學習成效與回饋">
+  <div class="kicker">三｜學生學習評量與成果展現</div>
+  <h2 class="title">學習成效與回饋</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="stats">
+      <div class="stat"><div class="lab">選課人數</div><div class="val">23<small>停修 11</small></div></div>
+      <div class="stat"><div class="lab">期中交件</div><div class="val">12</div></div>
+      <div class="stat"><div class="lab">期末交件</div><div class="val">12</div></div>
+      <div class="stat"><div class="lab">學生公開程式庫</div><div class="val">11</div></div>
+      <div class="stat"><div class="lab">demo 影片</div><div class="val">9</div></div>
+    </div>
+    <div class="s15">
+      <div class="svy" id="svy">
+        <h3>課程滿意度問卷<small>收到 12 份・各構面平均（滿分 5）</small></h3>
+        <div class="fbars" role="group" aria-label="五個構面平均，點一列看最高與最低的題目">
+          <button class="fbar on" data-k="f1" style="--v:4.67"><span class="fl">教師教學投入</span><span class="track"><i></i></span><span class="fv">4.67</span></button>
+          <button class="fbar" data-k="f2" style="--v:4.20"><span class="fl">知識與能力</span><span class="track"><i></i></span><span class="fv">4.20</span></button>
+          <button class="fbar" data-k="f3" style="--v:4.48"><span class="fl">專業與發展</span><span class="track"><i></i></span><span class="fv">4.48</span></button>
+          <button class="fbar" data-k="f4" style="--v:4.35"><span class="fl">教學與實踐</span><span class="track"><i></i></span><span class="fv">4.35</span></button>
+          <button class="fbar" data-k="f5" style="--v:4.52"><span class="fl">態度與倫理</span><span class="track"><i></i></span><span class="fv">4.52</span></button>
+        </div>
+        <div class="fdetail">
+          <div data-d="f1">最高 <b>4.92</b>　鼓勵在 AI 產出上加入自己的見解與修正<br>最低 <b>4.33</b>　說明課程使用 AI 的規則與界線</div>
+          <div data-d="f2" hidden>最高 <b>4.58</b>　用 AI 輔助蒐集整理專業資料<br>最低 <b>3.92</b>　提示詞設計、RAG（先查資料再回答；沒教）</div>
+          <div data-d="f3" hidden>最高 <b>4.67</b>　AI 協作提升學習效率、把其他學科的知識用進來<br>最低 <b>4.25</b>　AI 融入後提升學習興趣</div>
+          <div data-d="f4" hidden>最高 <b>4.50</b>　AI 模組對專業學習有幫助、AI 工具幫助理解應用<br>最低 <b>4.17</b>　AI 教學過程能解決工具操作的困難</div>
+          <div data-d="f5" hidden>最高 <b>4.83</b>　與 AI 協作時，最終決策權在自己手中<br>最低 <b>4.17</b>　能識別並質疑 AI 產出的正確性</div>
+        </div>
+      </div>
+      <div class="voices">
+        <h3>學生原話<small>開放題，未具名，照原文</small><button class="btn" data-open="voiceLayer">更多原話</button></h3>
+        <blockquote>用AI產生ESP32感測器程式時，它常給錯腳位或不相容的函式庫版本，最後還是要自己對照電路圖、實際接線量測才能判斷哪裡出錯……</blockquote>
+        <blockquote>AI有時候會亂講話，所以我會再去查詢</blockquote>
+      </div>
+    </div>
+    <div class="layer" id="voiceLayer">
+      <button class="x" data-close>關閉</button>
+      <h3>學生原話（問卷開放題，未具名，照原文；連外面兩段共 8 段，出自 3 位同學）</h3>
+      <h4>AI 取代不了人的地方</h4>
+      <ul>
+        <li>實作的部分AI目前無法取代，還是要人類手操</li>
+        <li>用AI產生ESP32感測器程式時……硬體安全（電壓、電流）也必須由人確認。</li>
+      </ul>
+      <h4>遇到 AI 出錯怎麼辦</h4>
+      <ul>
+        <li>有遇過AI給的程式碼看起來正確但讀值完全不對的情況，我改用官方文件與範例逐段比對、加上序列埠輸出測試來驗證……</li>
+        <li>有時候他提供的參考資料我點不進去，還是要我自己用關鍵字去查</li>
+      </ul>
+      <h4>給課程的建議</h4>
+      <ul>
+        <li>希望多一些課堂上的除錯示範時間，並在作業評分中加入「與AI對話紀錄＋自己修改了哪些地方」的說明，讓評量更看重過程而不只是成品。</li>
+        <li>我覺得老師可以給我們更多的實作機會</li>
+      </ul>
+    </div>
+    <p class="base">上學期（114-2）基準：選課 <b>30</b> 人、修課完成 <b>26</b> 人、動手實作作業及格率 <b>95–100%</b></p>
+  </div>
+  <span class="src">出處：教學卓越中心課程滿意度問卷分析報告（12/11）、申請書（114-2 基準）；期末數字截至 12/23</span>
+</section>
+
+<!-- ════════ S16 回應審查建議與帶得走的東西 ════════ -->
+<section class="slide" id="s16" data-part="3" data-title="回應審查建議與帶得走的東西">
+  <div class="kicker">三｜學生學習評量與成果展現</div>
+  <h2 class="title">回應審查建議與帶得走的東西</h2>
+  <hr class="rule">
+  <div class="body s16">
+    <div>
+      <ul class="pick-list">
+        <li><button class="pick on" data-k="a1"><span class="num">①</span>評量納入 AI 應用能力</button></li>
+        <li><button class="pick" data-k="a2"><span class="num">②</span>評量三個節點標清楚、相互對應</button></li>
+        <li><button class="pick" data-k="a3"><span class="num">③</span>多用圖表輔助</button></li>
+        <li><button class="pick" data-k="a4"><span class="num">④</span>AI 經費用途要具體</button></li>
+        <li><button class="pick" data-k="a5"><span class="num">⑤</span>環境建置門檻高</button></li>
+      </ul>
+      <div class="answer">
+        <div data-d="a1">→ 期末簡報必寫「卡過什麼、怎麼解」，現場再問<span class="nb">程式</span>；下次再加一項必寫：AI 用在哪裡、自己改了<span class="nb">什麼、</span>怎麼確認是<span class="nb">對的</span></div>
+        <div data-d="a2" hidden>→ 這學期改看三個計分點：作業 20%（依進度）、<span class="nb">期中作品 30%</span>（W9，模組前打底）、<span class="nb">期末作品 40%</span>（W16，用模組學到的做裝置）</div>
+        <div data-d="a3" hidden>→ W11–W13 每週一頁互動概念頁：圖可以按，<span class="nb">題目先想</span>再看答案</div>
+        <div data-d="a4" hidden>→ 核定後已補說明：教師備課與課堂示範用的 AI 工具月費</div>
+        <div data-d="a5" hidden>→ 已做一鍵安裝腳本（Windows，雙擊就好）</div>
+      </div>
+    </div>
+    <div class="carry">
+      <h3>帶得走的東西<small><a class="plain" href="https://github.com/cwstedctw/maker-esp32" target="_blank" rel="noopener">github.com/cwstedctw/maker-esp32</a><span class="nb">（網頁 IDE 和三份教材在 teacher-pack 資料夾）</span></small></h3>
+      <ul>
+        <li>課程範例程式與上傳工具</li>
+        <li>網頁 IDE（單一 HTML 檔）</li>
+        <li>一鍵安裝腳本</li>
+        <li>提示詞模板庫、教師操作手冊、<span class="nb">AI 生成常見錯誤對照表</span></li>
+      </ul>
+    </div>
+  </div>
+  <span class="src">出處：審查結果及建議、課程計畫、期末作業說明、核定經費表、W10 一鍵安裝</span>
+</section>
+
+<!-- ════════ S17 檢討與致謝（深底）════════ -->
+<section class="slide dark" data-title="檢討與致謝">
+  <div class="kicker">收尾</div>
+  <h2 class="title">檢討與致謝</h2>
+  <hr class="rule">
+  <div class="body">
+    <div class="reflect">
+      <div class="panel"><h3>檢討一：停修將近一半</h3><p>選課 23 人，期中停修 11 人，其中 8 人<span class="nb"> 9 月底前</span>就沒再來。留下的 12 人期中全交；<span class="nb">W10–W13</span> 四次上課，<span class="nb">10 人</span>每次都到</p></div>
+      <div class="panel"><h3>檢討二：原因還不知道</h3><p>加退選最後一週才加入的 14 人，10 人停修；更早選上的 9 人，1 人停修。原因還沒問過學生</p></div>
+      <div class="panel"><h3>下一步</h3><p>先問停修的原因。下次加退選一結束，就聯絡晚加入的人，前幾週多看顧。期末加一項必寫：AI 用在哪裡、自己改了什麼、怎麼確認是對的。課堂多做除錯示範、提示詞練習</p></div>
+    </div>
+    <p class="thanks">謝謝教學卓越中心，也謝謝課程助教</p>
+  </div>
+  <span class="org">國立東華大學　通識教育中心</span>
+  <span class="src">出處：教務系統名冊、點名紀錄（12/9 查）</span>
+  <img class="seal" src="assets/seal-white.webp" alt="國立東華大學">
+</section>
+
+<div id="progress" aria-hidden="true"></div>
+</div></div>
+
+<button class="navbtn" id="prevBtn" aria-label="上一頁">‹</button>
+<button class="navbtn" id="nextBtn" aria-label="下一頁">›</button>
+<div id="pageNo"></div>
+<button class="zoom-close" id="zoomClose">關閉放大（Esc）</button>
+<div id="timer" role="timer"><span id="timerTxt">00:00</span><span id="timerGoal"></span><button id="timerPause">暫停</button><button id="timerReset">歸零</button></div>
+<div id="overview" role="dialog" aria-label="總覽"><button class="x" id="ovClose">關閉</button><h2>總覽（點一頁跳過去）</h2><div class="grid" id="ovGrid"></div></div>
+
+<script src="works.sample.js"></script>
+<script src="works.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
